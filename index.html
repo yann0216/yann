@@ -2027,6 +2027,90 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .tl-row.mark .sub{color:#B0B0B9}
 .tl-empty{font-size:11px;color:#C2C2CC;text-align:center;padding:26px 0;line-height:1.8}
 
+/* ---------- Chats 照片墙（接替原来的时间轴列表） ---------- */
+.pw-head{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 12px}
+.pw-head .t{font-size:15px;font-weight:600;color:#3E3E46;letter-spacing:.01em}
+.pw-head .n{font-size:11.5px;color:#B0B0B9;margin-left:8px;font-variant-numeric:tabular-nums}
+.pw-head button{font-size:12px;color:#5C5C66;background:#F2F2F5;border-radius:999px;padding:6px 13px;line-height:1}
+.pw-lead{position:relative;width:100%;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#F2F2F5}
+.pw-lead img{width:100%;height:100%;object-fit:cover;display:block}
+.pw-meta{display:flex;justify-content:space-between;font-size:11.5px;color:#B0B0B9;padding:9px 4px 0}
+.pw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.pw-cell{aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#F2F2F5}
+.pw-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.pw-lead.sq{aspect-ratio:1/1}
+.pw-grid.all{margin-top:0}
+.pw-cell.tall{aspect-ratio:3/4}
+.pw-card{margin-bottom:18px}
+.pw-card .pw-lead{aspect-ratio:3/4}
+.pw-empty{margin-top:6px;border-radius:18px;background:#FAFAFB;box-shadow:inset 0 0 0 1px #F1F1F5;padding:46px 20px;text-align:center}
+.pw-empty b{display:block;font-size:14px;color:#5C5C66;font-weight:600}
+.pw-empty span{display:block;font-size:11.5px;color:#B0B0B9;margin-top:7px;line-height:1.8}
+
+/* ---------- Chats 桌宠（两只小动物） ---------- */
+.ps-stage{position:relative;height:calc(100vh - 430px);height:calc(100dvh - 430px);min-height:210px;max-height:460px;margin:6px 0 0;border-radius:18px;
+  background:#FAFAFB;box-shadow:inset 0 0 0 1px #F1F1F5;overflow:hidden}
+.ps-floor{position:absolute;left:8%;right:8%;bottom:30px;height:14px;border-radius:50%;background:#F1F1F4}
+.ps-grow{position:absolute;left:0;right:0;bottom:0;height:30px;border-top:1px solid #F0F0F4}
+.ps-pet{position:absolute;bottom:34px;left:0;will-change:left}
+.ps-flip{transform-origin:50% 90%}
+.ps-art{display:block;overflow:visible}
+.ps-art svg{display:block}
+.ps-art img{display:block;width:76px;height:76px;object-fit:contain;border-radius:8px}
+.ps-art.ps-walk{animation:psBob .46s infinite ease-in-out}
+@keyframes psBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+.ps-art .ps-legF,.ps-art .ps-legB{transform-origin:50% 0}
+.ps-art.ps-walk .ps-legF{animation:psLegF .46s infinite ease-in-out}
+.ps-art.ps-walk .ps-legB{animation:psLegB .46s infinite ease-in-out}
+@keyframes psLegF{0%,100%{transform:rotate(15deg)}50%{transform:rotate(-15deg)}}
+@keyframes psLegB{0%,100%{transform:rotate(-15deg)}50%{transform:rotate(15deg)}}
+.ps-art.ps-idle{animation:psBreathe 3.4s infinite ease-in-out}
+@keyframes psBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.028)}}
+.ps-art .ps-eye{transform-origin:center;animation:psBlink 5.2s infinite}
+@keyframes psBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.ps-art.ps-sleep{animation:psSleeping 4s infinite ease-in-out}
+@keyframes psSleeping{0%,100%{transform:scaleY(.9) translateY(2px)}50%{transform:scaleY(.94) translateY(2px)}}
+.ps-art.ps-hop{animation:psHop .5s ease-out}
+@keyframes psHop{0%{transform:translateY(0)}35%{transform:translateY(-11px) scaleY(1.04)}70%{transform:translateY(0) scaleY(.95)}100%{transform:translateY(0)}}
+.ps-bubble{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,4px);
+  background:#fff;border:1px solid #E7E7EC;border-radius:12px;padding:6px 10px;font-size:12px;color:#5C5C66;
+  white-space:nowrap;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none}
+.ps-bubble.on{opacity:1;transform:translate(-50%,0)}
+.ps-zzz{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);
+  font-size:10px;color:#C9C9D2;letter-spacing:2px;opacity:0;transition:opacity .3s}
+.ps-pet.sleeping .ps-zzz{opacity:1}
+.ps-hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:10.5px;color:#C9C9D2}
+.ps-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.ps-empty button{font-size:13px;color:#5C5C66;background:#fff;border:1px solid #E7E7EC;border-radius:999px;padding:9px 18px}
+.ps-empty span{font-size:11px;color:#B8B8C2}
+
+/* ================= 抽屉导航 ================= */
+#tabbar{display:none!important}
+.dw-scrim{position:fixed;inset:0;background:rgba(23,23,29,.28);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:940}
+.dw-scrim.on{opacity:1;pointer-events:auto}
+.dw{position:fixed;left:0;top:0;bottom:0;width:274px;max-width:82vw;background:#fff;z-index:941;
+  border-radius:0 20px 20px 0;display:flex;flex-direction:column;
+  padding:14px 12px calc(env(safe-area-inset-bottom,0px) + 14px);
+  transform:translateX(-100%);transition:transform .26s cubic-bezier(.32,.72,0,1)}
+.dw.on{transform:none}
+.dw-card{display:flex;align-items:center;gap:10px;padding:10px 10px 12px;margin-bottom:8px;border-bottom:1px solid #F0F0F4}
+.dw-card .av{width:38px;height:38px;border-radius:50%;background:#F3F3F6;display:grid;place-items:center;
+  font-size:14px;color:#9A9AA4;background-size:cover;background-position:center;flex:0 0 auto}
+.dw-card .nm{font-size:14.5px;font-weight:600;line-height:1.2}
+.dw-card .id{font-size:11px;color:#9A9AA4;margin-top:2px}
+.dw-item{display:flex;align-items:center;gap:12px;height:46px;padding:0 12px;border-radius:12px;
+  font-size:14.5px;color:#5C5C66;background:none;border:none;text-align:left;width:100%}
+.dw-item:active{background:#F3F3F6}
+.dw-item.on{background:#F3F3F6;color:#2C2C32;font-weight:600}
+.dw-item svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.dw-foot{margin-top:auto;border-top:1px solid #F0F0F4;padding-top:8px}
+.dw-foot button{height:38px;display:flex;align-items:center;padding:0 12px;font-size:12px;color:#9A9AA4;
+  border-radius:10px;background:none;border:none;width:100%;text-align:left}
+.dw-foot button:active{background:#F3F3F6}
+.dw-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;flex:0 0 auto}
+.dw-btn svg{width:19px;height:19px;stroke:#5C5C66;fill:none;stroke-width:1.7;stroke-linecap:round}
+.dw-btn:active{background:#F3F3F6}
+
 /* ================= 月历弹层 ================= */
 .cal-mask{position:fixed;inset:0;background:rgba(23,23,29,.30);backdrop-filter:blur(1.5px);
   -webkit-backdrop-filter:blur(1.5px);display:none;z-index:60}
@@ -2171,22 +2255,6 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </div>
 
 <div id="shell">
-  <section class="panel active" id="p-chats">
-    <header class="tt" style="display:flex;align-items:center;justify-content:space-between">
-      <div class="tt-title">Chats</div>
-    </header>
-    <div id="tlHome">
-      <div class="tl-conv" id="tlConv" data-open="chat"></div>
-      <div class="tl-scroll">
-        <div class="tl-weekbar">
-          <div class="tl-week" id="tlWeek"></div>
-          <div class="cal-btn" id="calBtn" title="月历"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M3.5 10h17"/></svg></div>
-        </div>
-        <div class="tl-list" id="tlList"></div>
-      </div>
-    </div>
-    <div class="list" id="chatsList" style="display:none"></div>
-  </section>
 
   <section class="panel" id="p-deck">
     <header class="tt">
@@ -2264,7 +2332,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 <section class="app-page" id="chat">
   <div id="chatBg"></div>
   <div class="bar chat-bar">
-    <button class="icon-btn" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="icon-btn dw-btn" id="chatMenu" aria-label="菜单"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
     <div class="bar-actions">
       <button class="icon-btn" id="chatSearch" aria-label="搜索聊天记录"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
     </div>
@@ -2513,6 +2581,9 @@ function defaultState() {
     photoKey: null,
     stickers: [],
     lastSeen: 0,
+    peerPending: [],
+    gallery: [],
+    pet: { on: true, size: 100, speed: 100, fps: 8, a: [], b: [] },
     cards: [],
     messages: [],
     timeline: { events: {}, presence: {}, days: {} },
@@ -2945,7 +3016,11 @@ function goBack() {
   if (prev && document.getElementById(prev)) { go(prev, true); return; }
   if (was === 'peer') { backToProfile(); return; }
   go(null);
-  if (!document.querySelector('.panel.active')) setTab('profile');
+  /* Chats 面板已删除：聊天就是底层，退无可退就留在聊天 */
+  if (!document.querySelector('.panel.active')) {
+    if (TAB === 'chats' || !TAB) { go('chat'); }
+    else setTab('profile');
+  }
   renderHome();
 }
 
@@ -2964,6 +3039,7 @@ function setTab(name) {
   updateTabDots();
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'p-' + name));
   document.querySelectorAll('#tabbar .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  if (name === 'chats') return;   /* 聊天 = 全屏页，没有面板 */
   if (name === 'deck') renderDeck();
   else if (name === 'profile') renderProfilePanel();
   else if (name === 'settings') renderSettings();
@@ -3712,33 +3788,133 @@ function reactToPost(postId) {
   }, wait);
 }
 
-/* 他回复我对动态的评论 */
-function armCommentReply(postId) {
+/* 他回复我对动态的评论
+   像真人：一条一条隔开时间地说；第一条挂在你的评论下面（带引用条），
+   之后可能接着补一句、可能改引自己上一句（自接话），也可能不引用直接说。
+   每帖他评论总数上限 PEER_REPLY_CAP，避免连发评论时叠加爆量。 */
+const PEER_REPLY_CAP = 6;
+const PEER_TODO_MAX_AGE = 1000 * 60 * 60 * 12;   /* 超过 12 小时的待回复丢掉 */
+const peerCmtN = p => (p.comments || []).filter(c => c.by === 'peer').length;
+const peerTimers = new Map();
+
+function peerQueue() {
+  if (!Array.isArray(S.peerPending)) S.peerPending = [];
+  return S.peerPending;
+}
+function peerWaitMs() {
   const st = S.settings;
-  if (Math.random() * 100 >= (st.postReplyRate || 0)) return;
   const lo = Math.min(st.postReplyDelayMin, st.postReplyDelayMax);
   const hi = Math.max(st.postReplyDelayMin, st.postReplyDelayMax);
-  const wait = Math.max(1000, rand(lo, hi) * 1000);
-  setTimeout(() => {
-    const p = (S.posts || []).find(x => x.id === postId);
-    if (!p) return;
-    const cards = pool();
-    if (!cards.length) return;
-    const clamp = (v, d, max) => Math.max(1, Math.min(max, Math.round(Number(v) || d)));
-    const cmin = clamp(st.postReplyCountMin, 1, 5), cmax = Math.max(cmin, clamp(st.postReplyCountMax, cmin, 5));
-    const kmin = clamp(st.postReplyCardsMin, 1, 5), kmax = Math.max(kmin, clamp(st.postReplyCardsMax, kmin, 5));
-    const n = randInt(cmin, cmax);
-    p.comments = p.comments || [];
-    for (let i = 0; i < n; i++) {
-      const k = randInt(kmin, kmax);
-      const text = sampleCards(cards, k).map(c => c.text.replace(/\s+$/, '')).join(' ');
-      p.comments.push({ id: uid(), text, ts: Date.now() + i, by: 'peer' });
+  return Math.max(1500, rand(lo, hi) * 1000);
+}
+
+/* 他说一句话；targetId 给了就变成「回复那条」 */
+function peerSayComment(postId, targetId, ts) {
+  const p = (S.posts || []).find(x => x.id === postId);
+  if (!p) return null;
+  if (peerCmtN(p) >= PEER_REPLY_CAP) return null;
+  const cards = pool();
+  if (!cards.length) return null;
+  const st = S.settings;
+  const clamp = (v, d, max) => Math.max(1, Math.min(max, Math.round(Number(v) || d)));
+  const kmin = clamp(st.postReplyCardsMin, 1, 5), kmax = Math.max(kmin, clamp(st.postReplyCardsMax, kmin, 5));
+  /* 尽量不说和上一条一模一样的话 */
+  const prevPeer = [...(p.comments || [])].reverse().find(x => x.by === 'peer');
+  let text = '';
+  for (let i = 0; i < 4; i++) {
+    text = sampleCards(cards, randInt(kmin, kmax)).map(c => c.text.replace(/\s+$/, '')).join(' ');
+    if (!prevPeer || text !== prevPeer.text) break;
+  }
+  p.comments = p.comments || [];
+  const c = { id: uid(), text, ts: ts || Date.now(), by: 'peer' };
+  const t = targetId ? p.comments.find(x => x.id === targetId) : null;
+  if (t) { c.replyTo = t.id; c.quoteText = t.text; c.quoteBy = t.by || 'me'; }
+  p.comments.push(c);
+  save();
+  if (CUR === 'peer') renderPeerPanel();
+  if (TAB === 'profile') renderProfilePanel();
+  else if (CUR !== 'peer') { S.settings.postDot = true; updateTabDots(); }
+  return c;
+}
+
+/* 把一条待回复挂上计时器；dueAt 已过就尽快补 */
+function peerArmJob(job) {
+  if (peerTimers.has(job.id)) return;
+  const left = (job.dueAt || 0) - Date.now();
+  const t = setTimeout(() => {
+    peerTimers.delete(job.id);
+    peerFireJob(job);
+  }, left > 0 ? left : 260);
+  peerTimers.set(job.id, t);
+}
+
+function peerPushJob(postId, myCmtId, n, said, extra, delayMs) {
+  const job = {
+    id: uid(), postId, myCmtId: myCmtId || null,
+    n: Math.max(1, n || 1), said: said || 0, extra: !!extra,
+    dueAt: Date.now() + Math.max(0, Math.round(delayMs || 0))
+  };
+  peerQueue().push(job);
+  save();
+  peerArmJob(job);
+  return job;
+}
+
+/* 说一句，并安排下一条 */
+function peerFireJob(job) {
+  const q = peerQueue();
+  const i = q.findIndex(x => x.id === job.id);
+  if (i < 0) return;                      /* 先出队，防重复 */
+  q.splice(i, 1);
+  const p = (S.posts || []).find(x => x.id === job.postId);
+  if (!p || peerCmtN(p) >= PEER_REPLY_CAP) { save(); return; }
+  let target = job.myCmtId;
+  if (job.said > 0) {
+    const r = Math.random() * 100;
+      if (r < 20) {
+        /* 自接话：引自己刚说的那句 */
+        const last = [...(p.comments || [])].reverse().find(x => x.by === 'peer');
+        target = last ? last.id : null;
+      } else if (r < 65) {
+        target = null;   /* 不引用，直接补一句 */
+      }                 /* 其余情况继续接你同一条 */
     }
-    save();
-    if (CUR === 'peer') renderPeerPanel();
-    if (TAB === 'profile') renderProfilePanel();
-    else if (CUR !== 'peer') { S.settings.postDot = true; updateTabDots(); }
-  }, wait);
+  const c = peerSayComment(job.postId, target, job.dueAt);
+  if (!c) { save(); return; }
+  const next = job.said + 1;
+  if (next < job.n) peerPushJob(job.postId, job.myCmtId, job.n, next, job.extra, peerWaitMs());
+  /* 说满后最多再补一句（只补一次，不无限接）；不会超过每帖上限 */
+  else if (!job.extra && next < PEER_REPLY_CAP && Math.random() * 100 < 30) {
+    peerPushJob(job.postId, job.myCmtId, next + 1, next, true, peerWaitMs());
+  }
+  save();
+}
+
+/* 开页恢复：过期的按顺序补发，未到点的按剩余时间重挂 */
+function resumePeerPending() {
+  const now = Date.now();
+  const q = peerQueue().filter(j => j && j.id && j.dueAt && (now - j.dueAt) < PEER_TODO_MAX_AGE);
+  S.peerPending = q.sort((a, b) => a.dueAt - b.dueAt);
+  let late = 0;
+  S.peerPending.slice().forEach(job => {
+    if (peerTimers.has(job.id)) return;
+    if (job.dueAt <= now) {
+      late += 1;
+      const t = setTimeout(() => { peerTimers.delete(job.id); peerFireJob(job); }, 400 + late * 600);
+      peerTimers.set(job.id, t);
+    } else peerArmJob(job);
+  });
+  save();
+}
+
+function armCommentReply(postId, myCmtId) {
+  const st = S.settings;
+  if (Math.random() * 100 >= (st.postReplyRate || 0)) return;
+  const clamp = (v, d, max) => Math.max(1, Math.min(max, Math.round(Number(v) || d)));
+  const cmin = clamp(st.postReplyCountMin, 1, 5);
+  const cmax = Math.max(cmin, clamp(st.postReplyCountMax, cmin, 5));
+  const n = randInt(cmin, cmax);
+  peerPushJob(postId, myCmtId || null, n, 0, false, peerWaitMs());
 }
 
 function openCommentReply(postId, cmtId) {
@@ -3763,13 +3939,16 @@ function openCommentReply(postId, cmtId) {
       if (b.dataset.x === '1') {
         const t = ta.value.trim();
         if (t) {
-          p.comments.push({ id: uid(), text: t, ts: Date.now(), by: 'me',
-            replyTo: c.id, quoteText: c.text, quoteBy: c.by || 'me' });
+          const myC = { id: uid(), text: t, ts: Date.now(), by: 'me',
+            replyTo: c.id, quoteText: c.text, quoteBy: c.by || 'me' };
+          p.comments.push(myC);
           expandedCmt.add(p.id);
           save(); closeSheet();
           if (CUR === 'peer') renderPeerPanel();
           else if (TAB === 'profile') renderProfilePanel();
           toast('已回复');
+          /* 你回了他 → 他可能接着再说（回合制，仍按概率） */
+          if (c.by === 'peer') armCommentReply(p.id, myC.id);
           return;
         }
       }
@@ -3797,13 +3976,14 @@ function openComments(id) {
       if (b.dataset.x === '1') {
         const t = ta.value.trim();
         if (t) {
-          p.comments.push({ id: uid(), text: t, ts: Date.now() });
+          const myC = { id: uid(), text: t, ts: Date.now() };
+          p.comments.push(myC);
           expandedCmt.add(p.id);  /* 展开回复区，保证刚发的评论看得见 */
           save();
           /* 在对方主页评论时重画对方主页，否则看不到新评论 */
           if (CUR === 'peer') renderPeerPanel(); else renderProfilePanel();
           toast('已评论');
-          armCommentReply(p.id);
+          armCommentReply(p.id, myC.id);
         }
       }
       closeSheet();
@@ -6670,6 +6850,7 @@ function bindSettings() {
       if (p === 'settings.proactiveOn') { armProactive(); }
       if (p === 'settings.keepAlive') { v ? startKeepAlive() : stopKeepAlive(); }
       if (p === 'settings.peerPostOn') { armPeerPost(); }
+      if (p.indexOf('settings.pet') === 0 || p.indexOf('pet.') === 0) { if (window.petApply) window.petApply(); }
       if (p === 'settings.notifyOn' && v) {
         if ('Notification' in window && Notification.permission === 'default') {
           try { const r = await Notification.requestPermission(); if (r !== 'granted') toast('通知权限未开启'); } catch (err) { }
@@ -6759,6 +6940,24 @@ function bindSettings() {
     if (a === 'bg:clear') {
       delete S.settings.bgKey; save(); renderSettings();
       toast('已移除背景');
+      return;
+    }
+    if (a === 'pet:pick:a' || a === 'pet:pick:b') {
+      const which = a.slice(-1);
+      if (window.petPick) await window.petPick(which);
+      renderSettings();
+      return;
+    }
+    if (a === 'pet:frames:a' || a === 'pet:frames:b') {
+      const which = a.slice(-1);
+      if (window.petPickFrames) await window.petPickFrames(which);
+      renderSettings();
+      return;
+    }
+    if (a === 'pet:clear:a' || a === 'pet:clear:b') {
+      const which = a.slice(-1);
+      if (window.petClear) await window.petClear(which);
+      renderSettings();
       return;
     }
     if (a.startsWith('av:')) {
@@ -6869,6 +7068,7 @@ function bindSettings() {
         val.textContent = v + (t.dataset.unit || '');
       }
       if (path === 'settings.fontSize' || path === 'settings.radius') applyTheme();
+      if (path.indexOf('settings.pet') === 0 || path.indexOf('pet.') === 0) { if (window.petApply) window.petApply(); }
       save();
       return;
     }
@@ -7207,7 +7407,7 @@ async function doImportSections(data, keys, mode){
   save();
   try { sanitizeData(); } catch (e) { }
   try{ applyTheme(); }catch(e){}
-  try{ renderHome(); renderChats(); renderData(); armProactive(); armPeerPost(); }catch(e){}
+  try{ renderHome(); renderChats(); renderData(); armProactive(); armPeerPost(); resumePeerPending(); }catch(e){}
   if(CUR && PAGE_RENDER[CUR]){ try{ PAGE_RENDER[CUR](); }catch(e){} }
   toast(mode === 'replace' ? '已覆盖导入' : '已合并导入');
 }
@@ -7262,6 +7462,8 @@ async function resetAll() {
   setTab('chats');
   updateTabDots();
   bindChat();
+  /* 抽屉导航：打开就直接落在聊天页 */
+  setTimeout(() => { try { if (!CUR) go('chat'); } catch (e) {} }, 0);
   bindPcard();
   bindSurvey();
   const hintEl = document.getElementById('msgHint');
@@ -7323,6 +7525,8 @@ async function resetAll() {
   try { const n = sanitizeData(); if (n) console.log('[自检] 修正了', n, '处异常数据'); } catch (e) { }
   armProactive();
   armPeerPost();
+  /* 上次没说完的评论回复，接着说完 */
+  try { resumePeerPending(); } catch (e) { }
 
   document.addEventListener('pointerdown', () => { try { ac(); } catch (e) { } if (S.settings.keepAlive) startKeepAlive(); }, { once: true });
 })();
@@ -7687,6 +7891,83 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     Object.keys(T.presence).forEach(k => { if(k < T.since || k > todayKey() || dateOf(k).getTime() < cut) delete T.presence[k]; });
   }
 
+  /* ---------- 照片墙（接替原来的时间轴列表） ---------- */
+  function photoItems(){
+    const out = [];
+    (S.gallery || []).forEach(g => { if(MEDIA[g.key]) out.push({ key:g.key, ts:g.ts || 0, from:'相册', own:true }); });
+    (S.posts || []).forEach(p => (p.images || []).forEach(k => { if(MEDIA[k]) out.push({ key:k, ts:p.ts || 0, from:'动态' }); }));
+    if(S.photoKey && MEDIA[S.photoKey]) out.push({ key:S.photoKey, ts:0, from:'照片' });
+    return out.sort((a,b) => (b.ts || 0) - (a.ts || 0));
+  }
+  function pwDate(ts){
+    if(!ts) return '一直在这里';
+    const d = new Date(ts), now = new Date();
+    const md = `${d.getMonth()+1}.${d.getDate()}`;
+    return d.getFullYear() === now.getFullYear() ? md : `${d.getFullYear()}.${md}`;
+  }
+  let PW_MODE = 'c';
+  function renderChatsPhotos(){
+    const box = q('#tlPhoto'); if(!box) return;
+    const items = photoItems();
+    const head = `<div class="pw-head"><div><span class="t">照片</span><span class="n">${items.length ? items.length + ' 张' : ''}</span></div><button id="pwAdd">＋ 添加</button></div>`;
+    if(!items.length){
+      box.innerHTML = head + `<div class="pw-empty"><b>还没有照片</b><span>从手机相册里选几张<br>它们会铺在这里</span></div>`;
+      return;
+    }
+    const lead = items[0], rest = items.slice(1, 9);
+    const cell = (it, cls) => `<div class="pw-cell${cls || ''}" data-pw="${it.key}"><img src="${MEDIA[it.key]}" alt=""></div>`;
+    const meta = it => `<div class="pw-meta"><span>${pwDate(it.ts)}</span><span>${it.from || ''}</span></div>`;
+    let body;
+    if(PW_MODE === 'c'){
+      body = `<div class="pw-grid all">${items.map(it => cell(it, ' tall')).join('')}</div>`;
+    } else if(PW_MODE === 'd'){
+      body = items.map(it => `<div class="pw-card"><div class="pw-lead" data-pw="${it.key}"><img src="${MEDIA[it.key]}" alt=""></div>${meta(it)}</div>`).join('');
+    } else {
+      body = `<div class="pw-lead${PW_MODE === 'b' ? ' sq' : ''}" data-pw="${lead.key}"><img src="${MEDIA[lead.key]}" alt=""></div>`
+        + meta(lead)
+        + (rest.length ? `<div class="pw-grid">${rest.map(it => cell(it)).join('')}</div>` : '');
+    }
+    box.innerHTML = head + body;
+  }
+  window.pwMode = m => { PW_MODE = m; renderChatsPhotos(); };
+  async function addGalleryPhotos(){
+    const f = await pickFile('image/*'); if(!f) return;
+    const url = await fileToImage(f, 1400, false);
+    const key = 'g' + uid();
+    await putMedia(key, url);
+    S.gallery = S.gallery || [];
+    S.gallery.unshift({ key, ts: Date.now() });
+    save(); renderChatsPhotos();
+  }
+  function openPhotoView(key){
+    const url = MEDIA[key]; if(!url) return;
+    const g = (S.gallery || []).find(x => x.key === key);
+    openSheet(`
+      <img src="${url}" style="width:100%;border-radius:14px;display:block" alt="">
+      ${g ? `<div style="font-size:11.5px;color:#B0B0B9;text-align:center;padding:10px 0 0">${pwDate(g.ts)}</div>` : ''}
+      ${g ? '<button class="m-row" data-pwdel="1"><span class="sp">删除这张</span></button>' : ''}
+      <button class="m-row cancel" data-x="0">关闭</button>`, el => {
+      el.addEventListener('click', e => {
+        if(e.target.closest('[data-pwdel]')){
+          S.gallery = (S.gallery || []).filter(x => x.key !== key);
+          save(); closeSheet(); renderChatsPhotos(); toast('已删除');
+          return;
+        }
+        if(e.target.closest('[data-x]')) closeSheet();
+      });
+    }, 'center');
+  }
+  (function bindPhotoClicks(){
+    const panel = document.getElementById('p-chats');
+    if(!panel || panel.dataset.pwBound) return;
+    panel.dataset.pwBound = '1';
+    panel.addEventListener('click', e => {
+      if(e.target.closest('#pwAdd')){ addGalleryPhotos(); return; }
+      const ph = e.target.closest('[data-pw]');
+      if(ph) openPhotoView(ph.getAttribute('data-pw'));
+    });
+  })();
+
   function refreshHome(){
     if(!S) return;
     prune();
@@ -7725,11 +8006,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       sb.innerHTML = out.join('');
     }
 
-    const tl = q('#tlList');
-    if(tl){
-      const rows = dayRows(todayKey());
-      tl.innerHTML = rows.length ? rows.map(rowHtml).join('') : '<div class="tl-empty">今天还没有记录</div>';
-    }
+    renderChatsPhotos();
   }
 
   /* ---------- 某一天 ---------- */
@@ -7894,6 +8171,376 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   setTimeout(() => {
     try{ refreshHome(); checkRemind(); }catch(err){ console.warn('timeline', err); }
   }, 60);
+})();
+</script>
+
+<script>
+/* ================= Chats 桌宠：两只小动物 =================
+   一只深色猫 + 一只浅色兔，会各自游走 / 凑近面对面 / 并肩走 / 一只睡了另一只陪。
+   纯 CSS 关键帧 + 一个 rAF 步进；document.hidden 时直接暂停。 */
+(function petStage(){
+  const stage = document.getElementById('petStage');
+  if (!stage) return;
+  const $id = id => document.getElementById(id);
+  const LINES = ['在呢。','等我一下。','今天有点累。','你说。','马上回来。','好呀。','有点困了……','看到了。','嗯。'];
+  const P = [
+    { el: $id('psA'), flip: $id('psFlipA'), art: $id('psArtA'), bub: $id('psBubA'), speed: .026, x: 34,  dir: 1,  pose: 'idle' },
+    { el: $id('psB'), flip: $id('psFlipB'), art: $id('psArtB'), bub: $id('psBubB'), speed: .034, x: 180, dir: -1, pose: 'idle' }
+  ];
+  if (!P[0].el || !P[1].el) return;
+
+  const pad = 16;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const spick = a => a[Math.floor(Math.random() * a.length)];
+  const width = () => stage.clientWidth;
+  const maxX = i => Math.max(pad, width() - (P[i].el.offsetWidth || 56) - pad);
+  const face = (i, d) => { P[i].dir = d; P[i].flip.style.transform = d < 0 ? 'scaleX(-1)' : 'none'; };
+
+  function pose(i, s){
+    const k = P[i];
+    if (k.pose === s) return;
+    k.pose = s;
+    k.art.setAttribute('class', 'ps-art' + (s === 'idle' ? ' ps-idle' : s === 'sleep' ? ' ps-sleep' : ' ps-' + s));
+    k.el.classList.toggle('sleeping', s === 'sleep');
+  }
+  const place = i => { P[i].el.style.left = P[i].x + 'px'; };
+  function edgeGap(){
+    const L = P[0].x <= P[1].x ? 0 : 1, R = 1 - L;
+    return P[R].x - (P[L].x + (P[L].el.offsetWidth || 56));
+  }
+  function step(i, dt){
+    const k = P[i];
+    let nx = k.x + k.dir * (k.spd || k.speed) * dt;
+    if (nx <= pad) { nx = pad; face(i, 1); }
+    const mx = maxX(i);
+    if (nx >= mx) { nx = mx; face(i, -1); }
+    k.x = nx; place(i);
+  }
+  function say(i, t){
+    const b = P[i].bub;
+    b.textContent = t || spick(LINES);
+    b.classList.add('on');
+    clearTimeout(b._t);
+    b._t = setTimeout(() => b.classList.remove('on'), 2200);
+  }
+  P.forEach((k, i) => k.el.addEventListener('click', () => {
+    k.art.classList.add('ps-hop');
+    setTimeout(() => k.art.classList.remove('ps-hop'), 520);
+    pose(i, 'idle'); face(i, 1); say(i);
+  }));
+
+  let mode = 'wander', modeT = 3000, last = 0, said = false;
+
+  /* ---------- 形象 / 帧动画 / 大小 / 速度 ---------- */
+  function petS(){
+    const s = (typeof S !== 'undefined' && S) ? S : {};
+    if (!s.pet || typeof s.pet !== 'object') s.pet = { on: true, size: 100, speed: 100, fps: 8, a: [], b: [] };
+    const p = s.pet;
+    if (!Array.isArray(p.a)) p.a = [];
+    if (!Array.isArray(p.b)) p.b = [];
+    return p;
+  }
+  function applySkin(){
+    const p = petS();
+    const md = (typeof MEDIA !== 'undefined' && MEDIA) || {};
+    const on = p.on !== false;
+    stage.style.display = on ? '' : 'none';
+    if (!on) return;
+    const size = Math.min(200, Math.max(40, Number(p.size) || 100)) / 100;
+    const sp = Math.min(300, Math.max(20, Number(p.speed) || 100)) / 100;
+    let any = false;
+    P.forEach((k, i) => {
+      const keys = (i === 0 ? p.a : p.b) || [];
+      k.frames = keys.map(x => md[x]).filter(Boolean);
+      if (!k.frames.length) { k.el.style.display = 'none'; k.pose = null; return; }
+      any = true;
+      k.el.style.display = '';
+      k.fidx = 0;
+      let img = k.art.querySelector('img');
+      if (!img) { k.art.innerHTML = '<img alt="">'; img = k.art.querySelector('img'); }
+      img.src = k.frames[0];
+      k.art.style.zoom = size;
+      k.spd = (i === 0 ? .026 : .034) * sp;
+      if (!k.pose) pose(i, 'idle');
+    });
+    const empty = document.getElementById('psEmpty');
+    const hint = document.getElementById('psHint');
+    if (empty) empty.style.display = any ? 'none' : 'flex';
+    if (hint) hint.style.display = any ? '' : 'none';
+    reveal();
+  }
+  window.petApply = applySkin;
+
+  /* 帧序列播放（GIF / WebP 由浏览器自己循环，多帧图片由这里切） */
+  function playFrames(i, now){
+    const k = P[i];
+    if (!k.frames || k.frames.length < 2) return;
+    const fps = Math.min(24, Math.max(1, Number(petS().fps) || 8));
+    const idx = Math.floor(now / (1000 / fps)) % k.frames.length;
+    if (idx === k.fidx) return;
+    k.fidx = idx;
+    const img = k.art.querySelector('img');
+    if (img) img.src = k.frames[idx];
+  }
+
+  /* ---------- 导入 / 删除 ---------- */
+  async function pickSingle(which){
+    const f = await pickFile('image/*');
+    if (!f) return;
+    const isAnim = /\.gif$/i.test(f.name || '') || /gif|webp|apng/.test(f.type || '');
+    const url = isAnim ? await readFileAsDataURL(f) : await fileToImage(f, 480, false);
+    const key = 'pet.' + which + '.' + Date.now();
+    await putMedia(key, url);
+    const p = petS();
+    p[which] = [key];
+    save(); applySkin();
+    toast('形象已添加');
+  }
+  async function pickFrames(which){
+    const files = await pickFiles('image/*');
+    if (!files || !files.length) return;
+    const keys = [];
+    for (let i = 0; i < files.length; i++) {
+      const url = await fileToImage(files[i], 360, false);
+      const key = 'pet.' + which + '.' + Date.now() + '_' + i;
+      await putMedia(key, url);
+      keys.push(key);
+    }
+    const p = petS();
+    p[which] = keys;
+    save(); applySkin();
+    toast('已添加 ' + keys.length + ' 帧');
+  }
+  async function clearRole(which){
+    const p = petS();
+    const keys = p[which] || [];
+    p[which] = [];
+    for (let i = 0; i < keys.length; i++) {
+      delete MEDIA[keys[i]];
+      try { await Media.del(keys[i]); } catch (e) {}
+    }
+    save(); applySkin();
+    toast('已删除');
+  }
+  window.petPick = pickSingle;
+  window.petPickFrames = pickFrames;
+  window.petClear = clearRole;
+
+  /* 空台面上的「＋ 添加形象」 */
+  function addSheet(){
+    openSheet(`
+      <div class="m-blk">
+        <h4>添加形象</h4>
+        <div style="font-size:12px;color:#9A9AA4;line-height:1.7;margin-top:6px">一张图 / GIF 动图，或一次选多张当帧序列。</div>
+      </div>
+      <button class="m-row" data-sl="a"><span class="sp">放在深色位</span></button>
+      <button class="m-row" data-sl="b"><span class="sp">放在浅色位</span></button>
+      <button class="m-row cancel" data-x="0">取消</button>`, el => {
+      el.addEventListener('click', e => {
+        const sl = e.target.closest('[data-sl]');
+        if (sl) { const w2 = sl.dataset.sl; closeSheet(); setTimeout(() => pickSingle(w2), 120); return; }
+        if (e.target.closest('[data-x]')) closeSheet();
+      });
+    }, 'center');
+  }
+  const emptyBtn = document.getElementById('psAdd');
+  if (emptyBtn) emptyBtn.addEventListener('click', addSheet);
+  function plan(){
+    const r = Math.random();
+    if (r < .42) { mode = 'wander';   modeT = rnd(3200, 5400); }
+    else if (r < .68) { mode = 'meet'; modeT = rnd(2500, 3600); said = false; }
+    else if (r < .87) { mode = 'together'; modeT = rnd(3200, 5000); }
+    else { mode = 'rest'; modeT = rnd(4800, 7200); }
+  }
+  function reveal(){
+    if (!width()) return;
+    P[0].x = Math.min(pad + 22, maxX(0));
+    P[1].x = Math.min(width() - 90, maxX(1));
+    if (P[1].x < P[0].x + 70) P[1].x = Math.min(maxX(1), P[0].x + 80);
+    place(0); place(1);
+  }
+
+  function tick(now){
+    requestAnimationFrame(tick);
+    if (!last) last = now;
+    const dt = Math.min(64, now - last); last = now;
+    if (document.hidden || !width()) return;    /* 后台 / 面板没显示就停 */
+    playFrames(0, now); playFrames(1, now);
+    const act = [];
+    if (P[0].frames && P[0].frames.length) act.push(0);
+    if (P[1].frames && P[1].frames.length) act.push(1);
+    if (!act.length) return;
+    if (act.length === 1) {
+      const i = act[0], k = P[i];
+      k.tLeft = (k.tLeft || 900) - dt;
+      if (k.tLeft <= 0) {
+        const walk = Math.random() < .55;
+        pose(i, walk ? 'walk' : 'idle');
+        k.tLeft = rnd(1100, 2500);
+        if (walk && Math.random() < .5) face(i, -k.dir);
+      }
+      if (k.pose === 'walk') step(i, dt);
+      return;
+    }
+    modeT -= dt;
+    if (modeT <= 0) plan();
+    const a = P[0], b = P[1];
+
+    if (mode === 'wander') {
+      P.forEach((k, i) => {
+        k.tLeft = (k.tLeft || 900) - dt;
+        if (k.tLeft <= 0) {
+          const walk = Math.random() < .55;
+          pose(i, walk ? 'walk' : 'idle');
+          k.tLeft = rnd(1100, 2500);
+          if (walk && Math.random() < .5) face(i, -k.dir);
+        }
+        if (k.pose === 'walk') step(i, dt);
+      });
+      if (edgeGap() < 16) {
+        const L = P[0].x <= P[1].x ? 0 : 1;
+        face(L, -1); face(1 - L, 1);
+        P[L].x = Math.max(pad, P[L].x - .022 * dt);
+        P[1 - L].x = Math.min(maxX(1 - L), P[1 - L].x + .022 * dt);
+        place(L); place(1 - L);
+      }
+    } else if (mode === 'meet') {
+      if (edgeGap() > 26) {
+        pose(0, 'walk'); pose(1, 'walk');
+        face(0, a.x < b.x ? 1 : -1); face(1, b.x < a.x ? 1 : -1);
+        step(0, dt); step(1, dt);
+      } else {
+        pose(0, 'idle'); pose(1, 'idle');
+        face(0, a.x < b.x ? 1 : -1); face(1, b.x < a.x ? 1 : -1);
+        if (!said && Math.random() < .012) { said = true; say(0); }
+      }
+    } else if (mode === 'together') {
+      pose(0, 'walk'); pose(1, 'walk');
+      face(0, a.dir); step(0, dt);
+      const side = (b.x >= a.x) ? 1 : -1;
+      const want = Math.min(maxX(1), Math.max(pad, a.x + side * 70));
+      const delta = want - b.x;
+      if (Math.abs(delta) > 8) {
+        const nd = delta > 0 ? 1 : -1;
+        face(1, nd);
+        b.x = Math.min(maxX(1), Math.max(pad, b.x + nd * .046 * dt));
+        place(1);
+      } else face(1, a.dir);
+    } else {
+      pose(0, 'sleep');
+      const side = (b.x >= a.x) ? 1 : -1;
+      const want = Math.min(maxX(1), Math.max(pad, a.x + side * 52));
+      const delta = want - b.x;
+      if (Math.abs(delta) > 10) {
+        pose(1, 'walk'); face(1, delta > 0 ? 1 : -1);
+        b.x = Math.min(maxX(1), Math.max(pad, b.x + (delta > 0 ? 1 : -1) * .04 * dt));
+        place(1);
+      } else { pose(1, 'idle'); face(1, a.dir > 0 ? -1 : 1); }
+    }
+    separate();
+  }
+
+  /* 保底：任何模式下都不让两只重叠 */
+  function separate(){
+    if (!P[0].frames || !P[1].frames || !P[0].frames.length || !P[1].frames.length) return;
+    const g = edgeGap();
+    if (g >= 14) return;
+    const L = P[0].x <= P[1].x ? 0 : 1, R = 1 - L;
+    const need = 14 - g;
+    P[R].x = Math.min(maxX(R), P[R].x + need);
+    P[L].x = Math.max(pad, P[L].x - need * .5);
+    place(L); place(R);
+  }
+
+  /* 他离线了 → 一只先睡，另一只凑过去（复用 rest） */
+  setInterval(() => {
+    try {
+      const s = window.tlPeerState ? window.tlPeerState() : null;
+      if (s && !s.online && mode !== 'rest') { mode = 'rest'; modeT = 8000; }
+    } catch (e) {}
+  }, 12000);
+
+  setTimeout(reveal, 80);
+  window.addEventListener('resize', reveal);
+  setTimeout(applySkin, 160);
+  requestAnimationFrame(tick);
+})();
+</script>
+
+<div class="dw-scrim" id="dwScrim"></div>
+<aside class="dw" id="dw" aria-hidden="true">
+  <div class="dw-card" id="dwCard">
+    <div class="av" id="dwAv">名</div>
+    <div><div class="nm" id="dwNm">名字</div><div class="id" id="dwId">@账号</div></div>
+  </div>
+  <button class="dw-item" data-to="chat"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.3a.6.6 0 0 1-1-.5V16h-.3a.5.5 0 0 1-.5-.5z"/></svg>聊天</button>
+  <button class="dw-item" data-to="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 20c1.2-3.6 3.6-5.2 6.5-5.2s5.3 1.6 6.5 5.2"/></svg>主页</button>
+  <button class="dw-item" data-to="deck"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>字卡</button>
+  <button class="dw-item" data-to="settings"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h9M5 16h12"/><circle cx="18" cy="16" r="2.4"/></svg>设置</button>
+  <button class="dw-item" data-to="data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/></svg>数据</button>
+</aside>
+
+<script>
+/* ================= 抽屉导航 ================= */
+(function drawerNav(){
+  const dw = document.getElementById('dw');
+  const scrim = document.getElementById('dwScrim');
+  if (!dw || !scrim) return;
+
+  function sync(){
+    const at = (typeof CUR !== 'undefined' && CUR === 'chat') ? 'chat' : (typeof TAB !== 'undefined' ? TAB : 'chat');
+    dw.querySelectorAll('[data-to]').forEach(b => b.classList.toggle('on', b.dataset.to === at));
+    try {
+      const av = (typeof avatarUrl === 'function') ? avatarUrl(S.me && S.me.avatar) : '';
+      const box = document.getElementById('dwAv');
+      if (box) {
+        box.textContent = av ? '' : ((S.me && S.me.name ? S.me.name.trim().slice(0,1) : '·') || '·');
+        box.style.backgroundImage = av ? 'url(' + av + ')' : 'none';
+      }
+      const nm = document.getElementById('dwNm'); if (nm) nm.textContent = (S.me && S.me.name) || '我';
+      const id = document.getElementById('dwId'); if (id) id.textContent = (S.me && S.me.id) ? '@' + S.me.id : '未设置账号';
+    } catch (e) {}
+  }
+  function open(){ sync(); dw.classList.add('on'); dw.setAttribute('aria-hidden','false'); scrim.classList.add('on'); }
+  function close(){ dw.classList.remove('on'); dw.setAttribute('aria-hidden','true'); scrim.classList.remove('on'); }
+  window.dwOpen = open; window.dwClose = close;
+
+  scrim.addEventListener('click', close);
+  dw.addEventListener('click', e => {
+    const b = e.target.closest('[data-to]');
+    if (b) {
+      close();
+      const to = b.dataset.to;
+      setTimeout(() => {
+        if (to === 'chat') { if (typeof setTab === 'function') setTab('chats'); if (typeof go === 'function') go('chat'); }
+        else { if (typeof go === 'function') go(null); if (typeof setTab === 'function') setTab(to); }
+      }, 60);
+      return;
+    }
+  });
+
+  /* 所有面板标题左侧加 ☰ */
+  document.querySelectorAll('.panel .tt').forEach(tt => {
+    if (tt.querySelector('.dw-btn')) return;
+    const b = document.createElement('button');
+    b.className = 'icon-btn dw-btn';
+    b.setAttribute('aria-label', '菜单');
+    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
+    b.addEventListener('click', e => { e.stopPropagation(); open(); });
+    tt.insertBefore(b, tt.firstChild);
+  });
+
+  const cm = document.getElementById('chatMenu');
+  if (cm) cm.addEventListener('click', open);
+
+  /* 左边缘往右滑也能拉出 */
+  let sx = null;
+  document.addEventListener('pointerdown', e => { if (e.clientX < 28 && !dw.classList.contains('on')) sx = e.clientX; }, true);
+  document.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    if (e.clientX - sx > 46) open();
+    sx = null;
+  }, true);
 })();
 </script>
 
