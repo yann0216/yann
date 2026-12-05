@@ -220,6 +220,8 @@ html.no-intro #intro{display:none!important}
 /* pending quote bar */
 .quote-bar{display:flex;align-items:center;gap:10px;padding:9px 15px;background:var(--bg-a);backdrop-filter:blur(20px);border-top:1px solid var(--line-2);position:relative;z-index:4}
 .qb-body{flex:1;min-width:0;border-left:2px solid var(--text-3);padding-left:9px;font-size:12.5px;color:var(--text-2);line-height:1.45;max-height:2.9em;overflow:hidden}
+.qb-body .qb-img{width:26px;height:26px;border-radius:7px;object-fit:cover;vertical-align:-9px;margin-right:7px}
+.quote .q-img{width:26px;height:26px;border-radius:6px;object-fit:cover;vertical-align:-8px;margin-right:7px}
 .qb-who{color:var(--text-3);margin-right:6px}
 #qbClose{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--text-3);flex:0 0 auto}
 #qbClose svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
@@ -1467,6 +1469,12 @@ body{overscroll-behavior:none}
 #searchResults mark{background:#DCDCE1;color:#5C5C66;border-radius:3px;padding:0 2px}
 .empty-hint{color:#9A9AA4;font-size:14px;text-align:center;padding:40px 20px}
 .row.jump .bub{outline:2px solid #6E6E73;outline-offset:2px}
+/* 引用卡可点：点一下跳回原消息（不会弹气泡菜单） */
+.quote.q-link{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.quote.q-link:active{opacity:.55;background:rgba(128,128,134,.26)!important}
+.row.jump .bub,.row.jump .stack{transition:background .3s ease}
+.row.jump .bub{animation:jumpFlash 1.4s ease}
+@keyframes jumpFlash{0%{outline:2px solid #8E8E98;outline-offset:2px}70%{outline:2px solid #8E8E98;outline-offset:2px}100%{outline:2px solid transparent;outline-offset:2px}}
 
 /* ============================================================
    统一投影层——全站所有「框」的一层极轻阴影
@@ -1530,8 +1538,21 @@ body{overscroll-behavior:none}
 /* 全站统一：苹果字体 + 粗体 */
 body,body *{font-weight:700}
 
-/* 引用的字号与颜色跟随气泡自身文字色，底色变更也能看清 */
-.bub .quote{color:inherit!important;border-left-color:currentColor!important;opacity:.62}
+/* 引用的字号与颜色跟随气泡自身文字色，底色变更也能看清
+   引用做成气泡内的一小块「引用卡」：浅底 + 左竖线 + 圆角，跟正文分开 */
+.bub .quote{
+  display:block;width:fit-content;max-width:100%;
+  color:inherit!important;border-left-color:currentColor!important;
+  opacity:.88;
+  background:rgba(128,128,134,.18);
+  background:color-mix(in srgb, currentColor 18%, transparent);
+  border-radius:0 8px 8px 0;
+  padding:5px 9px 5px 7px;
+  margin:0 0 6px;
+  font-size:13px;line-height:1.45;
+  max-height:calc(1.45em * 3);overflow:hidden;
+  word-break:break-word;
+}
 
 /* ============================================================
    iMessage 风：仅适用于 Chats / 聊天页 / Settings / Data
@@ -1570,7 +1591,7 @@ body,body *{font-weight:700}
 #chat .row .av{align-self:flex-start!important;margin-top:1px}
 #chat .row.you .bub{background:#E9E9EB!important;border:none!important;color:#333338!important}
 #chat .row.me .bub{background:#0B93F6!important;border:none!important;color:var(--t-on-solid)!important}
-#chat .row.me .bub .quote{color:rgba(255,255,255,.85)!important;border-left-color:rgba(255,255,255,.7)!important}
+#chat .row.me .bub .quote{color:inherit!important;border-left-color:currentColor!important}
 #chat .row.you .bub .quote{color:inherit!important}
 #chat .chat-bar{position:relative;justify-content:center;padding:8px 12px;border-bottom:1px solid #EFEFF3!important}
 #chat .chat-bar>.icon-btn{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:34px;height:34px}
@@ -1898,7 +1919,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .row.me .bub{color:var(--bub-me-t)!important}
 #chat .row.you .bub{background:var(--bub-you)!important;color:var(--bub-you-t)!important;border:none!important}
 #chat .row.me .bub{background:var(--bub-me)!important;color:var(--bub-me-t)!important;border:none!important}
-#chat .row.me .bub .quote{color:rgba(255,255,255,.82)!important;border-left-color:rgba(255,255,255,.62)!important}
+#chat .row.me .bub .quote{color:inherit!important;border-left-color:currentColor!important}
 #chat .row.you .bub .quote{color:inherit!important;border-left-color:currentColor!important}
 
 /* ==== Cards 整理：管理条放进文档流（在分组 chips 下面），不再浮在列表和底栏上 ==== */
@@ -2281,7 +2302,7 @@ html[data-theme="dark"]{
   --bg:#0B0B0E;--bg-a:rgba(11,11,14,.86);--surface:#15151A;--sunken:#1E1E25;
   --text:#F2F2F4;--text-2:#B0B0B9;--text-3:#7C7C86;
   --line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.055);
-  --bub-you:#1B1B21!important;--bub-you-t:#F2F2F4!important;--bub-me:#E6E6E9!important;--bub-me-t:#131317!important;
+  --bub-you:#1B1B21!important;--bub-you-t:#F2F2F4!important;--bub-me:#4C4C56!important;--bub-me-t:#F2F2F4!important;
   --ac:#E6E6E9;--accent:#E6E6E9;
 }
 html[data-theme="dark"],html[data-theme="dark"] body{background:#0B0B0E!important;color:#F2F2F4!important}
@@ -2439,15 +2460,95 @@ html.booting #shell{visibility:hidden}
 #byeveil .bv-base{font-size:34px;letter-spacing:.06em}
 #byeveil .bv-sup{font-size:13px;margin-left:3px;transform:translateY(.22em)}
 
-/* 开屏：主题色底 + 字标，和退出封面同款，这样 iOS 快照能接上 */
+/* 开屏：主题色底 + 字标（时长/动画恢复到原来那套 2.2s） */
 #intro{background:var(--bg)!important;color:var(--text)!important}
 /* 深色启动：白 → 黑的过渡（保留备用，当前不用） */
 html.dark-boot{transition:background-color .38s ease}
 html.dark-boot #shell{opacity:0;transition:opacity .38s ease}
 html.dark-boot.dark-in #shell{opacity:1}
 /* 开场结束：字先退、底色后退，避免「yann」浮在聊天页上闪一下 */
-#intro.done{transition:opacity .34s ease,transform .6s cubic-bezier(.32,.72,0,1)!important}
-#intro.done .intro-lock{opacity:0!important;transition:opacity .12s ease!important}
+
+/* ============================================================
+   深色：剩余「白块」清零
+   原来深色下还有一批纯白/浅灰的块（分段选中、开关、弹层、
+   表情面板、提示胶囊、头像占位…），在黑底上非常跳。
+   统一换成设置页那套：卡片 #15151A / 凹陷 #1E1E25 / 控件实心 #6E6E78
+   ============================================================ */
+/* 开关：白轨道 → 中性灰 */
+html[data-theme="dark"] .sw{background:#2A2A32!important}
+html[data-theme="dark"] .sw.on{background:#6E6E78!important}
+html[data-theme="dark"] .sw::after{background:#8E8E98!important}
+html[data-theme="dark"] .sw.on::after{background:#FFFFFF!important}
+/* 分段控件 / chips / 小开关的选中态 */
+html[data-theme="dark"] .seg button.on,
+html[data-theme="dark"] .chip.on,
+html[data-theme="dark"] .sbtn.on,
+html[data-theme="dark"] .filter-btn.on{background:#6E6E78!important;color:#FFFFFF!important}
+/* 表情面板 / 加号面板 */
+html[data-theme="dark"] #actionPanel,
+html[data-theme="dark"] #stickerPanel{background:#15151A!important;border-top:1px solid rgba(255,255,255,.07)!important}
+/* 发动态卡片 */
+html[data-theme="dark"] .compose-card{background:#15151A!important;border-color:rgba(255,255,255,.07)!important}
+html[data-theme="dark"] .compose-card .tool-btn{background:#1E1E25!important;border-color:rgba(255,255,255,.06)!important}
+/* 头像占位 */
+html[data-theme="dark"] #pcAv,
+html[data-theme="dark"] #callAv{background:#2A2A32!important;color:#9A9AA4!important}
+/* 通话小窗 */
+html[data-theme="dark"] #callMini{background:rgba(24,24,30,.94)!important;color:#F2F2F4!important}
+html[data-theme="dark"] #cmAv{background:#2A2A32!important;color:#9A9AA4!important}
+/* 长按菜单 / 呼叫菜单 */
+html[data-theme="dark"] #msgMenu,
+html[data-theme="dark"] #callMenu{background:#22222A!important;color:#F2F2F4!important;border-color:rgba(255,255,255,.09)!important}
+html[data-theme="dark"] #msgMenu button,
+html[data-theme="dark"] #callMenu button{color:#F2F2F4!important}
+html[data-theme="dark"] #msgMenu button:active,
+html[data-theme="dark"] #callMenu button:active{background:#2E2E36!important}
+html[data-theme="dark"] #msgMenu svg,
+html[data-theme="dark"] #callMenu svg{stroke:#C9C9D2!important}
+html[data-theme="dark"] #msgMenu .tail{background:#22222A!important}
+/* 站内消息胶囊 */
+html[data-theme="dark"] #msgHint{background:rgba(24,24,30,.9)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:0 8px 22px rgba(0,0,0,.45)!important}
+html[data-theme="dark"] #msgHint .lt,
+html[data-theme="dark"] #msgHint .lt .ms{color:#E6E6E9!important}
+html[data-theme="dark"] #msgHint .lt .nm{color:#9A9AA4!important}
+/* 搜索框清除键 */
+html[data-theme="dark"] #searchClear{background:#2A2A32!important;color:#B0B0B9!important}
+/* 引用卡的浅色描边、图片的 0.8px 浅边 */
+html[data-theme="dark"] .bub .quote{border-color:transparent!important;border-left-color:currentColor!important}
+html[data-theme="dark"] img{border-color:transparent!important}
+/* 来电两圈光（接听/挂断的浅绿浅红按要求保留） */
+html[data-theme="dark"] .call-ring.breath{border-color:rgba(255,255,255,.13)!important}
+html[data-theme="dark"] .call-ring.scan{border-color:rgba(255,255,255,.10)!important}
+/* 字卡页：字色跟设置页一致（正文白、次要灰）——原来写死的深灰在黑底上发黑 */
+html[data-theme="dark"] #p-deck .card-row,
+html[data-theme="dark"] #p-deck .card-text{color:#F2F2F4!important}
+html[data-theme="dark"] #p-deck .dact,
+html[data-theme="dark"] #p-deck .gbtn,
+html[data-theme="dark"] #p-deck .grp{color:#F2F2F4!important}
+html[data-theme="dark"] #p-deck .dact svg,
+html[data-theme="dark"] #p-deck .gbtn svg{stroke:#C9C9D2!important}
+html[data-theme="dark"] #p-deck .grp-n,
+html[data-theme="dark"] #p-deck .deck-stats{color:#B0B0B9!important}
+html[data-theme="dark"] #p-deck input,
+html[data-theme="dark"] #p-deck textarea{color:#F2F2F4!important}
+html[data-theme="dark"] #p-deck input::placeholder,
+html[data-theme="dark"] #p-deck textarea::placeholder{color:#7C7C86!important}
+html[data-theme="dark"] #p-deck .card-chev{border-color:#7C7C86!important}
+/* 颜色样本块：白样本在黑底上太跳，加一圈细边收一下 */
+html[data-theme="dark"] .cdot{border-color:rgba(255,255,255,.22)!important}
+/* 底栏（已隐藏，防串） */
+html[data-theme="dark"] #tabbar{border-color:rgba(255,255,255,.07)!important}
+
+/* ============================================================
+   iOS「添加到主屏幕」：独立窗口下 WebKit 会把带 backdrop-filter
+   的合成层整块画成空白（顶栏、提示胶囊会消失或错位）。
+   全站禁掉模糊，底色本身就是不透明的，不需要它。
+   ============================================================ */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* 聊天空状态（主屏幕 App 与 Safari 的数据是分开的，先给个明确提示） */
+.chat-empty{display:flex;align-items:center;justify-content:center;height:100%;min-height:200px;
+  color:#B0B0B9;font-size:13px;line-height:1.6;text-align:center}
+html[data-theme="dark"] .chat-empty{color:#7C7C86}
 </style>
 </head>
 
@@ -2564,7 +2665,7 @@ html.dark-boot.dark-in #shell{opacity:1}
   <div id="msgs"></div>
   <div id="quoteBar" class="quote-bar hidden">
     <div class="qb-body">
-      <span class="qb-who"></span><span class="qb-text"></span>
+      <span class="qb-who"></span><img class="qb-img hidden" alt=""><span class="qb-text"></span>
     </div>
     <button id="qbClose" aria-label="取消引用">
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -3123,14 +3224,11 @@ function hsl2hex(h, s, l) {
   return rgb2hex([f(0) * 255, f(8) * 255, f(4) * 255]);
 }
 const relLum = hex => { const [r, g, b] = hex2rgb(hex); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
-/* 规则：偏暗的反白、中间调提亮、偏亮的压暗；色相保留，饱和度封顶 42% */
+/* 规则：深色下统一压到中深灰，保色相、降饱和 —— 不再反白，避免一片白气泡 */
 function deriveDarkBubble(hex) {
   const [h, s, l] = rgb2hsl(hex2rgb(hex));
-  let l2;
-  if (l < 55) l2 = 92 - (55 - l) * 0.30;
-  else if (l < 70) l2 = 64 + (l - 55) * 0.70;
-  else l2 = 10.5 + (100 - l) * 0.12;
-  return hsl2hex(h, Math.min(s, 42), Math.max(4, Math.min(94, l2)));
+  const l2 = 34 + Math.min(6, l * 0.06);
+  return hsl2hex(h, Math.min(s, 26), Math.max(30, Math.min(40, l2)));
 }
 const bubbleTextOn = (bg, dark) => (relLum(bg) > 0.55 ? (dark ? '#131317' : '#2C2C32') : (dark ? '#F2F2F4' : '#FFFFFF'));
 
@@ -3336,7 +3434,8 @@ function go(id, isBack) {
     return;
   }
   const page = $('#' + id);
-  if (PAGE_RENDER[id]) PAGE_RENDER[id]();
+  /* 渲染抛错也不能让页面打不开（否则就是“白屏 + 只剩输入框”） */
+  if (PAGE_RENDER[id]) { try { PAGE_RENDER[id](); } catch (e) { console.warn('[render]', id, e); } }
   updateTabDots();
   if (page) page.classList.add('open');
 }
@@ -4753,12 +4852,13 @@ function playIntro() {
   /* 设置里关了开屏：直接抽掉，不留一瞬间 */
   if (S && S.settings && S.settings.introOn === false) { el.remove(); return; }
   introPlayed = true;
+  try { sessionStorage.setItem('yann.introSeen', '1'); } catch (e) { }
   const done = () => {
     el.classList.add('done');
-    setTimeout(() => el.remove(), 420);
+    setTimeout(() => el.remove(), 780);
   };
-  setTimeout(done, 520);
-  el.addEventListener('click', done, { once: true });
+  const t = setTimeout(done, 2200);
+  el.addEventListener('click', () => { clearTimeout(t); done(); }, { once: true });
 }
 
 /* ================= chat ================= */
@@ -4819,7 +4919,7 @@ function rowHtml(m) {
   const meta = metaParts ? `<div class="bmeta">${metaParts}</div>` : '';
   const body = (m.sticker
     ? `<div class="bub bub-sticker">${MEDIA[m.sticker] ? `<img src="${MEDIA[m.sticker]}" alt="">` : ''}</div>`
-    : `<div class="bub">${m.quote ? `<span class="quote">${esc(m.quote.text)}</span>` : ''}${esc(m.text)}</div>`) + meta;
+    : `<div class="bub">${m.quote ? `<span class="quote${m.quote.id ? ' q-link' : ''}"${m.quote.id ? ` data-jump="${m.quote.id}"` : ''}>${(m.quote.sticker && MEDIA[m.quote.sticker]) ? `<img class="q-img" src="${MEDIA[m.quote.sticker]}" alt="">` : ''}${esc(m.quote.text)}</span>` : ''}${esc(m.text)}</div>`) + meta;
   const avHtml = st.showAvatar === false ? '' : `<div class="av${av ? '' : ' av-txt'}"${av ? ` style="background-image:url('${av}')"` : ''}>${av ? '' : initial}</div>`;
   if (m.survey) {
     return `<div class="row ${mine ? 'me' : 'you'}" data-id="${m.id}">
@@ -4852,7 +4952,9 @@ function renderMsgs(force) {
   if (!box) return;
   closeMsgMenu();
   const atBottom = force || forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight < 90);
-  box.innerHTML = S.messages.map(rowHtml).join('') + (typing ? typingHtml() : '');
+  /* 单条容错：一条坏数据不能让整个聊天区变空白 */
+  const html = (S.messages || []).map(m => { try { return rowHtml(m); } catch (e) { return ''; } }).join('');
+  box.innerHTML = (html || '<div class="chat-empty">还没有消息</div>') + (typing ? typingHtml() : '');
   if (atBottom) box.scrollTop = box.scrollHeight;
   forceScroll = false;
 }
@@ -5271,7 +5373,13 @@ function buildQuote() {
   const mine = S.messages.filter(m => m.role === 'me' && !m.recalled).slice(-10);
   if (!mine.length) return null;
   const m = pick(mine);
-  return { text: m.text.length > 46 ? m.text.slice(0, 46) + '…' : m.text };
+  /* 表情包 / 图片：带上媒体 key，引用条里就能显示小图 */
+  const media = m.sticker || m.img || m.photo || null;
+  return {
+    text: media ? '' : (m.text.length > 46 ? m.text.slice(0, 46) + '…' : m.text),
+    sticker: media,
+    id: m.id
+  };
 }
 
 function sampleCards(cards, n) {
@@ -5537,7 +5645,9 @@ function sendMsg() {
   const ta = $('#input');
   const t = ta.value.trim();
   if (!t) return;
-  const q = pendingQuote ? { text: pendingQuote.text.slice(0, 60) } : null;
+  const q = pendingQuote
+    ? { text: pendingQuote.sticker ? '' : pendingQuote.text.slice(0, 60), sticker: pendingQuote.sticker || null, id: pendingQuote.id || null }
+    : null;
 
   /* 对方离线时发消息：平时 80% 立刻回来（先变在线、再回复），凌晨 01–07 降到 50%；没回来的挂着未读 */
   let hold = false;
@@ -6091,18 +6201,30 @@ function recallMsg(m) {
 }
 
 function setQuote(m) {
-  pendingQuote = { text: m.text, role: m.role };
+  pendingQuote = { text: m.text, role: m.role, sticker: m.sticker || null, id: m.id || null };
   const bar = $('#quoteBar');
   bar.classList.remove('hidden');
   bar.querySelector('.qb-who').textContent = (m.role === 'me' ? S.me.name : peerLabel()) + '：';
-  bar.querySelector('.qb-text').textContent = m.text.length > 60 ? m.text.slice(0, 60) + '…' : m.text;
+  /* 表情包：在引用条里显示小图，不然只看到「[表情]」 */
+  const img = bar.querySelector('.qb-img');
+  const key = m.sticker || m.quoteImg || null;
+  const url = key ? MEDIA[key] : '';
+  if (img) {
+    if (url) { img.src = url; img.classList.remove('hidden'); }
+    else { img.removeAttribute('src'); img.classList.add('hidden'); }
+  }
+  bar.querySelector('.qb-text').textContent = url ? '' : (m.text.length > 60 ? m.text.slice(0, 60) + '…' : m.text);
   setTimeout(() => $('#input').focus(), 80);
 }
 
 function clearQuote() {
   pendingQuote = null;
   const bar = $('#quoteBar');
-  if (bar) bar.classList.add('hidden');
+  if (bar) {
+    bar.classList.add('hidden');
+    const img = bar.querySelector('.qb-img');
+    if (img) { img.removeAttribute('src'); img.classList.add('hidden'); }
+  }
 }
 
 $('#msgMenu').addEventListener('click', async e => {
@@ -6221,6 +6343,15 @@ function bindChat() {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMsg(); }
   });
   $('#msgs').addEventListener('click', e => {
+    /* 引用卡 = 独立区域：点它只跳回原消息，不弹气泡菜单 */
+    const q = e.target.closest('.quote[data-jump]');
+    if (q) {
+      e.preventDefault();
+      closeMsgMenu();
+      closePanels();
+      jumpToMessage(q.dataset.jump);
+      return;
+    }
     /* 点头像：微信式资料过渡页 */
     const avEl = e.target.closest('.row .av');
     if (avEl) {
@@ -6815,6 +6946,7 @@ const SETTINGS_CATS = [
 ];
 const BLOCK_CAT = {
   '字体与排版': 'appearance', '气泡与背景': 'appearance', '开场动画': 'appearance',
+  '主题': 'appearance',
   '身份': 'appearance', '我的': 'appearance', '对方': 'appearance', '显示': 'appearance',
   '时间与已读': 'dialog', '引用': 'dialog', '回复构成': 'dialog',
   '回复与主动': 'dialog', '通话概率': 'dialog',
@@ -7981,15 +8113,59 @@ async function resetAll() {
   document.addEventListener('pointerdown', () => { try { ac(); } catch (e) { } if (S.settings.keepAlive) startKeepAlive(); }, { once: true });
 })();
 
+/* ===== 启动自检 =====
+   独立窗口（添加到主屏幕）里如果聊天页没正常立起来（顶栏不见了、页面空白），
+   直接把体检信息铺在屏幕上，截图就能定位。正常时完全不出现。 */
+setTimeout(() => {
+  try {
+    if (typeof CUR !== 'undefined' && CUR !== 'chat') return;
+    const chat = document.getElementById('chat');
+    const bar = document.querySelector('#chat .chat-bar');
+    if (!chat || !bar) return;
+    const bh = bar.getBoundingClientRect().height;
+    const opened = chat.classList.contains('open');
+    if (opened && bh >= 24) return;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px)';
+    document.body.appendChild(probe);
+    const sat = Math.round(probe.getBoundingClientRect().height);
+    probe.remove();
+    const r = bar.getBoundingClientRect();
+    const d = {
+      ver: (typeof APP_VER !== 'undefined' ? APP_VER : '?'),
+      mode: (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'standalone' : 'browser',
+      ios: !!navigator.standalone,
+      vw: innerWidth, vh: innerHeight,
+      vvh: window.visualViewport ? Math.round(visualViewport.height) : null,
+      sat: sat,
+      theme: document.documentElement.dataset.theme,
+      open: opened,
+      barTop: Math.round(r.top), barH: Math.round(bh),
+      barDisp: getComputedStyle(bar).display,
+      barOp: getComputedStyle(bar).opacity,
+      msgs: (typeof S !== 'undefined' && S.messages) ? S.messages.length : -1,
+      booting: document.documentElement.classList.contains('booting')
+    };
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff;color:#111;'
+      + 'font:11px/1.5 ui-monospace,Menlo,monospace;padding:10px 12px;white-space:pre-wrap;word-break:break-all';
+    el.textContent = 'DIAG\n' + JSON.stringify(d, null, 1);
+    el.addEventListener('click', () => el.remove());
+    document.body.appendChild(el);
+  } catch (e) { }
+}, 3200);
+
 /* PWA：只在 http(s) 下注册 Service Worker，file:// 直接跳过 */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').then(reg => { try { reg.update(); } catch (e) { } }).catch(() => { });
   });
-  /* 新版本接管后自动刷一次：不用再手动刷新两遍，免得一直跑旧 CSS */
+  /* 新版本接管后自动刷一次：不用再手动刷新两遍，免得一直跑旧 CSS。
+     30 秒内只刷一次，避免来回抖；跨冷启动也允许刷（不再永久锁死）。 */
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (sessionStorage.getItem('swReloaded') === '1') return;
-    sessionStorage.setItem('swReloaded', '1');
+    const t = Number(sessionStorage.getItem('swReloadedAt') || 0);
+    if (Date.now() - t < 30000) return;
+    sessionStorage.setItem('swReloadedAt', String(Date.now()));
     location.reload();
   });
 }
