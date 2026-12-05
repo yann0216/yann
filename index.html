@@ -11,6 +11,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="yann²">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+/* 首帧之前就把主题/背景定下来（必须放在 head 里，否则会先按浅色画一帧，看起来就是“闪一下”） */
+try{
+  var __raw = localStorage.getItem('yann.v1') || localStorage.getItem('duibai.v3') || '';
+  var __th = 'auto';
+  if (__raw) { try { var __j = JSON.parse(__raw); __th = (__j && __j.settings && __j.settings.theme) || 'auto'; } catch (e) {} }
+  var __dark = __th === 'dark' || (__th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (__dark) document.documentElement.dataset.theme = 'dark';
+  document.documentElement.style.backgroundColor = __dark ? '#0B0B0E' : '#FAFAFA';
+  var __tc = document.querySelector('meta[name=theme-color]');
+  if (__tc) __tc.setAttribute('content', __dark ? '#0B0B0E' : '#FAFAFA');
+  document.documentElement.classList.add('booting');
+  if (sessionStorage.getItem('yann.introSeen') === '1') document.documentElement.classList.add('no-intro');
+}catch(e){}
+</script>
 <style>
 :root{
   --n0:#FFFFFF;--n1:#FAFAFA;--n2:#F2F2F4;--n3:#E6E6E9;--n4:#D5D5DA;--n5:#B0B0B9;--n6:#66666E;--n7:#2C2C32;--n8:#131317;
@@ -2422,17 +2437,7 @@ html.booting #shell{visibility:hidden}
 
 <body>
 
-<script>try{if(sessionStorage.getItem('yann.introSeen')==='1')document.documentElement.classList.add('no-intro');}catch(e){}
-/* 首帧先藏壳，等聊天页就绪再显，避免启动时闪一下空白/别的页 */
-document.documentElement.classList.add('booting');
-/* 首帧前就把主题定下来：否则深色下会先白闪一下（开场动画期间尤其明显） */
-try{
-  var __raw = localStorage.getItem('yann.v1') || localStorage.getItem('duibai.v3') || '';
-  var __th = 'auto';
-  if (__raw) { try { var __j = JSON.parse(__raw); __th = (__j && __j.settings && __j.settings.theme) || 'auto'; } catch (e) {} }
-  var __dark = __th === 'dark' || (__th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  if (__dark) document.documentElement.dataset.theme = 'dark';
-}catch(e){}</script>
+<script>/* 主题/首帧设置已移到 head 里 */</script>
 
 <div id="intro" aria-hidden="true">
   <div class="intro-stage">
@@ -3009,6 +3014,7 @@ function applyTheme() {
   const sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const dark = want === 'dark' || (want === 'auto' && sysDark);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.style.backgroundColor = dark ? '#0B0B0E' : '#FAFAFA';
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', dark ? '#0B0B0E' : '#FFFFFF');
   const sb = document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
