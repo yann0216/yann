@@ -17,7 +17,8 @@ try{
   var __raw = localStorage.getItem('yann.v1') || localStorage.getItem('duibai.v3') || '';
   var __th = 'auto', __j = null;
   if (__raw) { try { __j = JSON.parse(__raw); __th = (__j && __j.settings && __j.settings.theme) || 'auto'; } catch (e) { } }
-  var __dark = __th === 'dark' || (__th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  /* 深色模式已停用：一律浅色（代码保留，需要时把这一行改回去即可） */
+  var __dark = false;
   if (__dark) document.documentElement.dataset.theme = 'dark';
   /* 首帧就是主题色（开屏也用主题色，和退出封面一致，快照就对得上） */
   document.documentElement.style.backgroundColor = __dark ? '#0B0B0E' : '#FAFAFA';
@@ -2927,7 +2928,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v127';
+const APP_VER = 'v128';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3247,7 +3248,8 @@ function applyTheme() {
   const st = S.settings || {};
   const want = st.theme || 'auto';
   const sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  const dark = want === 'dark' || (want === 'auto' && sysDark);
+  /* 深色模式已停用：一律浅色 */
+  const dark = false;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   /* 启动过渡期间不要覆盖白色底，否则就变成硬切了 */
   if (!document.documentElement.classList.contains('dark-boot')) {
@@ -7287,12 +7289,6 @@ function renderSettings() {
     `<div class="row-s"><div class="lab">对方名称</div><div class="ctl"><input class="fld" style="width:132px;text-align:right" data-k="peer.name" value="${esc(S.peer.name)}"></div></div>`,
     `<div class="row-s"><div class="lab">对方头像</div><div class="ctl avatar-row">${av(S.peer.avatar, peerLabel())}<button class="tiny-btn" data-act="av:peer">上传</button></div></div>`
   ].join(''));
-  html += block('主题', [
-    rowSeg('外观', 'settings.theme', [['auto', '跟随系统'], ['light', '浅色'], ['dark', '深色']], st.theme || 'auto'),
-    rowSw('深色下自动适配气泡', 'settings.bubbleAutoDark', st.bubbleAutoDark !== false),
-    `<div class="row-col"><div class="lab hint-box">开启后：你只调一套气泡颜色，深色下会按亮度自动反白 / 提亮 / 压暗，文字色自动取对比色。</div></div>`
-  ].join(''));
-
   html += block('显示', [
     rowSw('显示名称', 'settings.showName', st.showName),
     rowSw('显示头像', 'settings.showAvatar', st.showAvatar),
