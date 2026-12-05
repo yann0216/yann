@@ -15,15 +15,20 @@
 /* 首帧之前就把主题/背景定下来（必须放在 head 里，否则会先按浅色画一帧，看起来就是“闪一下”） */
 try{
   var __raw = localStorage.getItem('yann.v1') || localStorage.getItem('duibai.v3') || '';
-  var __th = 'auto';
-  if (__raw) { try { var __j = JSON.parse(__raw); __th = (__j && __j.settings && __j.settings.theme) || 'auto'; } catch (e) {} }
+  var __th = 'auto', __j = null;
+  if (__raw) { try { __j = JSON.parse(__raw); __th = (__j && __j.settings && __j.settings.theme) || 'auto'; } catch (e) { } }
   var __dark = __th === 'dark' || (__th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   if (__dark) document.documentElement.dataset.theme = 'dark';
   document.documentElement.style.backgroundColor = __dark ? '#0B0B0E' : '#FAFAFA';
+  /* color-scheme 会让浏览器/WebView 把首帧画布就画成深色，而不是先白一下 */
+  document.documentElement.style.colorScheme = __dark ? 'dark' : 'light';
   var __tc = document.querySelector('meta[name=theme-color]');
   if (__tc) __tc.setAttribute('content', __dark ? '#0B0B0E' : '#FAFAFA');
   document.documentElement.classList.add('booting');
-  if (sessionStorage.getItem('yann.introSeen') === '1') document.documentElement.classList.add('no-intro');
+  /* 不开场（本次已看过 / 设置里关了）→ 首帧就不让那块白底存在 */
+  var __noIntro = sessionStorage.getItem('yann.introSeen') === '1'
+    || (__j && __j.settings && __j.settings.introOn === false);
+  if (__noIntro) document.documentElement.classList.add('no-intro');
 }catch(e){}
 </script>
 <style>
@@ -2439,16 +2444,6 @@ html.booting #shell{visibility:hidden}
 
 <script>/* 主题/首帧设置已移到 head 里 */</script>
 
-<div id="intro" aria-hidden="true">
-  <div class="intro-stage">
-    <div class="intro-lock">
-      <div class="intro-mark"><span class="intro-base">yann</span><span class="intro-sup">2</span></div>
-      <div class="intro-rule"></div>
-      <div class="intro-sub">yann squared</div>
-    </div>
-  </div>
-</div>
-
 <div id="shell">
 
   <section class="panel" id="p-deck">
@@ -2970,7 +2965,46 @@ async function migrateMediaDb() {
     legacy.close();
   } catch (e) { /* 迁移失败不影响使用 */ }
 }
-const avatarUrl = key => (key && MEDIA[key]) ? MEDIA[key] : '';
+const avatarUrl = key => (key && MEDIA[key]) ? MEDIA[key]
+  : (key === 'me.av' ? ((typeof S !== 'undefined' && S && S.me && S.me.avThumb) || '')
+  : key === 'peer.av' ? ((typeof S !== 'undefined' && S && S.peer && S.peer.avThumb) || '')
+  : '');
+
+/* 小头像缩略图：存进 localStorage，首帧就能画出来，不等 IndexedDB */
+function makeThumb(dataUrl, size = 64) {
+  return new Promise(res => {
+    if (!dataUrl) return res('');
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const s = Math.min(img.width, img.height);
+        const cv = document.createElement('canvas'); cv.width = size; cv.height = size;
+        cv.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+        res(cv.toDataURL('image/jpeg', 0.82));
+      } catch (e) { res(''); }
+    };
+    img.onerror = () => res('');
+    img.src = dataUrl;
+  });
+}
+async function saveAvatarThumb(who, file) {
+  try {
+    const t = await fileToImage(file, 96, true);
+    if (t) who.avThumb = t;
+  } catch (e) { }
+}
+async function ensureAvatarThumbs() {
+  try {
+    let changed = false;
+    if (S.me && S.me.avatar && MEDIA[S.me.avatar] && !S.me.avThumb) {
+      S.me.avThumb = await makeThumb(MEDIA[S.me.avatar]); changed = true;
+    }
+    if (S.peer && S.peer.avatar && MEDIA[S.peer.avatar] && !S.peer.avThumb) {
+      S.peer.avThumb = await makeThumb(MEDIA[S.peer.avatar]); changed = true;
+    }
+    if (changed) { save(); refreshShell(); }
+  } catch (e) { }
+}
 const bgUrl = () => (S.settings.bgKey && MEDIA[S.settings.bgKey]) ? MEDIA[S.settings.bgKey] : '';
 
 async function putMedia(key, dataUrl) {
@@ -3015,6 +3049,7 @@ function applyTheme() {
   const dark = want === 'dark' || (want === 'auto' && sysDark);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.style.backgroundColor = dark ? '#0B0B0E' : '#FAFAFA';
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', dark ? '#0B0B0E' : '#FFFFFF');
   const sb = document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
@@ -4364,6 +4399,7 @@ function openProfileEditor(kind) {
           const key = k === 'peer' ? 'peer.av' : 'me.av';
           await putMedia(key, url);
           who.avatar = key;
+          await saveAvatarThumb(who, f);
         }
         syncIdentity();
         openProfileEditor(k);
@@ -4682,17 +4718,9 @@ function bindShell() {
 /* 本次会话只放一次：重新加载页面（切后台返回等）不再重复播 */
 let introPlayed = (() => { try { return sessionStorage.getItem('yann.introSeen') === '1'; } catch (e) { return false; } })();
 function playIntro() {
+  /* 开屏已移除：保留空函数，兼容旧调用 */
   const el = $('#intro');
-  if (!el) return;
-  if (!S.settings.introOn || introPlayed) { el.remove(); return; }
-  introPlayed = true;
-  try { sessionStorage.setItem('yann.introSeen', '1'); } catch (e) { }
-  const done = () => {
-    el.classList.add('done');
-    setTimeout(() => el.remove(), 780);
-  };
-  const t = setTimeout(done, 2200);
-  el.addEventListener('click', () => { clearTimeout(t); done(); }, { once: true });
+  if (el) el.remove();
 }
 
 /* ================= chat ================= */
@@ -4791,6 +4819,35 @@ function renderMsgs(force) {
   forceScroll = false;
 }
 
+/* 只追加一条（发消息 / 收消息时用，避免整个列表重绘导致卡顿） */
+function appendMsgRow(m) {
+  const box = $('#msgs');
+  if (!box || !m) return false;
+  if (!box.children.length) { renderMsgs(true); return true; }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = rowHtml(m);
+  const node = tmp.firstElementChild;
+  if (!node) return false;
+  const tp = box.querySelector('.typing');
+  if (tp) box.insertBefore(node, tp); else box.appendChild(node);
+  box.scrollTop = box.scrollHeight;
+  return true;
+}
+
+/* 只刷新某一条（已读/已读不回状态变化） */
+function patchMsgRow(m) {
+  const box = $('#msgs');
+  if (!box || !m) return false;
+  const node = box.querySelector(`.row[data-id="${m.id}"]`);
+  if (!node) return false;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = rowHtml(m);
+  const fresh = tmp.firstElementChild;
+  if (!fresh) return false;
+  node.replaceWith(fresh);
+  return true;
+}
+
 /* 站内提示：页头下方一个毛玻璃小胶囊，2.6 秒后自行消失；点它进聊天 */
 let hintTimer = null;
 function showMsgHint(text) {
@@ -4836,7 +4893,7 @@ function pushMsg(m) {
       msg.read = true;
       msg.readTs = Date.now();
       save();
-      if (CUR === 'chat') renderMsgs();
+      if (CUR === 'chat') { if (!patchMsgRow(msg)) renderMsgs(); }
     }, rand(1500, 5200));
   }
 }
@@ -4856,10 +4913,13 @@ function msgStateText(m) {
 }
 
 function addPeerMsg(text, extra) {
+  const lastMine = [...S.messages].reverse().find(m => m.role === 'me' && !m.read);
   S.messages.forEach(m => { if (m.role === 'me') m.read = true; });
-  pushMsg(Object.assign({ id: uid(), role: 'peer', text, ts: Date.now() }, extra || {}));
+  const msg = Object.assign({ id: uid(), role: 'peer', text, ts: Date.now() }, extra || {});
+  pushMsg(msg);
   if (CUR === 'chat') S.lastSeen = Date.now();
-  renderMsgs();
+  if (lastMine) patchMsgRow(lastMine);
+  if (!appendMsgRow(msg)) renderMsgs();
   renderChats();
   updateTabDots();
   notifyIfNeeded(text);
@@ -5244,13 +5304,26 @@ function stepDeliver(seq, i) {
   }
 }
 
-function showTyping() { typing = true; setPeerStatus('正在输入…'); renderMsgs(); }
+function showTyping() {
+  typing = true;
+  setPeerStatus('正在输入…');
+  /* 不再重绘整列，只把“正在输入”气泡追加到最后 */
+  const box = $('#msgs');
+  if (!box) return;
+  if (box.querySelector('.typing')) return;
+  if (!box.children.length) { renderMsgs(); return; }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = typingHtml();
+  const node = tmp.firstElementChild;
+  if (node) { box.appendChild(node); box.scrollTop = box.scrollHeight; }
+}
 function hideTyping() {
   typing = false;
   const t2 = (window.tlPeerState ? tlPeerState() : { online:true, text:'在线' });
   setPeerStatus(t2.text);
   const el = $('#peerStatus'); if (el) el.classList.toggle('off', !t2.online);
-  renderMsgs();
+  const tp = document.querySelector('#msgs .typing');
+  if (tp) tp.remove(); else renderMsgs();
 }
 function setPeerStatus(t) { const el = $('#peerStatus'); if (el) el.textContent = t; }
 
@@ -5444,13 +5517,14 @@ function sendMsg() {
     }
   } catch (e) { }
 
-  pushMsg({ id: uid(), role: 'me', text: t, ts: Date.now(), read: false, holdRead: hold, quote: q });
+  const m = { id: uid(), role: 'me', text: t, ts: Date.now(), read: false, holdRead: hold, quote: q };
+  pushMsg(m);
   ta.value = ''; autoGrow();
   toggleMic();
   clearQuote();
   closePanels();
   forceScroll = true;
-  renderMsgs();
+  if (!appendMsgRow(m)) renderMsgs();
   renderChats();
   playSendSound();
   if (!hold) triggerReply({});
@@ -6952,9 +7026,6 @@ function renderSettings() {
     rowAction('聊天背景', st.bgKey ? '更换' : '上传', 'bg:pick'),
     st.bgKey ? rowAction('　', '移除背景', 'bg:clear') : ''
   ].join(''));
-  html += block('开场动画', [
-    rowSw('开场动画', 'settings.introOn', st.introOn)
-  ].join(''));
 
   html += block('我的', [
     `<div class="row-s"><div class="lab">我的名称</div><div class="ctl"><input class="fld" style="width:132px;text-align:right" data-k="me.name" value="${esc(S.me.name)}"></div></div>`,
@@ -7279,6 +7350,7 @@ function bindSettings() {
       const url = await fileToImage(f, 320, true);
       if (parts[1] === 'me') { await putMedia('me.av', url); S.me.avatar = 'me.av'; }
       else if (parts[1] === 'peer') { await putMedia('peer.av', url); S.peer.avatar = 'peer.av'; }
+      await saveAvatarThumb(parts[1] === 'me' ? S.me : S.peer, f);
       syncIdentity(); renderSettings();
       return;
     }
@@ -7764,9 +7836,14 @@ async function resetAll() {
   (S.posts || []).forEach(p => { p.by = (p.by === 'peer') ? 'peer' : 'me'; });
   /* 图片/音效（IndexedDB）推迟到开场动画之后再读，避免和入场动画抢主线程造成卡顿 */
   const loadMedia = () => migrateMediaDb().catch(() => { }).then(() => Media.all())
-    .then(m => { MEDIA = m || {}; refreshShell(); if (CUR && PAGE_RENDER[CUR]) PAGE_RENDER[CUR](); })
+    .then(m => {
+      MEDIA = m || {};
+      try { ensureAvatarThumbs(); } catch (e) { }
+      refreshShell();
+      if (CUR && PAGE_RENDER[CUR]) PAGE_RENDER[CUR]();
+    })
     .catch(() => { MEDIA = {}; });
-  if (S.settings.introOn) setTimeout(loadMedia, 2000); else loadMedia();
+  loadMedia();
 
   applyTheme();
   bindShell();
