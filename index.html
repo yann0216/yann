@@ -2411,6 +2411,11 @@ html[data-theme="dark"] #settingsBody .set-desc{background:#1E1E25!important;col
   letter-spacing:0!important;
 }
 html[data-theme="dark"] #settingsBody .hint-box{background:#1E1E25!important;color:#9A9AA4!important}
+/* 启动时先把外壳藏起来，避免白屏/空壳闪一下 */
+html.booting #shell{visibility:hidden}
+/* 开场结束：字先退、底色后退，避免「yann」浮在聊天页上闪一下 */
+#intro.done{transition:opacity .34s ease,transform .6s cubic-bezier(.32,.72,0,1)!important}
+#intro.done .intro-lock{opacity:0!important;transition:opacity .12s ease!important}
 </style>
 </head>
 
@@ -2418,6 +2423,8 @@ html[data-theme="dark"] #settingsBody .hint-box{background:#1E1E25!important;col
 <body>
 
 <script>try{if(sessionStorage.getItem('yann.introSeen')==='1')document.documentElement.classList.add('no-intro');}catch(e){}
+/* 首帧先藏壳，等聊天页就绪再显，避免启动时闪一下空白/别的页 */
+document.documentElement.classList.add('booting');
 /* 首帧前就把主题定下来：否则深色下会先白闪一下（开场动画期间尤其明显） */
 try{
   var __raw = localStorage.getItem('yann.v1') || localStorage.getItem('duibai.v3') || '';
@@ -7761,8 +7768,10 @@ async function resetAll() {
   setTab('chats');
   updateTabDots();
   bindChat();
-  /* 抽屉导航：打开就直接落在聊天页 */
-  setTimeout(() => { try { if (!CUR) go('chat'); } catch (e) {} }, 0);
+  /* 抽屉导航：打开就直接落在聊天页（同步执行，避免先闪一下空壳） */
+  try { if (!CUR) go('chat'); } catch (e) { }
+  document.documentElement.classList.remove('booting');
+  setTimeout(() => document.documentElement.classList.remove('booting'), 400);
   bindPcard();
   bindSurvey();
   const hintEl = document.getElementById('msgHint');
