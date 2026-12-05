@@ -28,6 +28,8 @@ try{
   document.documentElement.classList.add('booting');
   /* 设置里关了开屏 → 首帧就不让它闪一下 */
   if (__j && __j.settings && __j.settings.introOn === false) document.documentElement.classList.add('no-intro');
+  /* 本次会话已经播过开屏（比如 service worker 接管后的 reload）→ 首帧就不画它 */
+  try { if (sessionStorage.getItem('yann.introSeen') === '1') document.documentElement.classList.add('no-intro'); } catch (e) { }
 }catch(e){}
 </script>
 <style>
@@ -2594,9 +2596,17 @@ html[data-theme="dark"] #p-settings .set-chip{color:#B0B0B9!important}
 html[data-theme="dark"] #p-settings .set-chip.on{color:#FFFFFF!important}
 html[data-theme="dark"] .post-acts .act{color:#B0B0B9!important}
 /* 聊天空状态（主屏幕 App 与 Safari 的数据是分开的，先给个明确提示） */
-.chat-empty{display:flex;align-items:center;justify-content:center;height:100%;min-height:200px;
+.chat-empty{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;height:100%;min-height:200px;
   color:#B0B0B9;font-size:13px;line-height:1.6;text-align:center}
+.chat-empty span{font-size:11.5px;color:#9A9AA4;max-width:240px}
 html[data-theme="dark"] .chat-empty{color:#7C7C86}
+html[data-theme="dark"] .chat-empty span{color:#66666E}
+
+/* 聊天页要避开状态栏：
+   其它页面靠 .tt / .bar 自带的 safe-area padding 避让，但 #chat .chat-bar
+   把那份 padding 覆盖成了固定 8px，导致独立窗口下顶栏被状态栏整块盖住。
+   这里把整个聊天页向下让出状态栏高度，背景（#chatBg）仍然铺满。 */
+#chat{padding-top:var(--sat,env(safe-area-inset-top,0px))!important}
 
 /* ============================================================
    iOS 独立窗口（添加到主屏幕）的视口保险
@@ -2917,7 +2927,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v126';
+const APP_VER = 'v127';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -4914,6 +4924,11 @@ function playIntro() {
   if (!el) return;
   /* 设置里关了开屏：直接抽掉，不留一瞬间 */
   if (S && S.settings && S.settings.introOn === false) { el.remove(); return; }
+  /* 同一次打开只播一次：SW 接管会触发一次 reload，reload 后直接跳过，
+     不再出现「开屏闪两次」 */
+  let seen = false;
+  try { seen = sessionStorage.getItem('yann.introSeen') === '1'; } catch (e) { }
+  if (seen) { document.documentElement.classList.add('no-intro'); el.remove(); return; }
   introPlayed = true;
   try { sessionStorage.setItem('yann.introSeen', '1'); } catch (e) { }
   const done = () => {
@@ -5017,7 +5032,7 @@ function renderMsgs(force) {
   const atBottom = force || forceScroll || (box.scrollHeight - box.scrollTop - box.clientHeight < 90);
   /* 单条容错：一条坏数据不能让整个聊天区变空白 */
   const html = (S.messages || []).map(m => { try { return rowHtml(m); } catch (e) { return ''; } }).join('');
-  box.innerHTML = (html || '<div class="chat-empty">还没有消息</div>') + (typing ? typingHtml() : '');
+  box.innerHTML = (html || '<div class="chat-empty">还没有消息<span>这是主屏幕 App 的独立数据，可在「数据」里导入备份</span></div>') + (typing ? typingHtml() : '');
   if (atBottom) box.scrollTop = box.scrollHeight;
   forceScroll = false;
 }
@@ -8221,6 +8236,13 @@ setTimeout(() => {
     const cr = chat ? chat.getBoundingClientRect() : null;
     const br = bar ? bar.getBoundingClientRect() : null;
     const mr = msgsEl ? msgsEl.getBoundingClientRect() : null;
+    /* 正常就不打扰：只在「顶栏内容被状态栏盖住 / 页面没打开 / 高度异常」时出现 */
+    const firstBtn = bar ? (bar.querySelector('.peer') || bar.querySelector('button')) : null;
+    const fb = firstBtn ? firstBtn.getBoundingClientRect() : null;
+    const covered = fb ? fb.top < sat - 2 : true;
+    const notOpen = !(chat && chat.classList.contains('open'));
+    const tinyH = cr ? cr.height < 200 : true;
+    if (!covered && !notOpen && !tinyH) return;
     const lines = [
       'yann ' + (typeof APP_VER !== 'undefined' ? APP_VER : '?') + '   dpr ' + (window.devicePixelRatio || 1).toFixed(1),
       'vw x vh  ' + innerWidth + ' x ' + innerHeight,
