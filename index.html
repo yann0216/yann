@@ -19,16 +19,14 @@ try{
   if (__raw) { try { __j = JSON.parse(__raw); __th = (__j && __j.settings && __j.settings.theme) || 'auto'; } catch (e) { } }
   var __dark = __th === 'dark' || (__th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   if (__dark) document.documentElement.dataset.theme = 'dark';
+  /* 首帧就是主题色（开屏也用主题色，和退出封面一致，快照就对得上） */
   document.documentElement.style.backgroundColor = __dark ? '#0B0B0E' : '#FAFAFA';
   /* color-scheme 会让浏览器/WebView 把首帧画布就画成深色，而不是先白一下 */
   document.documentElement.style.colorScheme = __dark ? 'dark' : 'light';
   var __tc = document.querySelector('meta[name=theme-color]');
   if (__tc) __tc.setAttribute('content', __dark ? '#0B0B0E' : '#FAFAFA');
   document.documentElement.classList.add('booting');
-  /* 不开场（本次已看过 / 设置里关了）→ 首帧就不让那块白底存在 */
-  var __noIntro = sessionStorage.getItem('yann.introSeen') === '1'
-    || (__j && __j.settings && __j.settings.introOn === false);
-  if (__noIntro) document.documentElement.classList.add('no-intro');
+  /* 开屏每次都放，不再依赖 sessionStorage */
 }catch(e){}
 </script>
 <style>
@@ -2433,6 +2431,19 @@ html[data-theme="dark"] #settingsBody .set-desc{background:#1E1E25!important;col
 html[data-theme="dark"] #settingsBody .hint-box{background:#1E1E25!important;color:#9A9AA4!important}
 /* 启动时先把外壳藏起来，避免白屏/空壳闪一下 */
 html.booting #shell{visibility:hidden}
+/* 退出封面：切后台/关页时铺一张和开屏同色的画面，让 iOS 的启动快照接得上 */
+#byeveil{position:fixed;inset:0;z-index:9998;background:var(--bg);color:var(--text);display:none;place-items:center}
+#byeveil.on{display:grid}
+#byeveil .bv-lock{display:flex;align-items:flex-start;line-height:1;font-weight:500;opacity:.55}
+#byeveil .bv-base{font-size:34px;letter-spacing:.06em}
+#byeveil .bv-sup{font-size:13px;margin-left:3px;transform:translateY(.22em)}
+
+/* 开屏：主题色底 + 字标，和退出封面同款，这样 iOS 快照能接上 */
+#intro{background:var(--bg)!important;color:var(--text)!important}
+/* 深色启动：白 → 黑的过渡（保留备用，当前不用） */
+html.dark-boot{transition:background-color .38s ease}
+html.dark-boot #shell{opacity:0;transition:opacity .38s ease}
+html.dark-boot.dark-in #shell{opacity:1}
 /* 开场结束：字先退、底色后退，避免「yann」浮在聊天页上闪一下 */
 #intro.done{transition:opacity .34s ease,transform .6s cubic-bezier(.32,.72,0,1)!important}
 #intro.done .intro-lock{opacity:0!important;transition:opacity .12s ease!important}
@@ -2443,6 +2454,21 @@ html.booting #shell{visibility:hidden}
 <body>
 
 <script>/* 主题/首帧设置已移到 head 里 */</script>
+
+<div id="intro" aria-hidden="true">
+  <div class="intro-stage">
+    <div class="intro-lock">
+      <div class="intro-mark"><span class="intro-base">yann</span><span class="intro-sup">2</span></div>
+      <div class="intro-rule"></div>
+      <div class="intro-sub">yann squared</div>
+    </div>
+  </div>
+</div>
+
+<!-- 退出封面：让 iOS 存下的启动快照和开屏一致 -->
+<div id="byeveil" aria-hidden="true">
+  <div class="bv-lock"><span class="bv-base">yann</span><span class="bv-sup">2</span></div>
+</div>
 
 <div id="shell">
 
@@ -3048,7 +3074,10 @@ function applyTheme() {
   const sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   const dark = want === 'dark' || (want === 'auto' && sysDark);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.documentElement.style.backgroundColor = dark ? '#0B0B0E' : '#FAFAFA';
+  /* 启动过渡期间不要覆盖白色底，否则就变成硬切了 */
+  if (!document.documentElement.classList.contains('dark-boot')) {
+    document.documentElement.style.backgroundColor = dark ? '#0B0B0E' : '#FAFAFA';
+  }
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', dark ? '#0B0B0E' : '#FFFFFF');
@@ -4718,9 +4747,15 @@ function bindShell() {
 /* 本次会话只放一次：重新加载页面（切后台返回等）不再重复播 */
 let introPlayed = (() => { try { return sessionStorage.getItem('yann.introSeen') === '1'; } catch (e) { return false; } })();
 function playIntro() {
-  /* 开屏已移除：保留空函数，兼容旧调用 */
   const el = $('#intro');
-  if (el) el.remove();
+  if (!el) return;
+  introPlayed = true;
+  const done = () => {
+    el.classList.add('done');
+    setTimeout(() => el.remove(), 420);
+  };
+  setTimeout(done, 520);
+  el.addEventListener('click', done, { once: true });
 }
 
 /* ================= chat ================= */
@@ -7913,6 +7948,20 @@ async function resetAll() {
 
   /* 先让首帧稳定下来（布局/样式算完）再起动画，避免开场第一帧就抢主线程 */
   requestAnimationFrame(() => setTimeout(playIntro, 40));
+
+  /* 退出封面：切后台 / 关页时铺一张和开屏同色的画面 */
+  (function byeVeil() {
+    const v = document.getElementById('byeveil');
+    if (!v) return;
+    const show = () => { try { v.classList.add('on'); } catch (e) { } };
+    const hide = () => { try { v.classList.remove('on'); } catch (e) { } };
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') show();
+      else setTimeout(hide, 80);
+    });
+    window.addEventListener('pagehide', show);
+    window.addEventListener('pageshow', () => setTimeout(hide, 80));
+  })();
   try { const n = sanitizeData(); if (n) console.log('[自检] 修正了', n, '处异常数据'); } catch (e) { }
   armProactive();
   armPeerPost();
