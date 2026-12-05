@@ -2545,10 +2545,73 @@ html[data-theme="dark"] #tabbar{border-color:rgba(255,255,255,.07)!important}
    全站禁掉模糊，底色本身就是不透明的，不需要它。
    ============================================================ */
 *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* 深色模式文字三档（统一口径）：
+   ① 主文字/标题/行名/按钮 → #F2F2F4
+   ② 说明/分区标题/副标题 → #B0B0B9
+   ③ 时间戳/计数/脚注     → #7C7C86 */
+html[data-theme="dark"] .txt,
+html[data-theme="dark"] .list-btn,
+html[data-theme="dark"] .lrow,
+html[data-theme="dark"] .si-name,
+html[data-theme="dark"] .call-name,
+html[data-theme="dark"] .mem-name,
+html[data-theme="dark"] .member input,
+html[data-theme="dark"] .sheet-actions button,
+html[data-theme="dark"] .manage-bar button,
+html[data-theme="dark"] .tiny-btn,
+html[data-theme="dark"] .cancel-btn,
+html[data-theme="dark"] .done,
+html[data-theme="dark"] .pc-name,
+html[data-theme="dark"] .cal-title,
+html[data-theme="dark"] #dayTitle,
+html[data-theme="dark"] #calSelTitle,
+html[data-theme="dark"] .m-grow .nm,
+html[data-theme="dark"] .sheet h3,
+html[data-theme="dark"] .sheet h4{color:#F2F2F4!important}
+html[data-theme="dark"] .sec-title,
+html[data-theme="dark"] .data-row small,
+html[data-theme="dark"] .m-desc,
+html[data-theme="dark"] .who,
+html[data-theme="dark"] .meta,
+html[data-theme="dark"] .row-sub,
+html[data-theme="dark"] .grp,
+html[data-theme="dark"] .m-field span,
+html[data-theme="dark"] .m-grow .nm small{color:#B0B0B9!important}
+html[data-theme="dark"] .sysline,
+html[data-theme="dark"] .row-time,
+html[data-theme="dark"] .m-time,
+html[data-theme="dark"] .deck-stats{color:#7C7C86!important}
+/* 实心按钮上的字统一白（之前是黑字压在浅灰块上） */
+html[data-theme="dark"] #composePublish,
+html[data-theme="dark"] .manage-bar .done{color:#FFFFFF!important}
+/* 零散漏网的几处（旧 iOS 皮肤的蓝/深灰） */
+html[data-theme="dark"] .phead .pl{color:#B0B0B9!important}
+html[data-theme="dark"] .at,
+html[data-theme="dark"] .compose-hl .at{color:#B0B0B9!important}
+html[data-theme="dark"] .at-nm{color:#F2F2F4!important}
+html[data-theme="dark"] .at-id{color:#B0B0B9!important}
+html[data-theme="dark"] #p-settings .set-chip{color:#B0B0B9!important}
+html[data-theme="dark"] #p-settings .set-chip.on{color:#FFFFFF!important}
+html[data-theme="dark"] .post-acts .act{color:#B0B0B9!important}
 /* 聊天空状态（主屏幕 App 与 Safari 的数据是分开的，先给个明确提示） */
 .chat-empty{display:flex;align-items:center;justify-content:center;height:100%;min-height:200px;
   color:#B0B0B9;font-size:13px;line-height:1.6;text-align:center}
 html[data-theme="dark"] .chat-empty{color:#7C7C86}
+
+/* ============================================================
+   iOS 独立窗口（添加到主屏幕）的视口保险
+   独立窗口里 fixed + inset:0 有时算不出正确高度，页头会整块不画。
+   这里改成由 JS 把真实视口尺寸写进 --vph / --vpw，显式钉高。
+   正常浏览器里这两个值等于视口，视觉无变化。
+   ============================================================ */
+html{--vph:100%;--vpw:100%}
+.app-page{height:var(--vph)!important;width:var(--vpw)!important}
+#shell{height:var(--vph)!important}
+/* 聊天页三段布局锁死：页头不被压、消息区占满、输入栏固定在下 */
+#chat{display:flex!important;flex-direction:column!important;overflow:hidden}
+#chat>.chat-bar{flex:0 0 auto!important}
+#chat>#msgs{flex:1 1 auto!important;min-height:0!important}
+#chat>#composer{flex:0 0 auto!important}
 </style>
 </head>
 
@@ -2854,7 +2917,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v123';
+const APP_VER = 'v126';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -8113,43 +8176,68 @@ async function resetAll() {
   document.addEventListener('pointerdown', () => { try { ac(); } catch (e) { } if (S.settings.keepAlive) startKeepAlive(); }, { once: true });
 })();
 
-/* ===== 启动自检 =====
-   独立窗口（添加到主屏幕）里如果聊天页没正常立起来（顶栏不见了、页面空白），
-   直接把体检信息铺在屏幕上，截图就能定位。正常时完全不出现。 */
+/* ===== iOS 独立窗口视口保险 =====
+   只在「添加到主屏幕」的独立窗口里生效：把真实视口尺寸写进 --vph / --vpw，
+   用显式像素高度代替 fixed+inset:0 的自动填充。宽度不变（键盘弹起）时不更新，
+   避免输入时页面被顶上去。浏览器里完全不跑。 */
+(function fitViewport() {
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (!standalone) return;
+  const root = document.documentElement;
+  let lastW = window.innerWidth;
+  const apply = (force) => {
+    const w = Math.round(window.innerWidth || 0);
+    const h = Math.round(window.innerHeight || 0);
+    if (w < 200 || h < 200) return;
+    if (!force && w === lastW) return;   /* 宽度没变 = 键盘，不动 */
+    lastW = w;
+    root.style.setProperty('--vph', h + 'px');
+    root.style.setProperty('--vpw', w + 'px');
+  };
+  apply(true);
+  setTimeout(() => apply(true), 80);
+  setTimeout(() => apply(true), 400);
+  window.addEventListener('resize', () => apply(false));
+  window.addEventListener('orientationchange', () => setTimeout(() => apply(true), 200));
+})();
+
+/* ===== 独立窗口自检 =====
+   只在「添加到主屏幕」的独立窗口里出现：把真实环境数据贴在左上角，
+   点一下可关。用来定位独立窗口下的错位/空白，浏览器里不出现。 */
 setTimeout(() => {
   try {
-    if (typeof CUR !== 'undefined' && CUR !== 'chat') return;
-    const chat = document.getElementById('chat');
-    const bar = document.querySelector('#chat .chat-bar');
-    if (!chat || !bar) return;
-    const bh = bar.getBoundingClientRect().height;
-    const opened = chat.classList.contains('open');
-    if (opened && bh >= 24) return;
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (!standalone) return;
     const probe = document.createElement('div');
     probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px)';
     document.body.appendChild(probe);
     const sat = Math.round(probe.getBoundingClientRect().height);
+    probe.style.height = 'env(safe-area-inset-bottom,0px)';
+    const sab = Math.round(probe.getBoundingClientRect().height);
     probe.remove();
-    const r = bar.getBoundingClientRect();
-    const d = {
-      ver: (typeof APP_VER !== 'undefined' ? APP_VER : '?'),
-      mode: (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'standalone' : 'browser',
-      ios: !!navigator.standalone,
-      vw: innerWidth, vh: innerHeight,
-      vvh: window.visualViewport ? Math.round(visualViewport.height) : null,
-      sat: sat,
-      theme: document.documentElement.dataset.theme,
-      open: opened,
-      barTop: Math.round(r.top), barH: Math.round(bh),
-      barDisp: getComputedStyle(bar).display,
-      barOp: getComputedStyle(bar).opacity,
-      msgs: (typeof S !== 'undefined' && S.messages) ? S.messages.length : -1,
-      booting: document.documentElement.classList.contains('booting')
-    };
+    const chat = document.getElementById('chat');
+    const bar = document.querySelector('#chat .chat-bar');
+    const msgsEl = document.getElementById('msgs');
+    const cr = chat ? chat.getBoundingClientRect() : null;
+    const br = bar ? bar.getBoundingClientRect() : null;
+    const mr = msgsEl ? msgsEl.getBoundingClientRect() : null;
+    const lines = [
+      'yann ' + (typeof APP_VER !== 'undefined' ? APP_VER : '?') + '   dpr ' + (window.devicePixelRatio || 1).toFixed(1),
+      'vw x vh  ' + innerWidth + ' x ' + innerHeight,
+      'screen   ' + (screen.width || 0) + ' x ' + (screen.height || 0),
+      'safe     top ' + sat + '  bottom ' + sab,
+      'chat     top ' + (cr ? Math.round(cr.top) : '-') + '  h ' + (cr ? Math.round(cr.height) : '-') + '  open ' + (chat && chat.classList.contains('open') ? 1 : 0),
+      'bar      top ' + (br ? Math.round(br.top) : '-') + '  h ' + (br ? Math.round(br.height) : '-'),
+      'msgs     top ' + (mr ? Math.round(mr.top) : '-') + '  h ' + (mr ? Math.round(mr.height) : '-'),
+      'msgs n   ' + (typeof S !== 'undefined' && S.messages ? S.messages.length : -1),
+      'theme    ' + (document.documentElement.dataset.theme || '-'),
+      'body     ' + document.body.scrollHeight
+    ];
     const el = document.createElement('div');
-    el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#fff;color:#111;'
-      + 'font:11px/1.5 ui-monospace,Menlo,monospace;padding:10px 12px;white-space:pre-wrap;word-break:break-all';
-    el.textContent = 'DIAG\n' + JSON.stringify(d, null, 1);
+    el.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99999;'
+      + 'background:rgba(255,255,255,.94);color:#111;font:10px/1.45 ui-monospace,Menlo,monospace;'
+      + 'padding:7px 9px;border-radius:10px;white-space:pre;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:92vw';
+    el.textContent = lines.join('\n');
     el.addEventListener('click', () => el.remove());
     document.body.appendChild(el);
   } catch (e) { }
