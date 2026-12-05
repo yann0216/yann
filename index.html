@@ -26,7 +26,8 @@ try{
   var __tc = document.querySelector('meta[name=theme-color]');
   if (__tc) __tc.setAttribute('content', __dark ? '#0B0B0E' : '#FAFAFA');
   document.documentElement.classList.add('booting');
-  /* 开屏每次都放，不再依赖 sessionStorage */
+  /* 设置里关了开屏 → 首帧就不让它闪一下 */
+  if (__j && __j.settings && __j.settings.introOn === false) document.documentElement.classList.add('no-intro');
 }catch(e){}
 </script>
 <style>
@@ -4749,6 +4750,8 @@ let introPlayed = (() => { try { return sessionStorage.getItem('yann.introSeen')
 function playIntro() {
   const el = $('#intro');
   if (!el) return;
+  /* 设置里关了开屏：直接抽掉，不留一瞬间 */
+  if (S && S.settings && S.settings.introOn === false) { el.remove(); return; }
   introPlayed = true;
   const done = () => {
     el.classList.add('done');
@@ -7062,6 +7065,10 @@ function renderSettings() {
     st.bgKey ? rowAction('　', '移除背景', 'bg:clear') : ''
   ].join(''));
 
+  html += block('开场动画', [
+    rowSw('显示开屏', 'settings.introOn', st.introOn !== false)
+  ].join(''));
+
   html += block('我的', [
     `<div class="row-s"><div class="lab">我的名称</div><div class="ctl"><input class="fld" style="width:132px;text-align:right" data-k="me.name" value="${esc(S.me.name)}"></div></div>`,
     `<div class="row-s"><div class="lab">我的头像</div><div class="ctl avatar-row">${av(S.me.avatar, S.me.name)}<button class="tiny-btn" data-act="av:me">上传</button></div></div>`
@@ -7267,6 +7274,7 @@ function bindSettings() {
       if (p === 'settings.proactiveOn') { armProactive(); }
       if (p === 'settings.keepAlive') { v ? startKeepAlive() : stopKeepAlive(); }
       if (p === 'settings.peerPostOn') { armPeerPost(); }
+      if (p === 'settings.introOn') { document.documentElement.classList.toggle('no-intro', !v); }
       if (p.indexOf('settings.pet') === 0 || p.indexOf('pet.') === 0) { if (window.petApply) window.petApply(); }
       if (p === 'settings.bubbleAutoDark') applyBubbleColors();
       if (p === 'settings.notifyOn' && v) {
