@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
+  color-scheme:light;
   --n0:#FFFFFF;--n1:#FAFAFA;--n2:#F2F2F4;--n3:#E6E6E9;--n4:#D5D5DA;--n5:#B0B0B9;--n6:#66666E;--n7:#2C2C32;--n8:#131317;
   --ac:var(--n8);--warm:#A98E85;--sage:#8C9A8E;--lilac:#9A93A8;--sand:#B9A88E;--slate:#7E8E9B;
   --bg:var(--n1);--bg-a:rgba(250,250,250,.82);--surface:#fff;--sunken:var(--n2);
@@ -2388,6 +2389,7 @@ html[data-theme="dark"] .sv-send:active,html[data-theme="dark"] .sv-cancel:activ
 html.theming,html.theming *,html.theming *::before,html.theming *::after{
   transition:none!important;animation-duration:0s!important}
 html[data-theme="dark"]{
+  color-scheme:dark;
   --bg:#131317;--bg-a:rgba(19,19,23,.88);--surface:#1B1B21;--sunken:#202027;
   --text:#EDEDF0;--text-2:#9A9AA4;--text-3:#6E6E7A;
   --line:rgba(255,255,255,.10);--line-2:rgba(255,255,255,.06);--bw:1.5px;
@@ -2699,6 +2701,7 @@ try{
   var __m = __st.theme || (__st.night ? 'dark' : 'light');
   if (__m === 'dark' || (__m === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
     document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.style.colorScheme = 'dark';
     var __mc = document.querySelector('meta[name="theme-color"]');
     if (__mc) __mc.setAttribute('content', '#131317');
   }
@@ -3090,7 +3093,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v107';
+const APP_VER = 'v108';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3479,6 +3482,8 @@ function applyTheme() {
   /* 切换瞬间禁掉过渡，否则顶栏会渐变、其余部分直接跳，看起来像卡了一下 */
   root.classList.add('theming');
   root.dataset.theme = night ? 'dark' : 'light';
+  /* iOS/macOS Safari 的上下状态栏颜色就看这个，切换即时生效 */
+  root.style.colorScheme = night ? 'dark' : 'light';
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', night ? '#131317' : '#FFFFFF');
   /* 状态栏：夜间透明融进深色，白天回到白底黑字（iOS 可能需重启才生效） */
