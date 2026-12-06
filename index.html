@@ -2697,10 +2697,23 @@ html[data-theme="dark"] .pc-row .lb{color:#EDEDF0!important}
 html[data-theme="dark"] .pc-row .val{color:#8E8E98!important}
 html[data-theme="dark"] .pc-row .arr{color:#5C5C68!important}
 /* ===== 相册 ===== */
-.al-edit{font-size:13.5px;color:#5C5C66;background:none;border:none;font-family:inherit;padding:4px 0}
+.al-edit{font-size:15px;color:#5C5C66;background:none;border:none;font-family:inherit;padding:4px 0}
+/* 编辑模式：多选 + 底部删除条 */
+.al-cell .al-chk{position:absolute;right:5px;top:5px;width:20px;height:20px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.85);background:rgba(0,0,0,.28);display:none;place-items:center;
+  font-size:11px;color:#131317;line-height:1}
+#p-album.edit .al-cell .al-chk{display:grid}
+#p-album.edit .al-cell.on .al-chk{background:#FFFFFF;border-color:#FFFFFF}
+#p-album.edit .al-cell.on{opacity:.78}
+.al-dock{flex:0 0 auto;display:none;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 12px);
+  border-top:1px solid #EFEFF3!important;background:#FAFAFB}
+#p-album.edit .al-dock{display:block}
+.al-dock button{width:100%;height:44px;border-radius:12px;border:none;background:#6E6E78;color:#FFFFFF;
+  font-family:inherit;font-size:14px;font-weight:600}
+.al-dock button:disabled{background:#E4E4EA;color:#A8A8B3}
 .al-acts{display:flex;align-items:center;gap:14px}
-.al-add{width:28px;height:28px;border-radius:50%;border:none;background:#F1F1F4;color:#5C5C66;
-  font-family:inherit;font-size:17px;line-height:1;display:grid;place-items:center;padding:0}
+.al-add{width:32px;height:32px;border-radius:50%;border:none;background:#F1F1F4;color:#5C5C66;
+  font-family:inherit;font-size:19px;line-height:1;display:grid;place-items:center;padding:0}
 .al-sub{font-size:12.5px;color:#9A9AA4;padding:4px 16px 6px}
 .al-day{display:flex;align-items:baseline;gap:8px;padding:14px 16px 8px}
 .al-day b{font-size:15px;color:#1A1A1A;font-weight:600}
@@ -2740,12 +2753,19 @@ html[data-theme="dark"] .pc-row .arr{color:#5C5C68!important}
 /* 相册·夜间 */
 html[data-theme="dark"] .al-edit{color:#9A9AA4!important}
 html[data-theme="dark"] .al-add{background:#24242B!important;color:#C9C9D2!important}
+html[data-theme="dark"] .al-dock{background:#131317!important;border-top-color:#24242B!important}
+html[data-theme="dark"] .al-dock button{background:#4C4C56!important;color:#F2F2F4!important}
+html[data-theme="dark"] .al-dock button:disabled{background:#202027!important;color:#5C5C68!important}
 html[data-theme="dark"] .al-sub{color:#8E8E98!important}
 html[data-theme="dark"] .al-day b{color:#EDEDF0!important}
 html[data-theme="dark"] .al-day span{color:#6E6E7A!important}
 html[data-theme="dark"] .al-cell{background:#1E1E25!important}
 html[data-theme="dark"] .al-cell.up{background:#18181D!important;border-color:#33333D!important;color:#5C5C68!important}
 html[data-theme="dark"] .al-empty{color:#5C5C68!important}
+/* 聊天里的图片气泡 */
+.bub.bub-img{padding:0!important;background:transparent!important;box-shadow:none!important;
+  overflow:hidden;line-height:0;border-radius:14px}
+.bub.bub-img img{display:block;max-width:200px;max-height:270px;border-radius:14px;object-fit:cover}
 </style>
 <script>
 /* 首帧：开了夜间（或系统为深色）就直接上暗色，避免白闪 */
@@ -2873,10 +2893,14 @@ try{
       <div class="tt-title">相册</div>
       <div class="al-acts">
         <button class="al-add" id="alAdd" aria-label="添加照片">＋</button>
+        <button class="al-edit" id="alEdit">编辑</button>
       </div>
     </header>
     <div class="scroll">
       <div id="alBody"></div>
+    </div>
+    <div class="al-dock" id="alDock">
+      <button id="alDelSel">删除</button>
     </div>
   </section>
 
@@ -2971,14 +2995,14 @@ try{
       <button class="action-tile" data-a="survey">
         <i><svg viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v14l-7-3.6L5 20V6a2 2 0 0 1 2-2z"/><path d="M9 9.5h6M9 13h3.5"/></svg></i><span>问卷</span>
       </button>
+      <button class="action-tile" data-a="image">
+        <i><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.6-4.3 3.4 3 2.6-2.3 4.4 4.1"/></svg></i><span>图片</span>
+      </button>
       <button class="action-tile" data-a="import">
         <i><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.6-4.3 3.4 3 2.6-2.3 4.4 4.1"/></svg></i><span>导入表情</span>
       </button>
-      <button class="action-tile" data-a="video">
-        <i><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.4"/><path d="M15.5 11l5.2-3.1v8.4L15.5 13z"/></svg></i><span>视频通话</span>
-      </button>
-      <button class="action-tile" data-a="voice">
-        <i><svg viewBox="0 0 24 24"><path d="M4.4 5.9l2.2-.5 1.4 3.1-1.7 1.2a9.2 9.2 0 0 0 6.4 6.4l1.2-1.7 3.1 1.4-.5 2.2a1.6 1.6 0 0 1-1.9 1.3C9.7 17.9 5.8 14 4.4 7.8a1.6 1.6 0 0 1 0-1.9z"/></svg></i><span>语音通话</span>
+      <button class="action-tile" data-a="call">
+        <i><svg viewBox="0 0 24 24"><path d="M4.4 5.9l2.2-.5 1.4 3.1-1.7 1.2a9.2 9.2 0 0 0 6.4 6.4l1.2-1.7 3.1 1.4-.5 2.2a1.6 1.6 0 0 1-1.9 1.3C9.7 17.9 5.8 14 4.4 7.8a1.6 1.6 0 0 1 0-1.9z"/></svg></i><span>通话</span>
       </button>
     </div>
   </div>
@@ -3185,7 +3209,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v126';
+const APP_VER = 'v131';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3216,6 +3240,7 @@ function defaultState() {
       postCommentRate: 65, postLikeRate: 75, postSaveRate: 35,
       peerPostOn: true, peerPostRate: 70, peerPostMin: 60, peerPostMax: 180,
       postCardsMin: 1, postCardsMax: 2, postUnit: 'min',
+      albumSaveRate: 55, albumSendRate: 12, albumPostRate: 40,
       postReplyRate: 60, postReplyDelayMin: 8, postReplyDelayMax: 28,
       postReplyCardsMin: 1, postReplyCardsMax: 1, postReplyCountMin: 1, postReplyCountMax: 2,
       peerMentionOn: true, peerMentionRate: 30,
@@ -5570,9 +5595,11 @@ function rowHtml(m) {  const st = S.settings;
   const stateTxt = mine ? msgStateText(m) : '';
   const metaParts = (st.showTime === false ? '' : `<span>${hhmm(m.ts)}</span>`) + checks + (stateTxt ? `<span>${esc(stateTxt)}</span>` : '');
   const meta = metaParts ? `<div class="bmeta">${metaParts}</div>` : '';
-  const body = (m.sticker
-    ? `<div class="bub bub-sticker">${MEDIA[m.sticker] ? `<img src="${MEDIA[m.sticker]}" alt="">` : ''}</div>`
-    : `<div class="bub">${quoteHtml(m.quote)}${esc(m.text)}</div>`) + meta;
+  const body = (m.img && MEDIA[m.img]
+    ? `<div class="bub bub-img" data-imgview="${m.id}"><img src="${MEDIA[m.img]}" alt=""></div>`
+    : m.sticker
+      ? `<div class="bub bub-sticker">${MEDIA[m.sticker] ? `<img src="${MEDIA[m.sticker]}" alt="">` : ''}</div>`
+      : `<div class="bub">${quoteHtml(m.quote)}${esc(m.text)}</div>`) + meta;
   const avHtml = st.showAvatar === false ? '' : `<div class="av${av ? '' : ' av-txt'}"${av ? ` style="background-image:url('${av}')"` : ''}>${av ? '' : initial}</div>`;
   if (m.survey) {
     return `<div class="row ${mine ? 'me' : 'you'}" data-id="${m.id}">
@@ -6339,6 +6366,62 @@ function sendMsg() {
   if (!hold) triggerReply({});
 }
 
+/* ---------- 聊天发图片 ---------- */
+async function sendChatImage() {
+  let files = [];
+  try { files = await pickFiles('image/*'); } catch (e) { }
+  if (!files || !files.length) return;
+  let n = 0;
+  for (const f of files.slice(0, 4)) {
+    const url = await fileToImage(f, 900, false);
+    if (!url) continue;
+    const key = 'chatimg:' + uid();
+    await putMedia(key, url);
+    MEDIA[key] = url;
+    const m = { id: uid(), role: 'me', text: '', ts: Date.now(), read: false, img: key };
+    pushMsg(m);
+    appendMsgRow(m);
+    maybePeerSavePhoto(key);
+    n++;
+  }
+  if (!n) return;
+  renderChats();
+  playSendSound();
+  triggerReply({});
+}
+
+/* 他有机会把这张照片存进自己的相册 */
+function maybePeerSavePhoto(chatKey) {
+  const st = S.settings;
+  const rate = (st.albumSaveRate === undefined ? 55 : Number(st.albumSaveRate));
+  if (Math.random() * 100 >= rate) return;
+  const src = MEDIA[chatKey];
+  if (!src) return;
+  const akey = 'album:' + uid();
+  MEDIA[akey] = src;
+  putMedia(akey, src).catch(() => { });
+  S.peerAlbum = S.peerAlbum || [];
+  S.peerAlbum.push({ id: uid(), key: akey, ts: Date.now(), by: 'peer' });
+  save();
+  const delay = Math.round(rand(1500, 3200));
+  setTimeout(() => {
+    const m = { id: uid(), role: 'system', text: '他保存了这张照片', ts: Date.now() };
+    pushMsg(m);
+    if (CUR === 'chat') appendMsgRow(m);
+    else { S.settings.postDot = true; try { updateTabDots(); } catch (e) { } }
+    save();
+  }, delay);
+}
+
+function openImageView(src, meta) {
+  if (!src) return;
+  albumViewId = null;
+  albumViewMeta = meta || '';
+  const img = $('#avImg'); if (img) img.src = src;
+  const strip = $('#avStrip'); if (strip) strip.innerHTML = '';
+  go('albumView');
+}
+
 function refreshPeerStatus() {
   const el = $('#peerStatus');
   if (!el || !window.tlPeerState) return;
@@ -6700,6 +6783,22 @@ function activateCall() {
   }
 }
 
+function openCallChooser() {
+  openSheet(`
+    <div class="m-blk" style="text-align:center"><h4>通话</h4></div>
+    <button class="m-row" data-c="voice"><span class="sp">语音通话</span></button>
+    <button class="m-row" data-c="video"><span class="sp">视频通话</span></button>
+    <button class="m-row cancel" data-c="0">取消</button>`, el => {
+    el.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-c]');
+      if (!b) return;
+      const k = b.dataset.c;
+      closeSheet();
+      if (k === 'voice' || k === 'video') outgoingCall(k);
+    });
+  }, 'center');
+}
+
 function outgoingCall(type) {
   if (Call.on) return;
   Call.on = true; Call.type = type; Call.state = 'dialing';
@@ -6944,6 +7043,8 @@ function bindChat() {
       openStickerManager();
       return;
     }
+    if (a === 'image') { closePanels(); sendChatImage(); return; }
+    if (a === 'call') { closePanels(); openCallChooser(); return; }
     if (a === 'video' || a === 'voice') { closePanels(); outgoingCall(a); }
   });
   $('#btnEmoji').addEventListener('click', () => {
@@ -8884,6 +8985,36 @@ async function cdDelete(id) {
 const albumAll = () => (S.peerAlbum || []).filter(x => x && x.key && MEDIA[x.key]);
 let albumViewId = null;
 let albumViewMeta = '';
+let albumEdit = false;
+const albumSel = new Set();
+
+function albumToggleEdit(on) {
+  albumEdit = (on === undefined) ? !albumEdit : !!on;
+  if (!albumEdit) albumSel.clear();
+  const p = $('#p-album');
+  if (p) p.classList.toggle('edit', albumEdit);
+  const btn = $('#alEdit');
+  if (btn) btn.textContent = albumEdit ? '完成' : '编辑';
+  renderAlbumPage();
+}
+
+async function albumDeleteSelected() {
+  if (!albumSel.size) return;
+  const n = albumSel.size;
+  if (!await uiConfirm('删除选中的 ' + n + ' 张照片？', '', '删除', true)) return;
+  S.peerAlbum = (S.peerAlbum || []).filter(x => !albumSel.has(x.id));
+  albumSel.clear();
+  save();
+  albumToggleEdit(false);
+  toast('已删除');
+}
+
+function updateAlbumDock() {
+  const dock = $('#alDelSel');
+  if (!dock) return;
+  dock.textContent = albumSel.size ? ('删除 ' + albumSel.size + ' 张') : '删除';
+  dock.disabled = !albumSel.size;
+}
 
 function albumDayOf(ts) {
   const d = new Date(ts);
@@ -8924,9 +9055,11 @@ function renderAlbumPage() {
     const lb = albumDayLabel(k);
     html += `<div class="al-day"><b>${lb.t}</b>${lb.sub ? `<span>${lb.sub}</span>` : ''}</div>`;
     html += '<div class="al-grid">' + groups.get(k).map(it =>
-      `<button class="al-cell" data-alopen="${it.id}"><img src="${MEDIA[it.key]}" alt=""></button>`).join('') + '</div>';
+      `<button class="al-cell${albumSel.has(it.id) ? ' on' : ''}" data-alopen="${it.id}">` +
+      `<img src="${MEDIA[it.key]}" alt=""><span class="al-chk">${albumSel.has(it.id) ? '✓' : ''}</span></button>`).join('') + '</div>';
   });
   body.innerHTML = html;
+  updateAlbumDock();
 }
 
 async function albumUpload() {
@@ -9013,7 +9146,27 @@ function bindAlbum() {
   document.addEventListener('click', e => {
     if (e.target.closest('[data-alup]') || e.target.closest('#alAdd')) { albumUpload(); return; }
     const op = e.target.closest('[data-alopen]');
-    if (op) { openAlbumView(op.dataset.alopen); return; }
+    if (op) {
+      if (albumEdit) {
+        const id = op.dataset.alopen;
+        const chk = op.querySelector('.al-chk');
+        if (albumSel.has(id)) {
+          albumSel.delete(id);
+          op.classList.remove('on');
+          if (chk) chk.textContent = '';
+        } else {
+          albumSel.add(id);
+          op.classList.add('on');
+          if (chk) chk.textContent = '✓';
+        }
+        updateAlbumDock();
+        return;
+      }
+      openAlbumView(op.dataset.alopen);
+      return;
+    }
+    if (e.target.closest('#alEdit')) { albumToggleEdit(); return; }
+    if (e.target.closest('#alDelSel')) { albumDeleteSelected(); return; }
     if (e.target.closest('#avBack')) { go(null); return; }
     if (e.target.closest('#avDel')) { albumDelete(); return; }
     if (e.target.closest('#avShare')) { const it = albumAll().find(x => x.id === albumViewId); if (it) albumSaveLocal(it); return; }
@@ -9021,6 +9174,15 @@ function bindAlbum() {
     const pk = e.target.closest('[data-avpick]');
     if (pk) { openAlbumView(pk.dataset.avpick); return; }
     if (e.target.closest('#alEdit')) { toast('多选还没做'); return; }
+    const iv = e.target.closest('[data-imgview]');
+    if (iv) {
+      const m = (S.messages || []).find(x => x.id === iv.dataset.imgview);
+      if (m && m.img && MEDIA[m.img]) {
+        const d = new Date(m.ts || Date.now());
+        openImageView(MEDIA[m.img], (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' · 来自聊天');
+      }
+      return;
+    }
   });
 }
 
