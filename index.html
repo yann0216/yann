@@ -1371,13 +1371,20 @@ html,body,.bub,.row.you .bub,.row.me .bub,.row-name,.si-name,.peer-name,.lrow,.l
 .cmt-list{max-height:240px;overflow-y:auto;margin-bottom:12px}
 .cmt-empty{color:var(--text-2);font-size:13px;text-align:center;padding:22px 0}
 .post-comments{margin-top:12px;padding-top:4px}
-/* 回复区（灰底 + 头像竖线） */
-.rep-box{position:relative;margin-top:12px;background:#FFFFFF;border-radius:14px;padding:14px}
-.rep-rail{position:absolute;left:29px;top:14px;bottom:22px;width:2px;background:#E7E7EC;border-radius:2px;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 84%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0,#000 84%,transparent 100%)}
-.rep-row{display:flex;gap:10px;position:relative}
-.rep-row + .rep-row{margin-top:14px}
+/* 回复区：两套 UI —— 顶层评论（回复主帖）无引用；回复评论有缩进 + 竖线 + 引用条 */
+.cmt-box{margin-top:12px;border-top:1px solid #F4F4F7;padding-top:2px}
+.cmt-row{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #F6F6F9}
+.cmt-row:last-child{border-bottom:none}
+.cmt-av{width:30px;height:30px;border-radius:50%;background:#E4E4EA;color:#8E8E98;
+  display:grid;place-items:center;font-size:12px;flex:0 0 auto;
+  background-size:cover;background-position:center;background-repeat:no-repeat}
+.cmt-main{flex:1;min-width:0}
+.cmt-head{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:11.5px;color:#9A9AA4;line-height:1.3}
+.cmt-head b{font-size:13px;color:#2C2C32}
+.cmt-text{font-size:14.5px;line-height:1.6;color:#3A3A42;margin-top:3px;word-break:break-word;white-space:pre-wrap}
+.rep-row{display:flex;gap:10px;position:relative;margin-left:16px;padding:9px 0 9px 13px;border-bottom:1px solid #F6F6F9}
+.rep-row:last-child{border-bottom:none}
+.rep-row::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:#E7E7EC}
 .rep-av{width:32px;height:32px;border-radius:50%;background:#E4E4EA;color:#8E8E98;display:grid;place-items:center;
   font-size:12px;flex:0 0 auto;position:relative;z-index:2;
   background-size:cover;background-position:center;background-repeat:no-repeat}
@@ -1394,7 +1401,7 @@ html,body,.bub,.row.you .bub,.row.me .bub,.row-name,.si-name,.peer-name,.lrow,.l
 .rep-quote-inline{font-size:12.5px;color:#A8A8B3!important;line-height:1.5;border-left:2px solid #E6E6E9!important;
   padding-left:10px;margin:0 0 12px;max-height:4.4em;overflow:hidden}
 .rep-text{font-size:14px;line-height:1.55;color:#5C5C66;margin-top:3px;word-break:break-word;white-space:pre-wrap}
-.rep-more{margin:12px 0 0 42px;border:none;background:none;padding:0;font-family:inherit;
+.rep-more{margin:10px 0 0 30px;border:none;background:none;padding:0;font-family:inherit;
   font-size:12.5px;color:#0B93F6!important;letter-spacing:0}
 .cmt-row{display:flex;gap:9px;position:relative;padding:7px 0}
 .cmt-row::before{content:'';position:absolute;left:11px;top:0;bottom:0;width:1px;background:#F0F0F4}
@@ -2166,6 +2173,201 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .remind-pop .acts button{width:100%;border:none;background:none;font-family:inherit;font-weight:700;
   font-size:12.5px;padding:11px 0;cursor:pointer;color:#5C5C66}
 
+/* ================= 抽屉导航（取代底部五栏） ================= */
+#tabbar{display:none!important}
+
+/* 左上角唤出键：圆底 + 三横线（B 版） */
+.nav-btn{width:34px;height:34px;border-radius:50%;border:none;padding:0;flex:0 0 auto;
+  background:#F1F1F4;color:#5C5C66;font-family:inherit;position:relative;
+  display:grid;place-items:center;transition:background-color .16s}
+.nav-btn::before{content:'';width:15px;height:11px;
+  background:
+    linear-gradient(currentColor,currentColor) 0 0/15px 1.7px no-repeat,
+    linear-gradient(currentColor,currentColor) 0 50%/15px 1.7px no-repeat,
+    linear-gradient(currentColor,currentColor) 0 100%/15px 1.7px no-repeat}
+.nav-btn:active{background-color:#E8E8EC}
+.nav-btn::after{content:'';position:absolute;right:0px;top:0px;width:7px;height:7px;border-radius:50%;
+  background:#1A1A1A;border:2px solid #FFFFFF;opacity:0;transform:scale(.5);transition:opacity .16s,transform .16s}
+.nav-btn.dot::after{opacity:1;transform:none}
+.tt>.nav-btn{margin-right:11px}
+
+/* 遮罩 + 抽屉本体 */
+.dw-scrim{position:fixed;inset:0;background:rgba(19,19,23,.28);opacity:0;pointer-events:none;
+  transition:opacity .22s ease;z-index:60}
+.dw-scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:78%;max-width:320px;background:#FFFFFF;z-index:61;
+  border-radius:0 22px 22px 0;box-shadow:none;
+  transform:translateX(-102%);transition:transform .28s cubic-bezier(.3,.8,.3,1);will-change:transform;
+  display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 24px) 10px calc(env(safe-area-inset-bottom,0px) + 16px)}
+/* 投影只在打开时给：收起时它仍会在左边缘投出一道灰色渐变 */
+.drawer.on{transform:none;box-shadow:26px 0 60px -42px rgba(19,19,23,.6)}
+.dw-head{display:flex;align-items:center;gap:12px;padding:0 8px 18px;margin:0 6px;
+  border-bottom:1px solid #F0F0F4}
+.dw-av{width:46px;height:46px;border-radius:50%;background:#EFEFF2 center/cover no-repeat;
+  color:#B0B0B9;display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+.dw-id{min-width:0}
+.dw-nm{display:flex;align-items:baseline;gap:6px;font-size:19px;font-weight:700;color:#1A1A1A;
+  letter-spacing:.01em;line-height:1.2}
+.dw-acc{font-style:normal;font-size:12.5px;font-weight:500;color:#B0B0B9;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.dw-st{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#9A9AA4;margin-top:4px}
+.dw-dot{width:5px;height:5px;border-radius:50%;background:#A8CFB4;flex:0 0 auto}
+.dw-dot.off{background:#DFDFE6}
+.dw-list{padding:12px 0 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dw-item{display:flex;align-items:center;gap:13px;padding:12px 12px;border:none;background:none;
+  font-family:inherit;font-size:15px;color:#5C5C66;border-radius:14px;text-align:left;position:relative}
+.dw-item:active{background:#F5F5F8}
+.dw-item svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.dw-item.on{background:#F1F1F4;color:#1A1A1A;font-weight:650}
+.dw-item .dw-badge{margin-left:auto;min-width:18px;height:18px;border-radius:999px;background:#1A1A1A;
+  color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center;padding:0 5px}
+.dw-item.on .dw-badge{background:#6E6E78}
+.dw-item .dw-dotm{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#1A1A1A}
+
+/* 聊天页顶栏：头像把手代替返回箭头 */
+#chat .chat-bar>.nav-btn{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:2}
+
+/* 底部栏取消后：内容撑到底 + FAB / 管理条下移 */
+.panel.active{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 2px)}
+.fab{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}
+#postFab{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}
+.manage-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important}
+#deckList{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+.tl-scroll{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+
+/* ================= 日历板块（月历 + 倒数日） ================= */
+#p-cal .scroll{padding:0 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+#p-cal .scroll>.cp-wrap{max-width:370px;margin:0 auto}
+.cp-calbox{max-width:370px;margin:6px auto 0;padding:10px 12px 14px;
+  border:1px solid #EFEFF3!important;border-radius:18px;background:#FFFFFF;
+  box-shadow:0 10px 26px -24px rgba(19,19,23,.35)}
+.cp-head{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}
+.cp-head b{font-size:15px;letter-spacing:.01em}
+.cp-head .cp-nav{margin-left:auto;display:flex;gap:4px}
+.cp-nav button{width:26px;height:26px;border-radius:9px;background:#F1F1F4;color:#8E8E98;
+  display:grid;place-items:center;font-size:12px;line-height:1}
+.cp-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding-bottom:7px}
+.cp-dow span{text-align:center;font-size:10px;color:#C2C2CC}
+.cp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cp-cell{aspect-ratio:1;width:100%;
+  border-radius:11px;display:flex;align-items:center;justify-content:center;
+  position:relative;font-size:12.5px;color:#5C5C66;background:#FAFAFB}
+.cp-cell.mute{background:transparent}
+.cp-cell.l1{background:#E6E6EC}.cp-cell.l2{background:#C9C9D3}
+.cp-cell.l3{background:#A4A4B2}.cp-cell.l4{background:#6E6E78;color:#fff}
+.cp-cell.on{background:#EDEDF1;color:#3A3A42}
+.cp-cell.today{font-weight:800;box-shadow:inset 0 0 0 1.5px #1A1A1A}
+.cp-cell .cp-mk{position:absolute;top:4px;right:5px;font-size:10px;color:#6E6E78;line-height:1}
+.cp-cell.l3 .cp-mk{color:#4A4A54}
+.cp-cell.l4 .cp-mk{color:#fff}
+.cp-sec{margin-top:18px;padding-top:0}
+.cp-st{display:flex;align-items:center;font-size:11px;color:#B4B4BE;letter-spacing:.06em;margin-bottom:2px}
+.cp-st span{margin-left:auto;color:#C4C4CC;font-size:11px}
+.cp-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #F6F6F9}
+.cp-row:last-of-type{border-bottom:none}
+.cp-card{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px 14px;
+  background:#FFFFFF;border:1px solid #EFEFF3!important;border-radius:16px;text-align:left;
+  box-shadow:0 10px 24px -22px rgba(19,19,23,.42);position:relative;overflow:hidden}
+.cp-card::before{content:none}
+.cp-card .dc{width:46px;height:46px;border-radius:13px;background:#F4F4F7;flex:0 0 auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cp-card .dc b{display:block;font-size:16.5px;line-height:1.05;color:#2C2C32;letter-spacing:-.01em}
+.cp-card .dc span{font-size:9px;color:#9A9AA4;margin-top:2px}
+.cp-card .mc{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:#2C2C32;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-card .nc{flex:0 0 auto;text-align:right;color:#2C2C32}
+.cp-card .nc b{font-size:20px;letter-spacing:-.02em}
+.cp-card .nc span{font-size:10px;color:#B4B4BE;margin-left:1px}
+.cp-card .nc em{display:block;font-style:normal;font-size:9.5px;color:#C4C4CC;margin-top:1px}
+.cp-row .d{width:44px;flex:0 0 auto;text-align:center}
+.cp-row .d b{display:block;font-size:16px;line-height:1.1;color:#2C2C32}
+.cp-row .d span{font-size:9.5px;color:#9A9AA4}
+.cp-row .m{flex:1;min-width:0;font-size:13px;font-weight:600;color:#2C2C32;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-row .n{flex:0 0 auto;text-align:right;color:#2C2C32}
+.cp-row .n b{font-size:19px;letter-spacing:-.02em}
+.cp-row .n span{font-size:10px;color:#B4B4BE;margin-left:1px}
+.cp-row .n em{display:block;font-style:normal;font-size:9.5px;color:#C4C4CC;margin-top:1px}
+.cp-empty{font-size:12px;color:#C4C4CC;padding:12px 0 2px}
+.cp-add{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:40px;
+  margin-top:12px;border-radius:13px;border:1px dashed #DDDDE4!important;background:none;
+  font-family:inherit;font-size:12.5px;color:#9A9AA4}
+.cp-add i{font-style:normal;font-size:14px;line-height:1}
+
+/* ================= 倒数日详情（整屏） ================= */
+#cd-view{background:#F6F6F8}
+.cdv-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);
+  display:flex;align-items:center;padding:0 14px;z-index:5}
+.cdv-top .b{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);
+  display:grid;place-items:center;font-size:15px;color:#5C5C66;border:none;
+  box-shadow:0 4px 12px -8px rgba(0,0,0,.25)}
+.cdv-top .i{margin-left:auto;font-size:11px;color:#9A9AA4;letter-spacing:.08em}
+.cdv-holder{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;
+  justify-content:center;gap:14px;padding:70px 22px}
+.cdv-card{width:min(352px, 90%);margin:0 auto;aspect-ratio:680 / 571;
+  display:flex;flex-direction:column;background:#FFFFFF;border-radius:24px;overflow:hidden;
+  background-size:cover;background-position:center;
+  box-shadow:0 14px 30px -22px rgba(19,19,23,.36), 0 3px 9px -5px rgba(19,19,23,.07)}
+.cdv-card .band{flex:0 0 auto;background:#6E6E78;color:#fff;text-align:center;padding:16px 12px}
+.cdv-card .band b{font-size:19px;font-weight:650;letter-spacing:.05em}
+.cdv-card .num{flex:1;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.92)}
+.cdv-card .num b{font-size:116px;font-weight:500;letter-spacing:-.045em;line-height:1;color:#2C2C32}
+.cdv-card .num b.small{font-size:84px}
+.cdv-card .foot{flex:0 0 auto;border-top:1px dashed #EDEDF2;background:rgba(251,251,252,.96);color:#9A9AA4;
+  text-align:center;padding:14px 8px;font-size:12.5px;letter-spacing:.02em}
+.cdv-card .foot em{font-style:normal;color:#5C5C66}
+.cdv-acts{display:flex;gap:10px;width:min(352px, 90%);margin:0 auto}
+.cdv-acts button{flex:1;height:44px;border-radius:14px;background:#fff;border:1px solid #EDEDF1!important;
+  font-family:inherit;font-size:13.5px;color:#5C5C66;display:flex;align-items:center;
+  justify-content:center;gap:6px;box-shadow:0 8px 20px -18px rgba(19,19,23,.3)}
+.cdv-acts button.del{color:#A98E85}
+.cdv-acts svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.cdv-bt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+  display:flex;flex-direction:column;align-items:center;gap:9px;z-index:5}
+.cdv-nav{display:flex;gap:34px}
+.cdv-nav button{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);
+  color:#5C5C66;display:grid;place-items:center;font-size:14px;border:none;
+  box-shadow:0 8px 20px -14px rgba(0,0,0,.4)}
+.cdv-dots{display:flex;gap:5px}
+.cdv-dots i{width:5px;height:5px;border-radius:50%;background:#D8D8E0}
+.cdv-dots i.on{width:16px;border-radius:3px;background:#6E6E78}
+.cdv-empty{position:absolute;inset:0;display:grid;place-items:center;color:#B4B4BE;font-size:13px}
+
+/* ================= 倒数日编辑（整屏） ================= */
+#cd-edit{background:#FFFFFF}
+.cde-bar{position:relative;display:flex;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 12px;border-bottom:1px solid #F0F0F4;flex:0 0 auto}
+.cde-bar .t{position:absolute;left:0;right:0;text-align:center;font-size:16px;font-weight:650;
+  pointer-events:none;line-height:1}
+.cde-bar button{position:relative;z-index:1;height:32px;padding:0 10px;border-radius:10px;
+  background:none;border:none;font-family:inherit;font-size:13.5px;line-height:1}
+.cde-bar .cancel{color:#9A9AA4}
+.cde-bar .save{margin-left:auto;color:#1A1A1A;font-weight:650}
+.cde-bar .cancel:active,.cde-bar .save:active{background:#F4F4F7}
+.cde-form{flex:1;overflow-y:auto;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.cde-fl{font-size:11px;color:#B4B4BE;letter-spacing:.06em;margin:16px 0 7px}
+.cde-inp{height:44px;border-radius:12px;background:#F7F7F9;display:flex;align-items:center;
+  padding:0 14px;font-family:inherit;font-size:14px;color:#2C2C32;width:100%;border:none;outline:none}
+input.cde-inp[type=date]{-webkit-appearance:none;appearance:none;position:relative}
+input.cde-inp[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;
+  height:100%;opacity:0;cursor:pointer}
+.cde-seg{display:flex;gap:4px;background:#F1F1F4;border-radius:13px;padding:4px}
+.cde-seg button{flex:1;height:36px;border-radius:10px;font-family:inherit;font-size:13px;
+  color:#7C7C86;background:none;border:none}
+.cde-seg button.on{background:#6E6E78;color:#fff;font-weight:600}
+.cde-pick{display:flex;align-items:center;gap:12px;margin-top:10px}
+.cde-pick[hidden]{display:none}
+.cde-tile{width:64px;height:64px;border-radius:14px;border:1px dashed #DDDDE4!important;background:#FBFBFC;
+  display:grid;place-items:center;font-size:20px;color:#C4C4CC;flex:0 0 auto;
+  background-size:cover;background-position:center;font-family:inherit}
+.cde-tile.has{border:none;color:transparent}
+.cde-area{min-height:76px;border-radius:12px;background:#F7F7F9;padding:12px 14px;width:100%;
+  font-family:inherit;font-size:13px;color:#2C2C32;line-height:1.6;border:none;outline:none;resize:none}
+
 </style>
 </head>
 
@@ -2185,25 +2387,12 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </div>
 
 <div id="shell">
-  <section class="panel active" id="p-chats">
-    <header class="tt" style="display:flex;align-items:center;justify-content:space-between">
-      <div class="tt-title">Chats</div>
-    </header>
-    <div id="tlHome">
-      <div class="tl-conv" id="tlConv" data-open="chat"></div>
-      <div class="tl-scroll">
-        <div class="tl-weekbar">
-          <div class="tl-week" id="tlWeek"></div>
-          <div class="cal-btn" id="calBtn" title="月历"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M3.5 10h17"/></svg></div>
-        </div>
-        <div class="tl-list" id="tlList"></div>
-      </div>
-    </div>
-    <div class="list" id="chatsList" style="display:none"></div>
-  </section>
+  <!-- 聊天首页已移除：只留一个隐藏容器，renderChats() 仍往这里写 -->
+  <div id="chatsList" style="display:none"></div>
 
   <section class="panel" id="p-deck">
     <header class="tt">
+      <button class="nav-btn" data-drawer-open aria-label="导航"></button>
       <div class="tt-title">Cards</div>
     </header>
     <div class="deck-tools">
@@ -2233,13 +2422,17 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   </section>
 
   <section class="panel" id="p-profile">
-    <header class="tt"><div class="tt-title">Profile</div></header>
+    <header class="tt">
+      <button class="nav-btn" data-drawer-open aria-label="导航"></button>
+      <div class="tt-title">Profile</div>
+    </header>
     <div class="chats-scroll" id="profileBody"></div>
     <button class="fab" id="postFab" aria-label="发帖"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </section>
 
   <section class="panel" id="p-settings">
     <header class="tt">
+      <button class="nav-btn" data-drawer-open aria-label="导航"></button>
       <button class="icon-btn hidden" id="settingsBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="tt-title" id="settingsTitle">Settings</div>
     </header>
@@ -2247,38 +2440,82 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   </section>
 
   <section class="panel" id="p-data">
-    <header class="tt"><div class="tt-title">Data</div></header>
+    <header class="tt">
+      <button class="nav-btn" data-drawer-open aria-label="导航"></button>
+      <div class="tt-title">Data</div>
+    </header>
     <div class="scroll" id="dataBody"></div>
   </section>
 
-  <nav id="tabbar">
-    <button class="tab on" data-tab="chats">
-      <svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.3a.6.6 0 0 1-1-.5V16h-.3a.5.5 0 0 1-.5-.5z"/></svg>
-      <span>Chats</span>
-    </button>
-    <button class="tab" data-tab="profile">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20.2c.6-3.9 3.6-6.1 7.4-6.1s6.8 2.2 7.4 6.1"/></svg>
-      <span>Profile</span>
-    </button>
-    <button class="tab" data-tab="deck">
-      <svg viewBox="0 0 24 24"><rect x="4" y="6.5" width="12.5" height="12" rx="2.2"/><path d="M7.6 4h9.2A2.2 2.2 0 0 1 19 6.2v8.6"/><path d="M7.4 10.8h5.6M7.4 14h3.4"/></svg>
-      <span>Cards</span>
-    </button>
-    <button class="tab" data-tab="settings">
-      <svg viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg>
-      <span>Settings</span>
-    </button>
-    <button class="tab" data-tab="data">
-      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6.6" rx="6.8" ry="2.6"/><path d="M5.2 6.6v10.8c0 1.4 3 2.6 6.8 2.6s6.8-1.2 6.8-2.6V6.6"/><path d="M5.2 12c0 1.4 3 2.6 6.8 2.6s6.8-1.2 6.8-2.6"/></svg>
-      <span>Data</span>
-    </button>
-  </nav>
+  <section class="panel" id="p-cal">
+    <header class="tt">
+      <button class="nav-btn" data-drawer-open aria-label="导航"></button>
+      <div class="tt-title">日历</div>
+    </header>
+    <div class="scroll">
+      <div class="cp-wrap">
+      <div class="cp-calbox">
+      <div class="cp-head">
+        <b id="cpMonth">—</b>
+        <div class="cp-nav">
+          <button id="cpPrev" aria-label="上个月">‹</button>
+          <button id="cpNext" aria-label="下个月">›</button>
+        </div>
+      </div>
+      <div class="cp-dow"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="cp-grid" id="cpGrid"></div>
+      </div>
+      <div class="cp-sec">
+        <div class="cp-st">倒数日<span id="cpCount"></span></div>
+        <div id="cpList"></div>
+        <button class="cp-add" id="cpAdd"><i>＋</i>添加倒数日</button>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="dw-scrim" id="dwScrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="dw-head">
+      <div class="dw-av" id="dwAv">名</div>
+      <div class="dw-id">
+        <div class="dw-nm"><span id="dwName">名字</span><i class="dw-acc" id="dwAcc">@账号</i></div>
+        <div class="dw-st"><i class="dw-dot" id="dwDot"></i><span id="dwState">在线</span></div>
+      </div>
+    </div>
+    <div class="dw-list" id="dwList">
+      <button class="dw-item on" data-tab="chats">
+        <svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.3a.6.6 0 0 1-1-.5V16h-.3a.5.5 0 0 1-.5-.5z"/></svg>
+        <span>聊天</span>
+      </button>
+      <button class="dw-item" data-tab="profile">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20.2c.6-3.9 3.6-6.1 7.4-6.1s6.8 2.2 7.4 6.1"/></svg>
+        <span>主页</span>
+      </button>
+      <button class="dw-item" data-tab="deck">
+        <svg viewBox="0 0 24 24"><rect x="4" y="6.5" width="12.5" height="12" rx="2.2"/><path d="M7.6 4h9.2A2.2 2.2 0 0 1 19 6.2v8.6"/><path d="M7.4 10.8h5.6M7.4 14h3.4"/></svg>
+        <span>字卡</span>
+      </button>
+      <button class="dw-item" data-tab="cal">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M3.5 10h17"/></svg>
+        <span>日历</span>
+      </button>
+      <button class="dw-item" data-tab="settings">
+        <svg viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg>
+        <span>设置</span>
+      </button>
+      <button class="dw-item" data-tab="data">
+        <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6.6" rx="6.8" ry="2.6"/><path d="M5.2 6.6v10.8c0 1.4 3 2.6 6.8 2.6s6.8-1.2 6.8-2.6V6.6"/><path d="M5.2 12c0 1.4 3 2.6 6.8 2.6s6.8-1.2 6.8-2.6"/></svg>
+        <span>数据</span>
+      </button>
+    </div>
+  </aside>
 </div>
 
 <section class="app-page" id="chat">
   <div id="chatBg"></div>
   <div class="bar chat-bar">
-    <button class="icon-btn" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="nav-btn" data-drawer-open aria-label="导航"></button>
     <div class="bar-actions">
       <button class="icon-btn" id="chatSearch" aria-label="搜索聊天记录"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
     </div>
@@ -2331,6 +2568,45 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     <button class="icon-act send" id="btnSend" aria-label="发送">
       <svg viewBox="0 0 24 24"><path d="M12 19V5.5M6 11.5l6-6 6 6"/></svg>
     </button>
+  </div>
+</section>
+
+<section class="app-page" id="cd-view">
+  <div class="cdv-top">
+    <button class="b" id="cdvBack" aria-label="返回">‹</button>
+    <div class="i" id="cdvIdx"></div>
+  </div>
+  <div class="cdv-holder" id="cdvHolder"></div>
+  <div class="cdv-bt">
+    <div class="cdv-nav">
+      <button id="cdvPrev" aria-label="上一个">‹</button>
+      <button id="cdvNext" aria-label="下一个">›</button>
+    </div>
+    <div class="cdv-dots" id="cdvDots"></div>
+  </div>
+</section>
+
+<section class="app-page" id="cd-edit">
+  <div class="cde-bar">
+    <button class="cancel" id="cdeCancel">取消</button>
+    <div class="t" id="cdeTitle">编辑倒数日</div>
+    <button class="save" id="cdeSave">保存</button>
+  </div>
+  <div class="cde-form">
+    <div class="cde-fl">标题</div>
+    <input class="cde-inp" id="cdeName">
+    <div class="cde-fl">目标日期</div>
+    <input class="cde-inp" id="cdeDate" type="date">
+    <div class="cde-fl">背景</div>
+    <div class="cde-seg" id="cdeSeg">
+      <button data-bg="def" class="on">默认</button>
+      <button data-bg="custom">添加照片</button>
+    </div>
+    <div class="cde-pick" id="cdePick" hidden>
+      <button class="cde-tile" id="cdeTile">＋</button>
+    </div>
+    <div class="cde-fl">备注</div>
+    <textarea class="cde-area" id="cdeNote"></textarea>
   </div>
 </section>
 
@@ -2482,7 +2758,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v48';
+const APP_VER = 'v66';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -2523,6 +2799,7 @@ function defaultState() {
     },
     cats: [{ id: 'default', name: '未分组', hidden: false }],
     countdown: { name: '', date: '', from: '' },
+    countdowns: [],
     posts: [],
     peerPending: [],
     photoKey: null,
@@ -2550,6 +2827,17 @@ function migrate(raw) {
   if (s.settings.countMax == null) s.settings.countMax = Math.max(1, Number(s.settings.countMode) || 2);
   s.me = Object.assign({}, d.me, raw.me || {});
   s.countdown = Object.assign({}, d.countdown, raw.countdown || {});
+  /* 倒数日改成数组；旧数据（单个 countdown）迁成第一项 */
+  s.countdowns = Array.isArray(raw.countdowns) ? raw.countdowns.filter(x => x && x.date).map(x => ({
+    id: x.id || uid(), name: x.name || '倒数日', date: x.date,
+    note: x.note || '', bg: x.bg || ''
+  })) : [];
+  if (!s.countdowns.length && s.countdown && s.countdown.date) {
+    s.countdowns.push({
+      id: uid(), name: s.countdown.name || '倒数日', date: s.countdown.date,
+      note: '', bg: ''
+    });
+  }
   s.peer = Object.assign({}, d.peer, raw.peer || {});
   // 账号默认留空：旧的默认账号（@yann² / @duibai / qu）一律清掉，两个人都一样
   if (!s.me.id || s.me.id === 'duibai' || s.me.id === 'yann²') s.me.id = '';
@@ -3029,8 +3317,8 @@ function go(id, isBack) {
   }
   CUR = id;
   if (!id) {
-    // 关掉全屏页：恢复底栏高亮到当前面板
-    document.querySelectorAll('#tabbar .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
+    // 关掉全屏页：抽屉高亮回到当前面板
+    syncDrawer();
     updateTabDots();
     return;
   }
@@ -3062,14 +3350,26 @@ let TAB = 'chats';
 
 function setTab(name) {
   TAB = name;
+  if (S.settings && S.settings.lastTab !== name) { S.settings.lastTab = name; save(); }
   if (name === 'profile' && S.settings.postDot) { S.settings.postDot = false; save(); }
-  updateTabDots();
+  /* 聊天首页已移除：「聊天」= 直接进对话 */
+  if (name === 'chats') {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    updateTabDots();
+    syncDrawer();
+    try { go('chat', true); } catch (e) { }
+    return;
+  }
+  /* 从全屏页（聊天等）切回面板：先把全屏页关掉，否则面板会被盖住 */
+  if (CUR) { try { go(null); } catch (e) { } }
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'p-' + name));
-  document.querySelectorAll('#tabbar .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  updateTabDots();
+  syncDrawer();
   if (name === 'deck') renderDeck();
   else if (name === 'profile') renderProfilePanel();
   else if (name === 'settings') renderSettings();
   else if (name === 'data') renderData();
+  else if (name === 'cal') renderCalPage();
   else renderChats();
 }
 
@@ -3135,7 +3435,15 @@ function myInitial() {
 }
 
 function countdownInfo() {
-  const c = S.countdown || {};
+  /* 优先用新的 countdowns 数组里“手最近”的那条；旧单条 countdown 兼容 */
+  let c = null;
+  const arr = Array.isArray(S.countdowns) ? S.countdowns.filter(x => x && x.date) : [];
+  if (arr.length) {
+    const dd = x => Math.abs(Math.ceil((new Date(x.date + 'T00:00:00').getTime() - Date.now()) / 86400000));
+    c = arr.slice().sort((a, b) => dd(a) - dd(b))[0];
+  } else {
+    c = S.countdown || {};
+  }
   if (!c.date) return null;
   const target = new Date(c.date + 'T00:00:00').getTime();
   if (isNaN(target)) return null;
@@ -3150,15 +3458,15 @@ function countdownInfo() {
 function countdownHtml() {
   const info = countdownInfo();
   if (!info) {
-    return `<div class="cd" data-act="edit-cd">
+    return `<div class="cd" data-cdopen="1">
       <div><div class="cd-lab">倒数日</div><div class="cd-ev">还没有设置日子</div></div>
-      <span class="pill-mini">设置</span>
+      <span class="pill-mini">添加</span>
     </div>`;
   }
   const p = info.date.split('-');
   const md = `${+p[1]}.${+p[2]}`;
   const abs = Math.abs(info.days);
-  return `<div class="cd" data-act="edit-cd">
+  return `<div class="cd" data-cdopen="1">
     <div><div class="cd-lab">倒数日</div><div class="cd-ev">${esc(info.name)} · ${md}</div></div>
     <div class="cd-main"><span class="cd-num">${abs}</span><span class="cd-unit">${info.days >= 0 ? '天' : '天前'}</span></div>
     <div class="cd-bar"><i style="width:${Math.round(info.ratio * 100)}%"></i></div>
@@ -3379,6 +3687,7 @@ function backToProfile() {
 
 function syncIdentity() {
   save();
+  try { syncNavAvatars(); syncDrawer(); } catch (e) { }
   if ($('#profileBody')) renderProfilePanel();
   if ($('#peerBody')) renderPeerPanel();
   renderChats();
@@ -3502,24 +3811,31 @@ function postCard(p) {
       const rows = shown.map(c => {
         const who = c.by === 'peer' ? S.peer : S.me;
         const wav = avatarUrl(who.avatar);
-        const parent = c.replyTo ? cs.find(x => x.id === c.replyTo) : null;
-        const qText = parent ? parent.text : (c.quoteText || '');
+        /* 只有“回复评论”才带引用；回复主帖（顶层评论）一律不显示引用内容 */
+        const isRep = !!c.replyTo;
+        const parent = isRep ? cs.find(x => x.id === c.replyTo) : null;
+        const qText = isRep ? (parent ? parent.text : (c.quoteText || '')) : '';
         const qPeer = parent ? (parent.by === 'peer') : (c.quoteBy === 'peer');
         const qName = qPeer ? peerLabel() : S.me.name;
+        const ini = esc(((whoName(who) || '·').trim().slice(0, 1)) || '·');
+        const avCls = isRep ? 'rep-av' : 'cmt-av';
+        const mainCls = isRep ? 'rep-main' : 'cmt-main';
+        const headCls = isRep ? 'rep-head' : 'cmt-head';
+        const textCls = isRep ? 'rep-text' : 'cmt-text';
         return `
-        <div class="rep-row" data-rcmt="${c.id}" data-rpost="${p.id}">
-          <div class="rep-av${c.by === 'peer' ? ' rep-av-tap' : ''}"${c.by === 'peer' ? ' data-repav="1"' : ''}${wav ? ` style="background-image:url('${wav}')"` : ''}>${wav ? '' : esc(((whoName(who) || '·').trim().slice(0, 1)) || '·')}</div>
-          <div class="rep-main">
-            <div class="rep-head"><b>${esc(whoName(who))}</b><span>${atSpan(c.by === 'peer' ? peerHandle() : (who.id || ''))}${postTime(c.ts)}</span></div>
+        <div class="${isRep ? 'rep-row' : 'cmt-row'}" data-rcmt="${c.id}" data-rpost="${p.id}">
+          <div class="${avCls}${c.by === 'peer' ? ' rep-av-tap' : ''}"${c.by === 'peer' ? ' data-repav="1"' : ''}${wav ? ` style="background-image:url('${wav}')"` : ''}>${wav ? '' : ini}</div>
+          <div class="${mainCls}">
+            <div class="${headCls}"><b>${esc(whoName(who))}</b><span>${atSpan(c.by === 'peer' ? peerHandle() : (who.id || ''))}${postTime(c.ts)}</span></div>
             ${qText ? `<div class="rep-quote"><b>${esc(qName)}</b>${esc(qText)}</div>` : ''}
-            <div class="rep-text">${linkifyAt(c.text)}</div>
+            <div class="${textCls}">${linkifyAt(c.text)}</div>
           </div>
         </div>`;
       }).join('');
       const more = cs.length > 2
         ? `<button class="rep-more" data-repmore="${p.id}">${open ? '收起回复' : `查看全部 ${cs.length} 条回复`}</button>`
         : '';
-      return `<div class="rep-box"><div class="rep-rail"></div>${rows}${more}</div>`;
+      return `<div class="cmt-box">${rows}${more}</div>`;
     })() : ''}
   </div>`;
 }
@@ -4282,11 +4598,143 @@ function renderYou() {
     <div class="lrow" style="color:#9A9AA4">${S.cards.length} 张字卡 · ${(S.stickers || []).length} 个表情 · ${S.messages.length} 条消息</div>`;
 }
 
+/* ================= 抽屉导航：同步 / 开关 / 手势 ================= */
+function syncDrawer() {
+  const av = document.getElementById('dwAv');
+  if (av) {
+    const u = avatarUrl(S.me.avatar);
+    av.style.backgroundImage = u ? `url("${u}")` : '';
+    av.textContent = u ? '' : (((S.me.name || '名').trim().slice(0, 1)) || '名');
+  }
+  const nm = document.getElementById('dwName');
+  if (nm) nm.textContent = S.me.name || '名字';
+  const acc = document.getElementById('dwAcc');
+  if (acc) acc.textContent = '@' + (S.me.id || '账号');
+  const st = document.getElementById('dwState');
+  const dot = document.getElementById('dwDot');
+  let online = true, text = '在线';
+  try {
+    if (window.tlPeerState) { const p2 = tlPeerState(); online = !!p2.online; text = p2.text || (online ? '在线' : '离线'); }
+  } catch (e) { }
+  if (st) st.textContent = text;
+  if (dot) dot.classList.toggle('off', !online);
+  document.querySelectorAll('.dw-item').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB));
+}
+
+/* 快出键不再显示头像，这个函数保留为空壳，避免旧调用报错 */
+function syncNavAvatars() { }
+
+function openDrawer() {
+  const d = document.getElementById('drawer');
+  const sc = document.getElementById('dwScrim');
+  if (!d) return;
+  syncDrawer();
+  d.style.transition = '';
+  d.style.transform = '';
+  d.style.boxShadow = '';
+  d.classList.add('on');
+  d.setAttribute('aria-hidden', 'false');
+  if (sc) { sc.style.opacity = ''; sc.classList.add('on'); }
+}
+
+function closeDrawer() {
+  const d = document.getElementById('drawer');
+  const sc = document.getElementById('dwScrim');
+  if (!d) return;
+  d.classList.remove('on');
+  d.style.transition = '';
+  d.style.transform = '';
+  d.style.boxShadow = '';
+  d.setAttribute('aria-hidden', 'true');
+  if (sc) { sc.style.opacity = ''; sc.classList.remove('on'); }
+}
+
+function bindDrawer() {
+  const d = document.getElementById('drawer');
+  const sc = document.getElementById('dwScrim');
+  if (!d) return;
+  /* 抽屉必须挪到 body 下：#shell 里会被 z-index:20 的全屏页（#chat）盖住，
+     导致点头像能“打开”但看不见、点不到 */
+  try {
+    if (d.parentElement && d.parentElement.id === 'shell') {
+      if (sc) document.body.appendChild(sc);
+      document.body.appendChild(d);
+    }
+  } catch (e) { }
+  if (sc) sc.addEventListener('click', closeDrawer);
+  d.addEventListener('click', e => {
+    const b = e.target.closest('.dw-item');
+    if (!b) return;
+    setTab(b.dataset.tab);
+    closeDrawer();
+  });
+  document.addEventListener('click', e => {
+    const t = e.target;
+    if (t && t.closest && t.closest('[data-drawer-open]')) openDrawer();
+  });
+
+  /* 左缘右拖打开 / 打开后左拖关闭；竖向手势优先放给滚动 */
+  let sx = 0, sy = 0, dragging = false, axis = '', fromOpen = false, w = 300;
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const open = d.classList.contains('on');
+    if (!open) {
+      if (e.clientX > 26) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('input,textarea,select,[contenteditable="true"]')) return;
+    }
+    sx = e.clientX; sy = e.clientY; dragging = true; axis = ''; fromOpen = open;
+    w = d.getBoundingClientRect().width || 300;
+    d.style.transition = 'none';
+  }, { passive: true });
+  document.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!axis) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (axis === 'y' && !fromOpen) { dragging = false; d.style.transition = ''; return; }
+    }
+    if (axis !== 'x') return;
+    const p = Math.max(0, Math.min(1, fromOpen ? 1 + dx / w : dx / w));
+    d.style.transform = 'translateX(' + ((p - 1) * 100).toFixed(2) + '%)';
+    d.style.boxShadow = p > 0.02 ? '26px 0 60px -42px rgba(19,19,23,.6)' : 'none';
+    if (sc) { sc.classList.add('on'); sc.style.opacity = String(p); }
+  }, { passive: true });
+  const finish = e => {
+    if (!dragging) return;
+    dragging = false;
+    const dx = (e && e.clientX != null ? e.clientX : sx) - sx;
+    const p = fromOpen ? 1 + dx / w : dx / w;
+    d.style.transition = '';
+    d.style.boxShadow = '';
+    if (sc) sc.style.opacity = '';
+    if (p > 0.4) openDrawer(); else closeDrawer();
+  };
+  document.addEventListener('pointerup', finish, { passive: true });
+  document.addEventListener('pointercancel', finish, { passive: true });
+}
+
 function updateTabDots() {
-  const p = document.querySelector('#tabbar .tab[data-tab="profile"]');
-  if (p) p.classList.toggle('has-dot', !!S.settings.postDot);
-  const c = document.querySelector('#tabbar .tab[data-tab="chats"]');
-  if (c) c.classList.toggle('has-dot', unreadCount() > 0 && TAB !== 'chats' && CUR !== 'chat');
+  const unread = (typeof unreadCount === 'function') ? unreadCount() : 0;
+  const chats = document.querySelector('.dw-item[data-tab="chats"]');
+  if (chats) {
+    let b = chats.querySelector('.dw-badge');
+    if (unread > 0) {
+      if (!b) { b = document.createElement('span'); b.className = 'dw-badge'; chats.appendChild(b); }
+      b.textContent = unread > 99 ? '99+' : String(unread);
+    } else if (b) b.remove();
+  }
+  const prof = document.querySelector('.dw-item[data-tab="profile"]');
+  if (prof) {
+    let dm = prof.querySelector('.dw-dotm');
+    if (S.settings.postDot) {
+      if (!dm) { dm = document.createElement('i'); dm.className = 'dw-dotm'; prof.appendChild(dm); }
+    } else if (dm) dm.remove();
+  }
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('dot', unread > 0 && TAB !== 'chats' && CUR !== 'chat');
+  });
 }
 
 function refreshShell() {
@@ -4295,6 +4743,7 @@ function refreshShell() {
   if (TAB === 'profile') renderProfilePanel();
   if (TAB === 'settings') renderSettings();
   if (TAB === 'data') renderData();
+  if (TAB === 'cal') renderCalPage();
   if (CUR === 'pcard') renderPcard();
 }
 
@@ -4385,10 +4834,7 @@ function jumpToMessage(id) {
 function renderHome() { refreshShell(); }
 
 function bindShell() {
-  $('#tabbar').addEventListener('click', e => {
-    const b = e.target.closest('[data-tab]');
-    if (b) setTab(b.dataset.tab);
-  });
+  bindDrawer();
   const search = $('#chatsSearch');
   if (search) search.addEventListener('click', () => go('search'));
   const cl = $('#chatsList');
@@ -7634,6 +8080,253 @@ async function resetAll() {
   toast('已重置');
 }
 
+/* ================= 日历板块：月历 + 倒数日 ================= */
+let cpMonth = null;          /* 当前展示的月份（1 号） */
+let cdViewIdx = 0;           /* 详情页看到第几条 */
+let cdEditId = null;         /* 正在编辑的 id（新建时先生成） */
+let cdEditIsNew = false;
+let cdBgMode = 'def';        /* def | custom */
+let cdBg = '';               /* MEDIA key */
+
+const cpKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const cdList = () => (S.countdowns || []);
+
+function cdDays(it) {
+  if (!it || !it.date) return null;
+  const t = new Date(it.date + 'T00:00:00').getTime();
+  if (isNaN(t)) return null;
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return Math.round((t - now.getTime()) / 86400000);
+}
+/* 文案自动：未来「距离X还有」/ 当天「今天就是X」/ 过去「X已经过去」 */
+function cdText(it) {
+  const nm = (it && it.name) || '倒数日';
+  const d = cdDays(it);
+  if (d === null) return { band: nm, num: 0 };
+  if (d > 0) return { band: '距离' + nm + '还有', num: d };
+  if (d < 0) return { band: nm + '已经过去', num: -d };
+  return { band: '今天就是' + nm, num: 0 };
+}
+function cdDateText(s) {
+  const d = new Date((s || '') + 'T00:00:00');
+  if (isNaN(d)) return '';
+  return d.getFullYear() + ' · ' + pad(d.getMonth() + 1) + ' · ' + pad(d.getDate()) +
+    ' 星期' + '日一二三四五六'[d.getDay()];
+}
+function cdSort(list) {
+  return list.slice().sort((a, b) => {
+    const da = cdDays(a), db = cdDays(b);
+    const ka = da === null ? 9e9 : (da >= 0 ? da : 100000 - da);
+    const kb = db === null ? 9e9 : (db >= 0 ? db : 100000 - db);
+    return ka - kb;
+  });
+}
+
+function renderCalPage() {
+  const box = $('#cpGrid');
+  if (!box) return;
+  const now = new Date();
+  if (!cpMonth) cpMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const y = cpMonth.getFullYear(), m = cpMonth.getMonth();
+  const total = new Date(y, m + 1, 0).getDate();
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7;
+  const api = window.tlCalApi || {};
+  const tk = api.today ? api.today() : cpKey(now);
+  const cdDays_ = new Set(cdList().map(x => x.date).filter(Boolean));
+  /* 热力 = 当天消息条数（不是时间轴事件数）；阈值按两人日常聊天量算 */
+  const heat = {};
+  (S.messages || []).forEach(m => {
+    if (!m.ts || m.role === 'system' || m.recalled) return;
+    const k = cpKey(new Date(m.ts));
+    heat[k] = (heat[k] || 0) + 1;
+  });
+  let out = '';
+  for (let i = 0; i < lead; i++) out += '<div class="cp-cell mute"></div>';
+  for (let day = 1; day <= total; day++) {
+    const k = cpKey(new Date(y, m, day));
+    const n = heat[k] || 0;
+    const l = n <= 0 ? 0 : n < 20 ? 1 : n < 50 ? 2 : n < 100 ? 3 : 4;
+    /* 有倒数日的日子右上角标 ★ */
+    const mk = cdDays_.has(k) ? '<i class="cp-mk">★</i>' : '';
+    out += `<div class="cp-cell${l ? ' l' + l : ''}${k === tk ? ' today' : ''}">${mk}${day}</div>`;
+  }
+  box.innerHTML = out;
+  $('#cpMonth').textContent = y + ' 年 ' + (m + 1) + ' 月';
+
+  const list = cdSort(cdList());
+  const rows = list.map(it => {
+    const d = cdDays(it);
+    const dt = new Date((it.date || '') + 'T00:00:00');
+    const mon = isNaN(dt) ? '' : (dt.getMonth() + 1) + ' 月';
+    const day = isNaN(dt) ? '—' : dt.getDate();
+    const num = d === null ? 0 : Math.abs(d);
+    const em = d === null ? '' : (d > 0 ? '还有' : d < 0 ? '已经' : '今天');
+    return `<button class="cp-card" data-cd="${it.id}">
+      <div class="dc"><b>${day}</b><span>${mon}</span></div>
+      <div class="mc">${esc(it.name || '倒数日')}</div>
+      <div class="nc"><b>${num}</b><span>天</span><em>${em}</em></div>
+    </button>`;
+  }).join('');
+  $('#cpList').innerHTML = rows || '<div class="cp-empty">还没有倒数日</div>';
+  $('#cpCount').textContent = list.length ? list.length + ' 个' : '';
+}
+
+function renderCdView() {
+  const holder = $('#cdvHolder');
+  if (!holder) return;
+  const list = cdSort(cdList());
+  const dots = $('#cdvDots'), idxEl = $('#cdvIdx');
+  if (!list.length) {
+    holder.innerHTML = '<div class="cdv-empty">还没有倒数日</div>';
+    if (dots) dots.innerHTML = '';
+    if (idxEl) idxEl.textContent = '';
+    return;
+  }
+  if (cdViewIdx < 0) cdViewIdx = 0;
+  if (cdViewIdx > list.length - 1) cdViewIdx = list.length - 1;
+  const it = list[cdViewIdx];
+  const t = cdText(it);
+  const bgUrl = it.bg && MEDIA[it.bg] ? MEDIA[it.bg] : '';
+  holder.innerHTML = `
+    <div class="cdv-card"${bgUrl ? ` style="background-image:url('${bgUrl}')"` : ''}>
+      <div class="band"><b>${esc(t.band)}</b></div>
+      <div class="num"><b class="${String(t.num).length >= 4 ? 'small' : ''}">${t.num}</b></div>
+      <div class="foot">目标日：<em>${cdDateText(it.date)}</em></div>
+    </div>
+    <div class="cdv-acts">
+      <button data-cdedit="${it.id}">
+        <svg viewBox="0 0 24 24"><path d="M4 20l4-1 10-10a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14.5 6.5l3 3"/></svg>编辑
+      </button>
+      <button class="del" data-cddel="${it.id}">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>删除
+      </button>
+    </div>`;
+  if (idxEl) idxEl.textContent = (cdViewIdx + 1) + ' / ' + list.length;
+  if (dots) dots.innerHTML = list.map((_, i) => `<i class="${i === cdViewIdx ? 'on' : ''}"></i>`).join('');
+  const prev = $('#cdvPrev'), next = $('#cdvNext');
+  const many = list.length > 1;
+  if (prev) prev.style.display = many ? '' : 'none';
+  if (next) next.style.display = many ? '' : 'none';
+}
+
+function cdPaintBg() {
+  const tile = $('#cdeTile');
+  if (!tile) return;
+  const u = cdBg && MEDIA[cdBg] ? MEDIA[cdBg] : '';
+  tile.classList.toggle('has', !!u);
+  tile.style.backgroundImage = u ? `url("${u}")` : '';
+  document.querySelectorAll('#cdeSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.bg === cdBgMode);
+  });
+  $('#cdePick').hidden = cdBgMode !== 'custom';
+}
+
+function openCdEdit(id) {
+  const it = id ? cdList().find(x => x.id === id) : null;
+  cdEditIsNew = !it;
+  cdEditId = it ? it.id : uid();
+  cdBg = it && it.bg ? it.bg : '';
+  cdBgMode = (it && it.bg) ? 'custom' : 'def';
+  $('#cdeTitle').textContent = it ? '编辑倒数日' : '添加倒数日';
+  $('#cdeName').value = it ? (it.name || '') : '';
+  $('#cdeDate').value = it ? (it.date || '') : '';
+  $('#cdeNote').value = it ? (it.note || '') : '';
+  cdPaintBg();
+  go('cd-edit');
+  setTimeout(() => { try { $('#cdeName').focus(); } catch (e) { } }, 260);
+}
+
+function saveCdEdit() {
+  const name = ($('#cdeName').value || '').trim();
+  const date = $('#cdeDate').value;
+  if (!name) return toast('先写个标题');
+  if (!date) return toast('选个目标日期');
+  const note = ($('#cdeNote').value || '').trim();
+  const bg = cdBgMode === 'custom' ? (cdBg || '') : '';
+  S.countdowns = S.countdowns || [];
+  if (cdEditIsNew) {
+    S.countdowns.push({ id: cdEditId, name, date, note, bg });
+  } else {
+    const it = S.countdowns.find(x => x.id === cdEditId);
+    if (it) { it.name = name; it.date = date; it.note = note; it.bg = bg; }
+  }
+  save();
+  go(null);
+  setTab('cal');
+  toast('已保存');
+}
+
+async function cdDelete(id) {
+  if (!await uiConfirm('删除这个倒数日？', '', '删除', true)) return;
+  S.countdowns = cdList().filter(x => x.id !== id);
+  save();
+  if (cdViewIdx > S.countdowns.length - 1) cdViewIdx = Math.max(0, S.countdowns.length - 1);
+  renderCdView();
+  renderCalPage();
+  toast('已删除');
+}
+
+function bindCalPage() {
+  if (!$('#cpGrid')) return;
+  $('#cpPrev').onclick = () => {
+    cpMonth = new Date(cpMonth.getFullYear(), cpMonth.getMonth() - 1, 1);
+    renderCalPage();
+  };
+  $('#cpNext').onclick = () => {
+    cpMonth = new Date(cpMonth.getFullYear(), cpMonth.getMonth() + 1, 1);
+    renderCalPage();
+  };
+  $('#cpAdd').onclick = () => openCdEdit(null);
+  /* 日历格子只看热度，不再可点 */
+  $('#cpList').addEventListener('click', e => {
+    const r = e.target.closest('[data-cd]');
+    if (!r) return;
+    const sorted = cdSort(cdList());
+    cdViewIdx = Math.max(0, sorted.findIndex(x => x.id === r.dataset.cd));
+    go('cd-view');
+  });
+  $('#cdvBack').onclick = () => { go(null); setTab('cal'); };
+  $('#cdvPrev').onclick = () => {
+    const n = cdList().length; if (!n) return;
+    cdViewIdx = (cdViewIdx - 1 + n) % n; renderCdView();
+  };
+  $('#cdvNext').onclick = () => {
+    const n = cdList().length; if (!n) return;
+    cdViewIdx = (cdViewIdx + 1) % n; renderCdView();
+  };
+  $('#cdvHolder').addEventListener('click', e => {
+    const ed = e.target.closest('[data-cdedit]');
+    if (ed) return openCdEdit(ed.dataset.cdedit);
+    const del = e.target.closest('[data-cddel]');
+    if (del) cdDelete(del.dataset.cddel);
+  });
+  $('#cdeCancel').onclick = () => { go(null); setTab('cal'); };
+  $('#cdeSave').onclick = saveCdEdit;
+  $('#cdeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    cdBgMode = b.dataset.bg;
+    if (cdBgMode === 'def') cdBg = '';
+    cdPaintBg();
+  });
+  $('#cdeTile').onclick = async () => {
+    const f = await pickFile('image/*');
+    if (!f) return;
+    const url = await fileToImage(f, 900, false);
+    const key = 'cd:' + cdEditId;
+    await putMedia(key, url);
+    cdBg = key; cdBgMode = 'custom';
+    cdPaintBg();
+  };
+  /* 名片页的倒数日卡：点它跳到日历板块 */
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-cdopen]')) { setTab('cal'); }
+  });
+}
+
+PAGE_RENDER['cd-view'] = renderCdView;
+PAGE_RENDER['cd-edit'] = () => { try { cdPaintBg(); } catch (e) { } };
+
 /* ================= boot ================= */
 (function boot() {
   S = loadState();
@@ -7654,9 +8347,13 @@ async function resetAll() {
   applyTheme();
   bindShell();
   renderHome();
-  setTab('chats');
+  const lastTab = (S.settings && S.settings.lastTab) || 'chats';
+  setTab(['chats', 'profile', 'deck', 'settings', 'data'].includes(lastTab) ? lastTab : 'chats');
+  /* 抽屉：填头像 / 名字 / 状态，并把高亮落到当前页 */
+  try { syncNavAvatars(); syncDrawer(); } catch (e) { }
   updateTabDots();
   bindChat();
+  bindCalPage();
   bindPcard();
   bindSurvey();
   const hintEl = document.getElementById('msgHint');
@@ -8059,6 +8756,14 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     persist();
   }
   window.tlGoOnline = goOnlineNow;
+  /* 给外面的日历页用（只读） */
+  window.tlCalApi = {
+    today: () => todayKey(),
+    keyOf: d => keyOf(d),
+    countOf: k => countOf(k),
+    hasMark: k => { const T = st(); return !!(T && T.days && T.days[k]); },
+    openDay: k => openDay(k)
+  };
 
   /* 上线后补齐：把挂着未读的消息标已读，并让对方回一句 */
   function checkHoldReply(){
