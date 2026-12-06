@@ -2586,6 +2586,10 @@ html[data-theme="dark"] .m-row.del{color:#D8A9A0!important}
 html[data-theme="dark"] .m-row.cancel{color:#8E8E98!important}
 html[data-theme="dark"] .m-input,html[data-theme="dark"] .sheet input,html[data-theme="dark"] .sheet textarea{
   background:#202027!important;color:#EDEDF0!important}
+html[data-theme="dark"] #sheetHost .m-input,html[data-theme="dark"] .sheet .m-input{
+  color:#EDEDF0!important;-webkit-text-fill-color:#EDEDF0!important;caret-color:#EDEDF0}
+html[data-theme="dark"] #sheetHost .m-input::placeholder,html[data-theme="dark"] .sheet .m-input::placeholder{
+  color:#6E6E7A!important;-webkit-text-fill-color:#6E6E7A!important}
 html[data-theme="dark"] .msg-hint{background:rgba(24,24,30,.92)!important;color:#EDEDF0!important}
 /* 某一天 / 记录 */
 html[data-theme="dark"] .day-foot{background:#131317!important;border-top-color:#24242B!important}
@@ -3093,7 +3097,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v113';
+const APP_VER = 'v114';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
