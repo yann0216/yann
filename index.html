@@ -1448,9 +1448,6 @@ body{overscroll-behavior:none}
 #searchResults mark{background:#DCDCE1;color:#5C5C66;border-radius:3px;padding:0 2px}
 .empty-hint{color:#9A9AA4;font-size:14px;text-align:center;padding:40px 20px}
 .row.jump .bub{outline:2px solid #6E6E73;outline-offset:2px}
-/* 引用卡可点：点一下跳回原消息（不会弹气泡菜单） */
-.quote.q-link{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.quote.q-link:active{opacity:.55;background:rgba(128,128,134,.26)!important}
 .row.jump .bub,.row.jump .stack{transition:background .3s ease}
 .row.jump .bub{animation:jumpFlash 1.4s ease}
 @keyframes jumpFlash{0%{outline:2px solid #8E8E98;outline-offset:2px}70%{outline:2px solid #8E8E98;outline-offset:2px}100%{outline:2px solid transparent;outline-offset:2px}}
@@ -1517,19 +1514,14 @@ body{overscroll-behavior:none}
 /* 全站统一：苹果字体 + 粗体 */
 body,body *{font-weight:700}
 
-/* 引用的字号与颜色跟随气泡自身文字色，底色变更也能看清
-   引用做成气泡内的一小块「引用卡」：浅底 + 左竖线 + 圆角，跟正文分开 */
+/* 引用：左边一条细竖线 + 字变淡，跟正文分开（不加底、不加圆角） */
 .bub .quote{
-  display:block;width:fit-content;max-width:100%;
+  display:block;
   color:inherit!important;border-left-color:currentColor!important;
-  opacity:.88;
-  background:rgba(128,128,134,.18);
-  background:color-mix(in srgb, currentColor 18%, transparent);
-  border-radius:0 8px 8px 0;
-  padding:5px 9px 5px 7px;
-  margin:0 0 6px;
+  opacity:.62;
   font-size:13px;line-height:1.45;
-  max-height:calc(1.45em * 3);overflow:hidden;
+  padding-left:7px;
+  margin:0 0 5px;
   word-break:break-word;
 }
 
@@ -2315,7 +2307,7 @@ html.booting #shell{visibility:hidden}
    其它页面靠 .tt / .bar 自带的 safe-area padding 避让，但 #chat .chat-bar
    把那份 padding 覆盖成了固定 8px，导致独立窗口下顶栏被状态栏整块盖住。
    这里把整个聊天页向下让出状态栏高度，背景（#chatBg）仍然铺满。 */
-#chat{padding-top:var(--sat,env(safe-area-inset-top,0px))!important}
+#chat{padding-top:var(--satt,env(safe-area-inset-top,0px))!important}
 
 /* ============================================================
    iOS 独立窗口（添加到主屏幕）的视口保险
@@ -2636,7 +2628,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v131';
+const APP_VER = 'v134';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -4666,7 +4658,7 @@ function rowHtml(m) {
   const meta = metaParts ? `<div class="bmeta">${metaParts}</div>` : '';
   const body = (m.sticker
     ? `<div class="bub bub-sticker">${MEDIA[m.sticker] ? `<img src="${MEDIA[m.sticker]}" alt="">` : ''}</div>`
-    : `<div class="bub">${m.quote ? `<span class="quote${m.quote.id ? ' q-link' : ''}"${m.quote.id ? ` data-jump="${m.quote.id}"` : ''}>${(m.quote.sticker && MEDIA[m.quote.sticker]) ? `<img class="q-img" src="${MEDIA[m.quote.sticker]}" alt="">` : ''}${esc(m.quote.text)}</span>` : ''}${esc(m.text)}</div>`) + meta;
+    : `<div class="bub">${m.quote ? `<span class="quote">${(m.quote.sticker && MEDIA[m.quote.sticker]) ? `<img class="q-img" src="${MEDIA[m.quote.sticker]}" alt="">` : ''}${esc(m.quote.text)}</span>` : ''}${esc(m.text)}</div>`) + meta;
   const avHtml = st.showAvatar === false ? '' : `<div class="av${av ? '' : ' av-txt'}"${av ? ` style="background-image:url('${av}')"` : ''}>${av ? '' : initial}</div>`;
   if (m.survey) {
     return `<div class="row ${mine ? 'me' : 'you'}" data-id="${m.id}">
@@ -6091,14 +6083,6 @@ function bindChat() {
   });
   $('#msgs').addEventListener('click', e => {
     /* 引用卡 = 独立区域：点它只跳回原消息，不弹气泡菜单 */
-    const q = e.target.closest('.quote[data-jump]');
-    if (q) {
-      e.preventDefault();
-      closeMsgMenu();
-      closePanels();
-      jumpToMessage(q.dataset.jump);
-      return;
-    }
     /* 点头像：微信式资料过渡页 */
     const avEl = e.target.closest('.row .av');
     if (avEl) {
@@ -7871,10 +7855,14 @@ async function resetAll() {
     const probe2 = document.createElement('div');
     probe2.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px)';
     document.body.appendChild(probe2);
-    const sat = Math.round(probe2.getBoundingClientRect().height);
+    const sat0 = Math.round(probe2.getBoundingClientRect().height);
     probe2.remove();
     const sh = Math.round(window.screen.height || 0);
+    /* env() 有时返回 0（但屏幕比视口高出一截）——这时用差值当作状态栏高度 */
+    const gap = sh - h;
+    const sat = sat0 > 0 ? sat0 : (gap >= 20 && gap <= 120 ? gap : 0);
     if (sat > 0 && sh >= h + sat - 2) h = h + sat;   /* 页面铺到屏幕底 */
+    root.style.setProperty('--satt', sat + 'px');
     root.style.setProperty('--vph', h + 'px');
     root.style.setProperty('--vpw', w + 'px');
   };
@@ -7885,65 +7873,6 @@ async function resetAll() {
   window.addEventListener('orientationchange', () => setTimeout(() => apply(true), 200));
 })();
 
-/* ===== 独立窗口自检 =====
-   只在「添加到主屏幕」的独立窗口里出现：把真实环境数据贴在左上角，
-   点一下可关。用来定位独立窗口下的错位/空白，浏览器里不出现。 */
-setTimeout(() => {
-  try {
-    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-    if (!standalone) return;
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px)';
-    document.body.appendChild(probe);
-    const sat = Math.round(probe.getBoundingClientRect().height);
-    probe.style.height = 'env(safe-area-inset-bottom,0px)';
-    const sab = Math.round(probe.getBoundingClientRect().height);
-    probe.remove();
-    const chat = document.getElementById('chat');
-    const bar = document.querySelector('#chat .chat-bar');
-    const msgsEl = document.getElementById('msgs');
-    const cr = chat ? chat.getBoundingClientRect() : null;
-    const br = bar ? bar.getBoundingClientRect() : null;
-    const mr = msgsEl ? msgsEl.getBoundingClientRect() : null;
-    /* 正常就不打扰：只在「顶栏内容被状态栏盖住 / 页面没打开 / 高度异常」时出现 */
-    const firstBtn = bar ? (bar.querySelector('.peer') || bar.querySelector('button')) : null;
-    const fb = firstBtn ? firstBtn.getBoundingClientRect() : null;
-    const covered = fb ? fb.top < sat - 2 : true;
-    const notOpen = !(chat && chat.classList.contains('open'));
-    const tinyH = cr ? cr.height < 200 : true;
-    /* 0 条消息也算异常：这时把本地存储里有哪几个键列出来，方便判断数据在不在 */
-    const noMsg = !(typeof S !== 'undefined' && S.messages && S.messages.length > 0);
-    if (!covered && !notOpen && !tinyH && !noMsg) return;
-    let store = '(空)';
-    try {
-      const ks = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        ks.push(k + ':' + (localStorage.getItem(k) || '').length);
-      }
-      if (ks.length) store = ks.join('  ');
-    } catch (e) { }
-    const lines = [
-      'yann ' + (typeof APP_VER !== 'undefined' ? APP_VER : '?') + '   dpr ' + (window.devicePixelRatio || 1).toFixed(1),
-      'vw x vh  ' + innerWidth + ' x ' + innerHeight,
-      'screen   ' + (screen.width || 0) + ' x ' + (screen.height || 0),
-      'safe     top ' + sat + '  bottom ' + sab,
-      'chat     top ' + (cr ? Math.round(cr.top) : '-') + '  h ' + (cr ? Math.round(cr.height) : '-') + '  open ' + (chat && chat.classList.contains('open') ? 1 : 0),
-      'bar      top ' + (br ? Math.round(br.top) : '-') + '  h ' + (br ? Math.round(br.height) : '-'),
-      'msgs     top ' + (mr ? Math.round(mr.top) : '-') + '  h ' + (mr ? Math.round(mr.height) : '-'),
-      'msgs n   ' + (typeof S !== 'undefined' && S.messages ? S.messages.length : -1),
-      'storage  ' + store,
-      'body     ' + document.body.scrollHeight
-    ];
-    const el = document.createElement('div');
-    el.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:99999;'
-      + 'background:rgba(255,255,255,.96);color:#111;font:10px/1.45 ui-monospace,Menlo,monospace;'
-      + 'padding:7px 9px;border-radius:10px;white-space:pre-wrap;word-break:break-all;box-shadow:0 4px 14px rgba(0,0,0,.18);'
-    el.textContent = lines.join('\n');
-    el.addEventListener('click', () => el.remove());
-    document.body.appendChild(el);
-  } catch (e) { }
-}, 3200);
 
 /* PWA：只在 http(s) 下注册 Service Worker，file:// 直接跳过 */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
