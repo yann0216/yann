@@ -2696,6 +2696,56 @@ html[data-theme="dark"] .pc-row{color:#C9C9D2!important;border-color:#24242B!imp
 html[data-theme="dark"] .pc-row .lb{color:#EDEDF0!important}
 html[data-theme="dark"] .pc-row .val{color:#8E8E98!important}
 html[data-theme="dark"] .pc-row .arr{color:#5C5C68!important}
+/* ===== 相册 ===== */
+.al-edit{font-size:13.5px;color:#5C5C66;background:none;border:none;font-family:inherit;padding:4px 0}
+.al-acts{display:flex;align-items:center;gap:14px}
+.al-add{width:28px;height:28px;border-radius:50%;border:none;background:#F1F1F4;color:#5C5C66;
+  font-family:inherit;font-size:17px;line-height:1;display:grid;place-items:center;padding:0}
+.al-sub{font-size:12.5px;color:#9A9AA4;padding:4px 16px 6px}
+.al-day{display:flex;align-items:baseline;gap:8px;padding:14px 16px 8px}
+.al-day b{font-size:15px;color:#1A1A1A;font-weight:600}
+.al-day span{font-size:12px;color:#B0B0B9}
+.al-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 16px}
+.al-cell{position:relative;aspect-ratio:1;overflow:hidden;background:#F1F1F4;border:none;padding:0;display:block;
+  border-radius:6px;-webkit-touch-callout:none;user-select:none}
+.al-cell:active{opacity:.82}
+.al-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.al-cell.up{display:grid;place-items:center;color:#C4C4CC;font-size:22px;
+  border:1px dashed #E2E2E9!important;background:#FBFBFC}
+.al-empty{padding:44px 20px;text-align:center;color:#C4C4CC;font-size:12.5px;line-height:1.7}
+
+/* 相册大图（iOS 查看器） */
+#albumView{background:#000}
+#albumView .av-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 6px}
+#albumView .av-bar .icon-btn{background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;
+  font-size:17px;display:grid;place-items:center}
+#albumView .av-stage{flex:1;display:grid;place-items:center;padding:0 8px;min-height:0}
+#albumView .av-stage img{width:100%;height:100%;object-fit:contain;display:block}
+#albumView .av-strip{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:2px 14px 8px;scrollbar-width:none}
+#albumView .av-strip::-webkit-scrollbar{display:none}
+#albumView .av-strip button{flex:0 0 auto;width:52px;height:52px;border-radius:7px;overflow:hidden;
+  border:2px solid transparent;padding:0;background:#1E1E25}
+#albumView .av-strip button.on{border-color:#FFFFFF!important}
+#albumView .av-strip img{width:100%;height:100%;object-fit:cover;display:block}
+#albumView .av-tools{flex:0 0 auto;display:flex;align-items:center;justify-content:space-around;
+  padding:6px 34px calc(env(safe-area-inset-bottom,0px) + 16px)}
+#albumView .av-tool{width:46px;height:46px;border:none;background:none;color:#fff;display:grid;place-items:center;
+  border-radius:50%;padding:0}
+#albumView .av-tool:active{background:rgba(255,255,255,.1)}
+#albumView .av-tool svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+#albumView .av-tool.del{color:#E8A9A2}
+
+/* 相册·夜间 */
+html[data-theme="dark"] .al-edit{color:#9A9AA4!important}
+html[data-theme="dark"] .al-add{background:#24242B!important;color:#C9C9D2!important}
+html[data-theme="dark"] .al-sub{color:#8E8E98!important}
+html[data-theme="dark"] .al-day b{color:#EDEDF0!important}
+html[data-theme="dark"] .al-day span{color:#6E6E7A!important}
+html[data-theme="dark"] .al-cell{background:#1E1E25!important}
+html[data-theme="dark"] .al-cell.up{background:#18181D!important;border-color:#33333D!important;color:#5C5C68!important}
+html[data-theme="dark"] .al-empty{color:#5C5C68!important}
 </style>
 <script>
 /* 首帧：开了夜间（或系统为深色）就直接上暗色，避免白闪 */
@@ -2816,6 +2866,40 @@ try{
     </div>
   </section>
 
+  <!-- ===== 相册 ===== -->
+  <section class="panel" id="p-album">
+    <header class="tt">
+      <button class="nav-btn" data-drawer-open aria-label="导航"></button>
+      <div class="tt-title">相册</div>
+      <div class="al-acts">
+        <button class="al-add" id="alAdd" aria-label="添加照片">＋</button>
+      </div>
+    </header>
+    <div class="scroll">
+      <div id="alBody"></div>
+    </div>
+  </section>
+
+  <!-- 相册大图 -->
+  <section class="app-page" id="albumView">
+    <div class="av-bar">
+      <button class="icon-btn" id="avBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    </div>
+    <div class="av-stage"><img id="avImg" alt=""></div>
+    <div class="av-strip" id="avStrip"></div>
+    <div class="av-tools">
+      <button class="av-tool" id="avShare" aria-label="另存">
+        <svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5L12 3.5l4 4"/><path d="M5 13v6.5h14V13"/></svg>
+      </button>
+      <button class="av-tool" id="avInfo" aria-label="信息">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 10.6v5.4M12 7.8v.2"/></svg>
+      </button>
+      <button class="av-tool del" id="avDel" aria-label="删除">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>
+      </button>
+    </div>
+  </section>
+
   <div class="dw-scrim" id="dwScrim"></div>
   <aside class="drawer" id="drawer" aria-hidden="true">
     <div class="dw-head">
@@ -2841,6 +2925,10 @@ try{
       <button class="dw-item" data-tab="cal">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M3.5 10h17"/></svg>
         <span>日历</span>
+      </button>
+      <button class="dw-item" data-tab="album">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.6-4.3 3.4 3 2.6-2.3 4.4 4.1"/></svg>
+        <span>相册</span>
       </button>
       <button class="dw-item" data-tab="settings">
         <svg viewBox="0 0 24 24"><path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg>
@@ -3097,7 +3185,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v114';
+const APP_VER = 'v126';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3141,6 +3229,7 @@ function defaultState() {
     countdowns: [],
     posts: [],
     peerPending: [],
+    peerAlbum: [],
     photoKey: null,
     stickers: [],
     lastSeen: 0,
@@ -3211,6 +3300,9 @@ function migrate(raw) {
   /* v48 评论区队列制：待回复 job（peerPushJob 写入），旧数据转成 job */
   s.peerPending = Array.isArray(raw.peerPending)
     ? raw.peerPending.filter(j => j && j.postId && Array.isArray(j.steps))
+    : [];
+  s.peerAlbum = Array.isArray(raw.peerAlbum)
+    ? raw.peerAlbum.filter(x => x && x.key)
     : [];
   if (!s.peerPending.length && Array.isArray(raw.cmtQueue) && raw.cmtQueue.length) {
     raw.cmtQueue.forEach(q => {
@@ -3766,6 +3858,7 @@ function setTab(name) {
   else if (name === 'settings') renderSettings();
   else if (name === 'data') renderData();
   else if (name === 'cal') renderCalPage();
+  else if (name === 'album') renderAlbumPage();
   else renderChats();
 }
 
@@ -8787,6 +8880,150 @@ async function cdDelete(id) {
   toast('已删除');
 }
 
+/* ================= 相册（他的） ================= */
+const albumAll = () => (S.peerAlbum || []).filter(x => x && x.key && MEDIA[x.key]);
+let albumViewId = null;
+let albumViewMeta = '';
+
+function albumDayOf(ts) {
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+function albumDayLabel(key) {
+  const p = key.split('-').map(Number);
+  const now = new Date();
+  const sameYear = p[0] === now.getFullYear();
+  const t = sameYear ? (p[1] + ' 月 ' + p[2] + ' 日') : (p[0] + ' 年 ' + p[1] + ' 月 ' + p[2] + ' 日');
+  return { t, sub: key === cpKey(now) ? '今天' : '' };
+}
+
+function renderAlbumPage() {
+  const body = $('#alBody');
+  if (!body) return;
+  const all = albumAll().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const peerN = all.filter(x => x.by === 'peer').length;
+  const mineN = all.filter(x => x.by !== 'peer').length;
+  const sub = $('#alSub');
+  if (sub) sub.textContent = all.length ? ('他保存 ' + peerN + ' 张 · 你放了 ' + mineN + ' 张') : '';
+
+  if (!all.length) {
+    const recs = (S.peerAlbum || []).length;
+    body.innerHTML = recs
+      ? `<div class="al-empty">照片加载中…<br><span style="font-size:11px">（相册里有 ${recs} 条记录）</span></div>`
+      : `<div class="al-empty">还没有照片<br>点右上角的 ＋ 放几张进来</div>`;
+    return;
+  }
+  const groups = new Map();
+  all.forEach(it => {
+    const k = albumDayOf(it.ts);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(it);
+  });
+  let html = '';
+  [...groups.keys()].forEach(k => {
+    const lb = albumDayLabel(k);
+    html += `<div class="al-day"><b>${lb.t}</b>${lb.sub ? `<span>${lb.sub}</span>` : ''}</div>`;
+    html += '<div class="al-grid">' + groups.get(k).map(it =>
+      `<button class="al-cell" data-alopen="${it.id}"><img src="${MEDIA[it.key]}" alt=""></button>`).join('') + '</div>';
+  });
+  body.innerHTML = html;
+}
+
+async function albumUpload() {
+  let files = [];
+  try { files = await pickFiles('image/*'); } catch (e) { }
+  if (!files || !files.length) return;
+  S.peerAlbum = S.peerAlbum || [];
+  let added = 0;
+  for (const f of files) {
+    if (S.peerAlbum.length >= 60) { toast('最多 60 张'); break; }
+    const url = await fileToImage(f, 1000, false);
+    if (!url) continue;
+    const key = 'album:' + uid();
+    await putMedia(key, url);
+    MEDIA[key] = url;
+    S.peerAlbum.push({ id: uid(), key, ts: Date.now(), by: 'me' });
+    added++;
+  }
+  if (!added) return;
+  save();
+  renderAlbumPage();
+  toast('已放进相册');
+}
+
+function openAlbumView(id) {
+  const rec = (S.peerAlbum || []).find(x => x.id === id);
+  if (!rec) return;
+  albumViewId = id;
+  const img = $('#avImg');
+  const url = MEDIA[rec.key] || '';
+  if (img) img.src = url;
+  const d = new Date(rec.ts || Date.now());
+  albumViewMeta = (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) +
+    ' · ' + (rec.by === 'me' ? '你放进来的' : '来自聊天，他保存的');
+  go('albumView');
+  renderAlbumStrip();
+  /* 图片没读完也没关系，先把页打开；晚到就补上 */
+  if (!url) {
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (MEDIA[rec.key]) {
+        if (img) img.src = MEDIA[rec.key];
+        clearInterval(timer);
+      } else if (++tries > 20) clearInterval(timer);
+    }, 300);
+  }
+}
+
+function renderAlbumStrip() {
+  const strip = $('#avStrip');
+  if (!strip) return;
+  const all = albumAll().slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  strip.innerHTML = all.map(it =>
+    `<button class="${it.id === albumViewId ? 'on' : ''}" data-avpick="${it.id}"><img src="${MEDIA[it.key]}" alt=""></button>`).join('');
+  const on = strip.querySelector('.on');
+  if (on) { try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { } }
+}
+
+async function albumDelete() {
+  if (!albumViewId) return;
+  if (!await uiConfirm('从相册里删掉这张？', '', '删除', true)) return;
+  S.peerAlbum = (S.peerAlbum || []).filter(x => x.id !== albumViewId);
+  albumViewId = null;
+  save();
+  go(null);
+  setTab('album');
+  toast('已删除');
+}
+
+function albumSaveLocal(it) {
+  if (!it || !MEDIA[it.key]) return;
+  try {
+    const a = document.createElement('a');
+    a.href = MEDIA[it.key];
+    a.download = 'yann-' + (it.id || Date.now()) + '.jpg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('已保存');
+  } catch (e) { toast('保存失败'); }
+}
+
+function bindAlbum() {
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-alup]') || e.target.closest('#alAdd')) { albumUpload(); return; }
+    const op = e.target.closest('[data-alopen]');
+    if (op) { openAlbumView(op.dataset.alopen); return; }
+    if (e.target.closest('#avBack')) { go(null); return; }
+    if (e.target.closest('#avDel')) { albumDelete(); return; }
+    if (e.target.closest('#avShare')) { const it = albumAll().find(x => x.id === albumViewId); if (it) albumSaveLocal(it); return; }
+    if (e.target.closest('#avInfo')) { toast(albumViewMeta || '这张照片'); return; }
+    const pk = e.target.closest('[data-avpick]');
+    if (pk) { openAlbumView(pk.dataset.avpick); return; }
+    if (e.target.closest('#alEdit')) { toast('多选还没做'); return; }
+  });
+}
+
 function bindCalPage() {
   if (!$('#cpGrid')) return;
   $('#cpPrev').onclick = () => {
@@ -8867,6 +9104,9 @@ PAGE_RENDER['cd-edit'] = () => { try { cdPaintBg(); } catch (e) { } };
       } catch (e) { }
       refreshShell();
       if (CUR && PAGE_RENDER[CUR]) PAGE_RENDER[CUR]();
+      /* 面板页也要重绘：相册的照片就是从 MEDIA 里读的，晚到就会显示成空 */
+      try { if (TAB === 'album') renderAlbumPage(); } catch (e) { }
+      try { if (TAB === 'profile') renderProfilePanel(); } catch (e) { }
       /* 老数据的头像补 96px 缩略图；补完自己会重绘一次 */
       ensureAvatarThumbs().catch(() => { });
     })
@@ -8889,6 +9129,7 @@ PAGE_RENDER['cd-edit'] = () => { try { cdPaintBg(); } catch (e) { } };
   else bindCdPop();
   bindPcard();
   bindSurvey();
+  bindAlbum();
   /* 切主题重载后，回到原来停在的设置页位置（否则会“跳回顶部”闪一下） */
   try {
     const rs = sessionStorage.getItem('yann.restoreScroll');
