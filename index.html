@@ -3093,7 +3093,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v112';
+const APP_VER = 'v113';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -7978,12 +7978,7 @@ function bindSettings() {
       setPath(path, typeof cur === 'number' ? Number(raw) : raw);
       save();
       if (path === 'settings.theme') {
-        applyTheme();
-        /* 只换选中态，不重建整页 */
-        const seg = segBtn.closest('[data-seg]');
-        if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === segBtn));
-        /* iOS Safari 只在加载时读状态栏颜色 → 立即重载一次（不延迟，避免先闪一下当前页）；
-           顺便记住停在设置页的哪个位置，回来原地不动 */
+        /* iOS：先存位置，直接跳转（不先应用主题，否则会看到一帧“已变色但还没刷新”的页面） */
         const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         if (isIOS) {
@@ -7991,8 +7986,12 @@ function bindSettings() {
             const body = document.querySelector('#settingsBody');
             sessionStorage.setItem('yann.restoreScroll', String(body ? body.scrollTop : 0));
           } catch (e) { }
-          try { location.reload(); } catch (e) { }
+          try { location.replace(location.pathname + location.search); } catch (e) { location.reload(); }
+          return;
         }
+        applyTheme();
+        const seg = segBtn.closest('[data-seg]');
+        if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === segBtn));
         return;
       }
       if (path === 'settings.ff') applyFont();
