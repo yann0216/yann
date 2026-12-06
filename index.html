@@ -2762,10 +2762,25 @@ html[data-theme="dark"] .al-day span{color:#6E6E7A!important}
 html[data-theme="dark"] .al-cell{background:#1E1E25!important}
 html[data-theme="dark"] .al-cell.up{background:#18181D!important;border-color:#33333D!important;color:#5C5C68!important}
 html[data-theme="dark"] .al-empty{color:#5C5C68!important}
-/* 聊天里的图片气泡 */
-.bub.bub-img{padding:0!important;background:transparent!important;box-shadow:none!important;
-  overflow:hidden;line-height:0;border-radius:14px}
-.bub.bub-img img{display:block;max-width:200px;max-height:270px;border-radius:14px;object-fit:cover}
+/* 聊天里的图片气泡：跟表情包一样带一圈小框 */
+.bub.bub-img{padding:0!important;background:none!important;box-shadow:none!important;
+  border:none!important;overflow:visible;line-height:0;border-radius:0}
+.bub.bub-img img{display:block;max-width:200px;max-height:270px;border-radius:12px;
+  background:#FFFFFF;border:1px solid #E4E4EA!important;object-fit:cover}
+html[data-theme="dark"] .bub.bub-img img{border-color:#33333D!important;background:#131317}
+/* 表情包气泡夜间也用同一圈淡边，跟图片消息一致 */
+html[data-theme="dark"] #chat .row .bub.bub-sticker img{border-color:#33333D!important;background:#1B1B21}
+/* 双把手滑块：外观跟其他 .range 条一致 */
+.tri{position:relative;height:32px;margin:6px 0}
+.tri::before{content:'';position:absolute;left:0;right:0;top:14px;height:3px;border-radius:2px;background:#E6E6E9}
+.tri input{position:absolute;left:0;top:0;width:100%;height:32px;-webkit-appearance:none;appearance:none;
+  background:transparent;pointer-events:none;margin:0;outline:none}
+.tri input::-webkit-slider-runnable-track{background:transparent;height:32px;border:none}
+.tri input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:14px;border-radius:7px;
+  background:#6E6E73;border:none!important;box-shadow:none;margin-top:9px;cursor:pointer}
+.tri input::-moz-range-thumb{pointer-events:auto;width:26px;height:14px;border-radius:7px;background:#6E6E73;border:none}
+html[data-theme="dark"] .tri::before{background:#2A2A32}
+html[data-theme="dark"] .tri input::-webkit-slider-thumb{background:#C9C9D2}
 </style>
 <script>
 /* 首帧：开了夜间（或系统为深色）就直接上暗色，避免白闪 */
@@ -3209,7 +3224,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v131';
+const APP_VER = 'v140';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3234,7 +3249,7 @@ function defaultState() {
       soundOn: true, soundRandom: false, soundPreset: 'pop', sounds: [], soundId: null,
       notifySoundOn: true, notifySoundRandom: false, notifySoundPreset: 'pop', notifySoundId: null,
       notifyOn: false, typingText: '正在输入', introOn: true, theme: 'light',
-      stickerRatio: 30, cardRatio: 70,
+      stickerRatio: 30, cardRatio: 70, photoRatio: 12, seg1: 20, seg2: 30,
       callAnswerRate: 80, callHangRate: 25,
       proactiveCallOn: true, proactiveCallRate: 35,
       postCommentRate: 65, postLikeRate: 75, postSaveRate: 35,
@@ -3311,6 +3326,9 @@ function migrate(raw) {
   }
   s.settings.ffV = Math.max(5, s.settings.ffV || 0);
   /* v6：「时间与已读常显」以前从未生效过，升级时统一按「显示」处理，避免时间突然消失 */
+  /* 内容构成的分割点：默认表情 20% / 照片 10% / 字卡 70% */
+  if (s.settings.seg1 === undefined) s.settings.seg1 = 20;
+  if (s.settings.seg2 === undefined) s.settings.seg2 = 30;
   if ((s.settings.ffV || 0) < 6) s.settings.showTime = true;
   s.settings.ffV = Math.max(6, s.settings.ffV || 0);
   /* 动态回复节奏改版：旧的默认 4~12 秒跟得太紧，抬到 8~28 秒 */
@@ -4637,8 +4655,15 @@ function peerMakePost() {
   if (S.settings.peerMentionOn && Math.random() * 100 < (S.settings.peerMentionRate || 0)) {
     text += ' ' + AT_ME;
   }
+  /* 发动态带照片：从相册里挑一张（概率可在设置里改） */
+  const imgs = [];
+  const album = (S.peerAlbum || []).filter(x => x && x.key && MEDIA[x.key]);
+  const pr = Number(S.settings.albumPostRate);
+  if (album.length && Math.random() * 100 < (isNaN(pr) ? 40 : pr)) {
+    imgs.push(album[Math.floor(Math.random() * album.length)].key);
+  }
   S.posts = S.posts || [];
-  S.posts.push({ id: uid(), text, ts: Date.now(), images: [], likes: 0, liked: false, saved: false, comments: [], by: 'peer' });
+  S.posts.push({ id: uid(), text, ts: Date.now(), images: imgs, likes: 0, liked: false, saved: false, comments: [], by: 'peer' });
   if (CUR === 'peer') renderPeerPanel();
   if (TAB === 'profile') renderProfilePanel();
   else S.settings.postDot = true;
@@ -6111,14 +6136,26 @@ function deliverReply() {
   const cMin = Math.max(1, Math.min(10, Number(st.countMin) || 1));
   const cMax = Math.max(cMin, Math.min(10, Number(st.countMax) || cMin));
   const n = randInt(cMin, cMax);
-  const ratio = Math.max(0, Math.min(100, Number(st.stickerRatio) || 0));
-  /* 每条独立撑一次：比例以内是表情，以外是字卡（不是整轮二选一） */
+  /* 每条内容三选一：表情 / 照片 / 字卡（按分割点） */
+  const segA = Math.max(0, Math.min(98, Number(st.seg1) || 20));
+  const segB = Math.max(segA + 1, Math.min(100, Number(st.seg2) || 30));
+  const wS = segA;
+  const wP = segB - segA;
+  const wC = 100 - segB;
+  const albumPick = (S.peerAlbum || []).filter(x => x && x.key && MEDIA[x.key]);
+  const total = (wS + wP + wC) || 1;
   const kinds = [];
   for (let i = 0; i < n; i++) {
-    kinds.push(stickers.length && Math.random() * 100 < ratio ? 'sticker' : 'text');
+    const r = Math.random() * total;
+    if (stickers.length && r < wS) kinds.push('sticker');
+    else if (albumPick.length && r < wS + wP) kinds.push('photo');
+    else kinds.push('text');
   }
-  if (!stickers.length) kinds.fill('text');
-  if (!cards.length) kinds.fill('sticker');
+  if (!stickers.length) { for (let i = 0; i < kinds.length; i++) if (kinds[i] === 'sticker') kinds[i] = 'text'; }
+  if (!cards.length) {
+    const fb = stickers.length ? 'sticker' : (albumPick.length ? 'photo' : 'text');
+    for (let i = 0; i < kinds.length; i++) kinds[i] = fb;
+  }
   const textCount = kinds.filter(k => k === 'text').length;
   const texts = sampleCards(cards, textCount).map(c => c.text);
   const quote = st.quoteOn && Math.random() * 100 < st.quoteRate ? buildQuote() : null;
@@ -6129,11 +6166,15 @@ function deliverReply() {
     : stickers.slice();
   if (!sPool.length) sPool = stickers.slice();
   let ti = 0, qi = 0;
-  const seq = kinds.map(k => {
+  let seq = kinds.map(k => {
     if (k === 'sticker') {
       const s = pick(sPool);
       if (sPool.length > 1) sPool = sPool.filter(x => x.id !== s.id);
       return { sticker: 'sticker:' + s.id };
+    }
+    if (k === 'photo') {
+      const one = albumPick[Math.floor(Math.random() * albumPick.length)];
+      return { album: one.key };
     }
     return { text: texts[ti++], quote: qi++ === 0 ? quote : null };
   });
@@ -6143,7 +6184,8 @@ function deliverReply() {
 function stepDeliver(seq, i) {
   if (i >= seq.length) return;
   const it = seq[i];
-  if (it.sticker) addPeerMsg('[表情]', { sticker: it.sticker });
+  if (it.album) addPeerMsg('', { img: it.album });
+  else if (it.sticker) addPeerMsg('[表情]', { sticker: it.sticker });
   else addPeerMsg(it.text, { quote: it.quote });
   if (i < seq.length - 1) {
     showTyping();
@@ -7709,6 +7751,7 @@ const BLOCK_CAT = {
   '身份': 'appearance', '我的': 'appearance', '对方': 'appearance', '显示': 'appearance',
   '时间与已读': 'dialog', '引用': 'dialog', '回复构成': 'dialog',
   '回复与主动': 'dialog', '通话概率': 'dialog',
+  '照片': 'dialog', '动态配图': 'post',
   '主页回复': 'post', '主动发动态': 'post', '主动评论': 'post',
   '音效': 'sound', '通知': 'notify',
   '消息音效': 'sound', '通知音效': 'sound'
@@ -7991,13 +8034,20 @@ function renderSettings() {
   html += block('回复构成', [
     `<div class="row-s"><div class="lab">最少</div><div class="ctl"><input class="fld num" type="number" min="1" max="10" data-k="settings.countMin" value="${st.countMin}"><span style="font-size:12px;color:#9A9AA4">条</span></div></div>`,
     `<div class="row-s"><div class="lab">最多</div><div class="ctl"><input class="fld num" type="number" min="1" max="10" data-k="settings.countMax" value="${st.countMax}"><span style="font-size:12px;color:#9A9AA4">条</span></div></div>`,
-    `<div class="row-col">
+    (() => {
+      const tri1 = Math.max(0, Math.min(98, Number(st.seg1) || 20));
+      const tri2 = Math.max(tri1 + 2, Math.min(100, Number(st.seg2) || 30));
+      return `<div class="row-col">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
         <div class="lab" style="margin:0">每条内容</div>
-        <span class="val" data-val="settings.stickerRatio">每条：表情 ${st.stickerRatio}% · 字卡 ${100 - st.stickerRatio}%</span>
+        <span class="val" data-tri-val>表情 ${tri1}% · 照片 ${tri2 - tri1}% · 字卡 ${100 - tri2}%</span>
       </div>
-      <input class="range" type="range" min="0" max="100" step="5" value="${st.stickerRatio}" data-range="settings.stickerRatio" data-unit="%">
-    </div>`
+      <div class="tri">
+        <input type="range" min="0" max="100" step="1" value="${tri1}" data-tri="1">
+        <input type="range" min="0" max="100" step="1" value="${tri2}" data-tri="2">
+      </div>
+    </div>`;
+    })()
   ].join(''));
 
   html += block('回复与主动', [
@@ -8020,6 +8070,12 @@ function renderSettings() {
     <input class="fld num" type="number" min="${min}" max="${max}" data-k="${path}" value="${val}">
     ${unitKey ? `<button class="unit-btn" data-unit="${unitKey}">${unitLabel}</button>` : `<span style="font-size:11px;color:#9A9AA4;letter-spacing:.1em">${unitLabel || ''}</span>`}</div></div>`;
 
+  html += block('照片', [
+    rowRange('他保存照片', 'settings.albumSaveRate', 0, 100, 5, st.albumSaveRate === undefined ? 55 : st.albumSaveRate, '%')
+  ].join(''));
+  html += block('动态配图', [
+    rowRange('发动态带照片', 'settings.albumPostRate', 0, 100, 5, st.albumPostRate === undefined ? 40 : st.albumPostRate, '%')
+  ].join(''));
   html += block('主页回复', [
     rowRange('对方评论概率', 'settings.postCommentRate', 0, 100, 5, st.postCommentRate, '%'),
     rowRange('对方点赞概率', 'settings.postLikeRate', 0, 100, 5, st.postLikeRate, '%'),
@@ -9186,6 +9242,30 @@ function bindAlbum() {
   });
 }
 
+/* 三段分割条：两个滑块把手 */
+function bindTriSeg() {
+  document.addEventListener('input', e => {
+    const el = e.target.closest('.tri input');
+    if (!el) return;
+    const wrap = el.closest('.tri');
+    const row = wrap.closest('.tri-row');
+    const i1 = wrap.querySelector('[data-tri="1"]');
+    const i2 = wrap.querySelector('[data-tri="2"]');
+    if (!i1 || !i2) return;
+    let a = Number(i1.value), b = Number(i2.value);
+    if (el.dataset.tri === '1') a = Math.min(a, b - 2);
+    else b = Math.max(b, a + 2);
+    a = Math.max(0, Math.min(98, a));
+    b = Math.max(a + 2, Math.min(100, b));
+    const val = row && row.querySelector('[data-tri-val]');
+    if (val) val.textContent = '表情 ' + a + '% · 照片 ' + (b - a) + '% · 字卡 ' + (100 - b) + '%';
+    i1.value = a; i2.value = b;
+    S.settings.seg1 = a;
+    S.settings.seg2 = b;
+    save();
+  });
+}
+
 function bindCalPage() {
   if (!$('#cpGrid')) return;
   $('#cpPrev').onclick = () => {
@@ -9292,6 +9372,7 @@ PAGE_RENDER['cd-edit'] = () => { try { cdPaintBg(); } catch (e) { } };
   bindPcard();
   bindSurvey();
   bindAlbum();
+  bindTriSeg();
   /* 切主题重载后，回到原来停在的设置页位置（否则会“跳回顶部”闪一下） */
   try {
     const rs = sessionStorage.getItem('yann.restoreScroll');
