@@ -2028,6 +2028,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .tl-list{position:relative;background:#FAFAFB;border-radius:16px;padding:10px 12px 8px;
   box-shadow:inset 0 0 0 1px #F1F1F5}
 .tl-list::before{content:'';position:absolute;left:64px;top:24px;bottom:22px;width:1px;background:#EAEAF0}
+.tl-list:has(> .tl-empty)::before{display:none}
 .tl-row{display:flex;align-items:flex-start;padding:9px 0;position:relative}
 .tl-row .tm{width:44px;flex:0 0 auto;font-size:11px;color:#B0B0B9;padding-top:4px;font-variant-numeric:tabular-nums}
 .tl-row .nd{width:17px;flex:0 0 auto;display:flex;justify-content:center;padding-top:5px;position:relative;z-index:1}
@@ -2042,10 +2043,6 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .tl-row.mine .sub{color:#D8D8DE}
 .tl-row.sys .nm{color:#B0B0B9}
 .tl-row.sys .nm b{color:#8E8E98}
-.tl-row.mark .nd svg{width:15px;height:15px;stroke:#6E6E78;fill:#8E8E98;stroke-width:1.3;stroke-linejoin:round;
-  background:#FAFAFB;border-radius:50%;box-shadow:0 0 0 3px #FAFAFB}
-.tl-row.mark .nm b{color:#2C2C32;font-size:14px}
-.tl-row.mark .sub{color:#B0B0B9}
 .tl-empty{font-size:11px;color:#C2C2CC;text-align:center;padding:26px 0;line-height:1.8}
 
 /* ================= 月历弹层 ================= */
@@ -2085,10 +2082,6 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .cal-cell.sel span{color:#0B6FB8}
 .cal-cell.sel.today::after{background:#2C2C32}
 .cal-cell.mute{background:transparent;box-shadow:none;cursor:default}
-.cal-cell .mk{position:absolute;top:4px;right:4.5px;line-height:0}
-.cal-cell .mk svg{width:8px;height:8px;stroke:#8E8E98;fill:#8E8E98;stroke-width:1;stroke-linejoin:round}
-.cal-cell.l4 .mk svg{stroke:#FFFFFF;fill:#FFFFFF}
-.cal-cell.sel .mk svg{stroke:#0B6FB8;fill:#0B6FB8}
 .cal-foot{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px;background:#FAFAFB;border-radius:12px}
 .cal-foot .txt{flex:1;min-width:0}
 .cal-foot b{font-size:12px;color:#2C2C32;display:block}
@@ -2105,7 +2098,6 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #dayList .tl-row .nd i{box-shadow:0 0 0 3px #FAFAFB}
 #dayList .tl-row.mine .nd i{box-shadow:inset 0 0 0 1.8px #BEBEC8,0 0 0 3px #FAFAFB}
 #dayList .tl-row.sys .nd i{box-shadow:0 0 0 3px #FAFAFB}
-#dayList .tl-row.mark .nd svg{box-shadow:0 0 0 3px #FAFAFB}
 /* 某一天是详情页，整体比首页深一档（点与文字仍同色） */
 #p-day .tl-row .tm{color:#9A9AA4}
 #p-day .tl-row .nm,#p-day .tl-row .nm b{color:#6E6E78}
@@ -2116,19 +2108,11 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #p-day .tl-row.mine .nm,#p-day .tl-row.mine .nm b{color:#A8A8B3}
 #p-day .tl-row.mine .sub{color:#C2C2CC}
 #p-day .tl-row.mine .nd i{background:#FAFAFB;box-shadow:inset 0 0 0 1.8px #A8A8B3,0 0 0 3px #FAFAFB}
-#p-day .tl-row.mark .tm{color:#5C5C66}
-#p-day .tl-row.mark .nm b{color:#131317}
-#p-day .tl-row.mark .sub{color:#8E8E98}
-#p-day .tl-row.mark .nd svg{stroke:#2C2C32;fill:#4A4A52;stroke-width:1.5}
 .day-bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;
   padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 11px;border-bottom:1px solid #F4F4F7}
 .day-ht{flex:1;min-width:0}
 .day-ht b{display:block;font-size:18px;color:#2C2C32;font-weight:600;letter-spacing:.01em}
 .day-ht span{display:block;font-size:12px;color:#B0B0B9;margin-top:3px}
-.day-star{width:32px;height:32px;border-radius:50%;background:#F2F2F5;display:grid;place-items:center;
-  flex:0 0 auto;cursor:pointer}
-.day-star svg{width:15px;height:15px;stroke:#A8A8B3;fill:none;stroke-width:1.7;stroke-linejoin:round}
-.day-star.on svg{stroke:#6E6E78;fill:#8E8E98}
 .day-foot{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);
   border-top:1px solid #F4F4F7}
 .day-fbtn{flex:1;height:38px;border-radius:12px;background:#F2F2F5;display:flex;align-items:center;
@@ -2140,52 +2124,19 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .day-legend i{width:8px;height:8px;border-radius:50%;background:#8E8E98;display:block}
 .day-legend i.ring{background:#FFFFFF;box-shadow:inset 0 0 0 1.8px #BEBEC8}
 
-/* 日历式编辑弹窗 */
-.day-mask{position:fixed;inset:0;background:rgba(23,23,29,.28);backdrop-filter:blur(1.5px);
-  -webkit-backdrop-filter:blur(1.5px);display:none;z-index:70}
-.day-mask.on{display:block;animation:calFade .18s ease both}
-.day-sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;background:#FFFFFF;
-  border-radius:22px;padding:16px 16px 14px;display:none;z-index:71;
-  box-shadow:0 30px 70px -30px rgba(23,23,29,.5)}
-.day-sheet.on{display:block;animation:calPop .2s cubic-bezier(.22,.72,.2,1) both}
-.day-sheet .sh-h{font-size:12.5px;color:#2C2C32;margin-bottom:11px}
-.day-sheet input{display:block;width:100%;font-family:inherit;font-weight:700;border:none;
-  background:#F4F4F7;border-radius:9px;padding:9px 10px;font-size:12px;color:#2C2C32;outline:none}
-.day-sheet input.in-s{margin-top:7px;font-size:11px;background:#F7F7F9}
-.day-sheet .sh-b{display:flex;align-items:center;gap:10px;margin-top:13px}
-.day-sheet .op{font-style:normal;font-size:11px;cursor:pointer;padding:4px 2px}
-.day-sheet .op.del{color:#A98E85}
-.day-sheet .op.cancel{color:#9A9AA4;margin-left:auto}
-.day-sheet .op.save{color:#FFFFFF;background:#6E6E78;border-radius:9px;padding:8px 16px}
-
-/* 当天提醒 */
-.remind-mask{position:fixed;inset:0;background:rgba(23,23,29,.28);backdrop-filter:blur(1.2px);
-  -webkit-backdrop-filter:blur(1.2px);display:none;z-index:80}
-.remind-mask.on{display:block;animation:calFade .2s ease both}
-.remind-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:250px;
-  background:#FFFFFF;border-radius:16px;overflow:hidden;display:none;z-index:81;
-  box-shadow:0 26px 60px -26px rgba(23,23,29,.5)}
-.remind-pop.on{display:block;animation:calPop .22s cubic-bezier(.22,.72,.2,1) both}
-.remind-pop .bod{padding:15px 16px 13px;text-align:center}
-.remind-pop .nm{font-size:13.5px;color:#2C2C32;line-height:1.45}
-.remind-pop .wm{font-size:10.5px;color:#B0B0B9;margin-top:4px}
-.remind-pop .acts{border-top:1px solid #EDEDF1}
-.remind-pop .acts button{width:100%;border:none;background:none;font-family:inherit;font-weight:700;
-  font-size:12.5px;padding:11px 0;cursor:pointer;color:#5C5C66}
-
 /* ================= 抽屉导航（取代底部五栏） ================= */
 #tabbar{display:none!important}
 
 /* 左上角唤出键：圆底 + 三横线（B 版） */
 .nav-btn{width:34px;height:34px;border-radius:50%;border:none;padding:0;flex:0 0 auto;
-  background:#F1F1F4;color:#5C5C66;font-family:inherit;position:relative;
+  background:transparent;color:#3A3A42;font-family:inherit;position:relative;
   display:grid;place-items:center;transition:background-color .16s}
 .nav-btn::before{content:'';width:15px;height:11px;
   background:
     linear-gradient(currentColor,currentColor) 0 0/15px 1.7px no-repeat,
     linear-gradient(currentColor,currentColor) 0 50%/15px 1.7px no-repeat,
     linear-gradient(currentColor,currentColor) 0 100%/15px 1.7px no-repeat}
-.nav-btn:active{background-color:#E8E8EC}
+.nav-btn:active{background-color:#EFEFF3}
 .nav-btn::after{content:'';position:absolute;right:0px;top:0px;width:7px;height:7px;border-radius:50%;
   background:#1A1A1A;border:2px solid #FFFFFF;opacity:0;transform:scale(.5);transition:opacity .16s,transform .16s}
 .nav-btn.dot::after{opacity:1;transform:none}
@@ -2212,7 +2163,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .dw-acc{font-style:normal;font-size:12.5px;font-weight:500;color:#B0B0B9;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;max-width:130px}
 .dw-st{display:flex;align-items:center;gap:5px;font-size:11.5px;color:#9A9AA4;margin-top:4px}
-.dw-dot{width:5px;height:5px;border-radius:50%;background:#A8CFB4;flex:0 0 auto}
+.dw-dot{width:5px;height:5px;border-radius:50%;background:#0B93F6;flex:0 0 auto}
 .dw-dot.off{background:#DFDFE6}
 .dw-list{padding:12px 0 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .dw-item{display:flex;align-items:center;gap:13px;padding:12px 12px;border:none;background:none;
@@ -2262,6 +2213,21 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .cp-cell .cp-mk{position:absolute;top:4px;right:5px;font-size:10px;color:#6E6E78;line-height:1}
 .cp-cell.l3 .cp-mk{color:#4A4A54}
 .cp-cell.l4 .cp-mk{color:#fff}
+/* 倒数日到当天：居中弹窗 */
+.cd-mask{position:fixed;inset:0;background:rgba(23,23,29,.28);backdrop-filter:blur(1.2px);
+  -webkit-backdrop-filter:blur(1.2px);display:none;z-index:80}
+.cd-mask.on{display:block;animation:calFade .2s ease both}
+.cd-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,calc(100% - 56px));
+  background:#FFFFFF;border-radius:22px;overflow:hidden;display:none;z-index:81;
+  box-shadow:0 30px 70px -30px rgba(19,19,23,.55)}
+.cd-pop.on{display:block;animation:calPop .22s cubic-bezier(.22,.72,.2,1) both}
+.cd-pop .rp-body{padding:24px 22px 22px;text-align:center}
+.cd-pop .rp-name{font-size:20px;font-weight:600;color:#1A1A1A;line-height:1.45;word-break:break-word}
+.cd-pop .rp-note{font-size:12.5px;color:#9A9AA4;line-height:1.6;margin-top:9px;word-break:break-word}
+.cd-pop .rp-ok{width:100%;height:50px;border:none;border-top:1px dashed #EDEDF2;
+  background:#FBFBFC;color:#1A1A1A;font-family:inherit;font-size:14px;font-weight:650}
+.cd-pop .rp-ok:active{background:#F2F2F5}
+
 .cp-sec{margin-top:18px;padding-top:0}
 .cp-st{display:flex;align-items:center;font-size:11px;color:#B4B4BE;letter-spacing:.06em;margin-bottom:2px}
 .cp-st span{margin-left:auto;color:#C4C4CC;font-size:11px}
@@ -2271,10 +2237,10 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   background:#FFFFFF;border:1px solid #EFEFF3!important;border-radius:16px;text-align:left;
   box-shadow:0 10px 24px -22px rgba(19,19,23,.42);position:relative;overflow:hidden}
 .cp-card::before{content:none}
-.cp-card .dc{width:46px;height:46px;border-radius:13px;background:#F4F4F7;flex:0 0 auto;
+.cp-card .dc{width:52px;height:46px;border-radius:13px;background:#F4F4F7;flex:0 0 auto;
   display:flex;flex-direction:column;align-items:center;justify-content:center}
-.cp-card .dc b{display:block;font-size:16.5px;line-height:1.05;color:#2C2C32;letter-spacing:-.01em}
-.cp-card .dc span{font-size:9px;color:#9A9AA4;margin-top:2px}
+.cp-card .dc b{display:block;font-size:16px;line-height:1.1;color:#2C2C32;letter-spacing:-.01em}
+.cp-card .dc span{font-size:8.5px;color:#9A9AA4;margin-top:2px;letter-spacing:.02em}
 .cp-card .mc{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:#2C2C32;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cp-card .nc{flex:0 0 auto;text-align:right;color:#2C2C32}
@@ -2367,7 +2333,9 @@ input.cde-inp[type=date]::-webkit-calendar-picker-indicator{position:absolute;in
 .cde-tile.has{border:none;color:transparent}
 .cde-area{min-height:76px;border-radius:12px;background:#F7F7F9;padding:12px 14px;width:100%;
   font-family:inherit;font-size:13px;color:#2C2C32;line-height:1.6;border:none;outline:none;resize:none}
-
+.cde-fatrow{display:flex;align-items:center;justify-content:space-between;height:46px;margin-top:12px;
+  padding:0 14px;border-radius:12px;background:#F7F7F9}
+.cde-fatrow .lab{font-size:13.5px;color:#2C2C32}
 </style>
 </head>
 
@@ -2450,7 +2418,7 @@ input.cde-inp[type=date]::-webkit-calendar-picker-indicator{position:absolute;in
   <section class="panel" id="p-cal">
     <header class="tt">
       <button class="nav-btn" data-drawer-open aria-label="导航"></button>
-      <div class="tt-title">日历</div>
+      <div class="tt-title">Calendar</div>
     </header>
     <div class="scroll">
       <div class="cp-wrap">
@@ -2684,9 +2652,6 @@ input.cde-inp[type=date]::-webkit-calendar-picker-indicator{position:absolute;in
   <div class="day-bar">
     <button class="icon-btn" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="day-ht"><b id="dayTitle">11 月 18 日</b><span id="daySub">周三</span></div>
-    <div class="day-star" id="dayStar" title="这天是什么日子">
-      <svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.9l6-.8z"/></svg>
-    </div>
   </div>
   <div class="scroll" id="dayScroll">
     <div class="tl-list" id="dayList"></div>
@@ -2758,7 +2723,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v66';
+const APP_VER = 'v78';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -2830,7 +2795,7 @@ function migrate(raw) {
   /* 倒数日改成数组；旧数据（单个 countdown）迁成第一项 */
   s.countdowns = Array.isArray(raw.countdowns) ? raw.countdowns.filter(x => x && x.date).map(x => ({
     id: x.id || uid(), name: x.name || '倒数日', date: x.date,
-    note: x.note || '', bg: x.bg || ''
+    note: x.note || '', bg: x.bg || '', yearly: !!x.yearly
   })) : [];
   if (!s.countdowns.length && s.countdown && s.countdown.date) {
     s.countdowns.push({
@@ -7866,7 +7831,7 @@ const SECTION_DEFS = [
   { k:'stick', g:'内容', name:'表情包',         desc:'表情图片与排序',                  n:()=>`${(S.stickers||[]).length} 个` },
   { k:'me',    g:'身份与偏好', name:'我的资料', desc:'头像 · 昵称 · 备注 · 账号 · 背景', n:()=>'' },
   { k:'set',   g:'身份与偏好', name:'设置',     desc:'开关 · 概率 · 外观',                n:()=>'' },
-  { k:'tl',    g:'身份与偏好', name:'时间轴与重要日子', desc:'生成记录 · 离线表 · 重要日子', n:()=>`${Object.keys((S.timeline&&S.timeline.days)||{}).length} 个` },
+  { k:'tl',    g:'身份与偏好', name:'时间轴记录', desc:'生成记录 · 离线表' },
   { k:'media', g:'附件', name:'图片与音效',     desc:'聊天图片 · 表情 · 头像 · 音效',    n:()=>'按需' }
 ];
 
@@ -8087,9 +8052,51 @@ let cdEditId = null;         /* 正在编辑的 id（新建时先生成） */
 let cdEditIsNew = false;
 let cdBgMode = 'def';        /* def | custom */
 let cdBg = '';               /* MEDIA key */
+let cdYearly = false;        /* 每年这一天 */
 
 const cpKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const cdList = () => (S.countdowns || []);
+
+/* ---------- 倒数日到当天：居中弹窗 ---------- */
+let cdPopId = null;
+function cdPopHide(){
+  const m = document.getElementById('cdPopMask'), p = document.getElementById('cdPop');
+  if (m) m.classList.remove('on');
+  if (p) p.classList.remove('on');
+}
+function cdPopShow(it, total){
+  const m = document.getElementById('cdPopMask'), p = document.getElementById('cdPop');
+  if (!m || !p) return;
+  cdPopId = it.id;
+  document.getElementById('cdPopName').textContent = it.name || '倒数日';
+  const dt = new Date((it.date || '') + 'T00:00:00');
+  const wd = '日一二三四五六'[dt.getDay()];
+  document.getElementById('cdPopNote').textContent =
+    (isNaN(dt) ? '' : (dt.getMonth() + 1) + ' 月 ' + dt.getDate() + ' 日 · 周' + wd) +
+    (total > 1 ? '  ·  还有 ' + (total - 1) + ' 个' : '');
+  m.classList.add('on');
+  p.classList.add('on');
+}
+function checkCdToday(){
+  const k = cpKey(new Date());
+  const list = (S.countdowns || []).filter(it => it && it.date === k);
+  if (!list.length) return;
+  S.cdNoticed = S.cdNoticed || {};
+  const done = S.cdNoticed[k] || [];
+  if (list.every(it => done.indexOf(it.id) > -1)) return;
+  S.cdNoticed[k] = list.map(it => it.id);
+  try { save(); } catch (e) { }
+  setTimeout(() => cdPopShow(list[0], list.length), 900);
+}
+function bindCdPop(){
+  const m = document.getElementById('cdPopMask');
+  if (!m) return;
+  m.addEventListener('click', cdPopHide);
+  const ok = document.getElementById('cdPopOk');
+  if (ok) ok.addEventListener('click', cdPopHide);
+  setTimeout(() => { try { checkCdToday(); } catch (e) { } }, 1200);
+  setInterval(() => { try { checkCdToday(); } catch (e) { } }, 60000);
+}
 
 function cdDays(it) {
   if (!it || !it.date) return null;
@@ -8104,7 +8111,7 @@ function cdText(it) {
   const d = cdDays(it);
   if (d === null) return { band: nm, num: 0 };
   if (d > 0) return { band: '距离' + nm + '还有', num: d };
-  if (d < 0) return { band: nm + '已经过去', num: -d };
+  if (d < 0) return { band: nm + '已经', num: -d };
   return { band: '今天就是' + nm, num: 0 };
 }
 function cdDateText(s) {
@@ -8148,7 +8155,7 @@ function renderCalPage() {
     const l = n <= 0 ? 0 : n < 20 ? 1 : n < 50 ? 2 : n < 100 ? 3 : 4;
     /* 有倒数日的日子右上角标 ★ */
     const mk = cdDays_.has(k) ? '<i class="cp-mk">★</i>' : '';
-    out += `<div class="cp-cell${l ? ' l' + l : ''}${k === tk ? ' today' : ''}">${mk}${day}</div>`;
+    out += `<div class="cp-cell${l ? ' l' + l : ''}${k === tk ? ' today' : ''}" data-cpday="${k}">${mk}${day}</div>`;
   }
   box.innerHTML = out;
   $('#cpMonth').textContent = y + ' 年 ' + (m + 1) + ' 月';
@@ -8157,7 +8164,7 @@ function renderCalPage() {
   const rows = list.map(it => {
     const d = cdDays(it);
     const dt = new Date((it.date || '') + 'T00:00:00');
-    const mon = isNaN(dt) ? '' : (dt.getMonth() + 1) + ' 月';
+    const mon = isNaN(dt) ? '' : dt.getFullYear() + '.' + pad(dt.getMonth() + 1);
     const day = isNaN(dt) ? '—' : dt.getDate();
     const num = d === null ? 0 : Math.abs(d);
     const em = d === null ? '' : (d > 0 ? '还有' : d < 0 ? '已经' : '今天');
@@ -8191,7 +8198,7 @@ function renderCdView() {
     <div class="cdv-card"${bgUrl ? ` style="background-image:url('${bgUrl}')"` : ''}>
       <div class="band"><b>${esc(t.band)}</b></div>
       <div class="num"><b class="${String(t.num).length >= 4 ? 'small' : ''}">${t.num}</b></div>
-      <div class="foot">目标日：<em>${cdDateText(it.date)}</em></div>
+      <div class="foot">${cdDays(it) < 0 ? '起始日' : '目标日'}：<em>${cdDateText(it.date)}</em></div>
     </div>
     <div class="cdv-acts">
       <button data-cdedit="${it.id}">
@@ -8227,6 +8234,7 @@ function openCdEdit(id) {
   cdEditId = it ? it.id : uid();
   cdBg = it && it.bg ? it.bg : '';
   cdBgMode = (it && it.bg) ? 'custom' : 'def';
+  cdYearly = false;
   $('#cdeTitle').textContent = it ? '编辑倒数日' : '添加倒数日';
   $('#cdeName').value = it ? (it.name || '') : '';
   $('#cdeDate').value = it ? (it.date || '') : '';
@@ -8277,7 +8285,6 @@ function bindCalPage() {
     renderCalPage();
   };
   $('#cpAdd').onclick = () => openCdEdit(null);
-  /* 日历格子只看热度，不再可点 */
   $('#cpList').addEventListener('click', e => {
     const r = e.target.closest('[data-cd]');
     if (!r) return;
@@ -8354,6 +8361,9 @@ PAGE_RENDER['cd-edit'] = () => { try { cdPaintBg(); } catch (e) { } };
   updateTabDots();
   bindChat();
   bindCalPage();
+  /* 弹窗在后面的 DOM 里，得等文档解析完再绑 */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindCdPop, { once: true });
+  else bindCdPop();
   bindPcard();
   bindSurvey();
   const hintEl = document.getElementById('msgHint');
@@ -8468,15 +8478,14 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   </div>
 </div>
 
-<!-- ===== 重要的日子 ===== -->
-<div class="day-mask" id="dayMask"></div>
-<div class="day-sheet" id="daySheet"></div>
-
-<!-- ===== 当天提醒 ===== -->
-<div class="remind-mask" id="remindMask"></div>
-<div class="remind-pop" id="remindPop">
-  <div class="bod"><div class="nm" id="remName"></div><div class="wm" id="remWhen"></div></div>
-  <div class="acts"><button id="remOk">知道了</button></div>
+<!-- ===== 倒数日当天弹窗 ===== -->
+<div class="cd-mask" id="cdPopMask"></div>
+<div class="cd-pop" id="cdPop">
+  <div class="rp-body">
+    <div class="rp-name" id="cdPopName"></div>
+    <div class="rp-note" id="cdPopNote"></div>
+  </div>
+  <button class="rp-ok" id="cdPopOk">知道了</button>
 </div>
 
 <script>
@@ -8487,7 +8496,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   const WD = ['周日','周一','周二','周三','周四','周五','周六'];
   const rnd = (a,b) => a + Math.random()*(b-a);
   const nid = () => 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const MSTAR = '<svg viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.9l6-.8z"/></svg>';
 
   const keyOf = ts => { const d = new Date(ts); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); };
   const todayKey = () => keyOf(Date.now());
@@ -8710,12 +8718,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     return diff > 0 ? `还有 ${diff} 天` : `已过 ${-diff} 天`;
   }
 
-  function markRow(v){
-    return `<div class="tl-row mark"><div class="tm">这天</div><div class="nd">${MSTAR}</div>
-      <div class="cn"><div class="nm"><b>${esc(v.n)}</b></div>
-      <div class="sub">${esc([v.note, whenText(v.key)].filter(Boolean).join(' · '))}</div></div></div>`;
-  }
-
   function countOf(key){
     const T = st(); if(!T) return 0;
     if(!T.events[key]) ensureEvents(key);
@@ -8761,7 +8763,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     today: () => todayKey(),
     keyOf: d => keyOf(d),
     countOf: k => countOf(k),
-    hasMark: k => { const T = st(); return !!(T && T.days && T.days[k]); },
     openDay: k => openDay(k)
   };
 
@@ -8855,18 +8856,15 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   function renderDay(key){
     dayKey = key;
     const d = dateOf(key);
-    const T = st();
-    const v = T.days[key];
+    st();
     const rows = dayRows(key);
     const box = q('#dayList');
     const parts = [];
-    if(v) parts.push(markRow(Object.assign({key}, v)));
     rows.forEach(e => parts.push(rowHtml(e)));
     box.innerHTML = parts.length ? parts.join('') : '<div class="tl-empty">这天没有记录</div>';
     q('#dayTitle').textContent = `${d.getMonth()+1} 月 ${d.getDate()} 日`;
     const isToday = key === todayKey();
     q('#daySub').textContent = `${WD[d.getDay()]}${isToday ? ' · 今天' : ''}`;
-    q('#dayStar').classList.toggle('on', !!v);
     const nw = new Date();
     q('#dayPrev').classList.remove('dim');
     q('#dayNext').classList.toggle('dim', key >= todayKey());
@@ -8913,15 +8911,13 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       const c = k > tk ? 0 : countOf(k);
       const l = c <= 0 ? 0 : c <= 1 ? 1 : c <= 2 ? 2 : c <= 4 ? 3 : 4;
       const cls = ['cal-cell', l ? 'l'+l : '', k===tk ? 'today' : '', k===calSel ? 'sel' : ''].filter(Boolean).join(' ');
-      const mk = T.days[k] ? `<i class="mk">${MSTAR}</i>` : '';
-      out += `<div class="${cls}" data-calday="${k}">${mk}<span>${day}</span></div>`;
+      out += `<div class="${cls}" data-calday="${k}"><span>${day}</span></div>`;
     }
     q('#calGrid').innerHTML = out;
     const curY = new Date().getFullYear();
     q('#calTitle').textContent = (y === curY ? '' : y + ' 年 ') + (m + 1) + ' 月';
     q('#calSelTitle').textContent = human(calSel);
-    const v = T.days[calSel];
-    q('#calSelMeta').textContent = v ? v.n : '';
+    q('#calSelMeta').textContent = '';
   }
 
   function shiftMonth(delta){
@@ -8930,52 +8926,6 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     const isCur = calMonth.getFullYear() === now.getFullYear() && calMonth.getMonth() === now.getMonth();
     calSel = isCur ? todayKey() : keyOf(new Date(calMonth.getFullYear(), calMonth.getMonth(), 1));
     buildCal();
-  }
-
-  /* ---------- 重要的日子编辑 ---------- */
-  function openDaySheet(){
-    const T = st();
-    if(!T.days) return;
-    const v = T.days[dayKey];
-    const sh = q('#daySheet');
-    sh.innerHTML = `<div class="sh-h">${human(dayKey)}</div>
-      <input type="text" class="in-n" value="${v ? esc(v.n) : ''}" placeholder="这天是什么日子">
-      <input type="text" class="in-s" value="${v ? esc(v.note) : ''}" placeholder="备注">
-      <div class="sh-b">${v ? '<i class="op del">删除</i>' : ''}<i class="op cancel">取消</i><i class="op save">保存</i></div>`;
-    q('#dayMask').classList.add('on');
-    sh.classList.add('on');
-    const n = sh.querySelector('.in-n'), note = sh.querySelector('.in-s');
-    n.focus();
-    const done = () => { q('#dayMask').classList.remove('on'); sh.classList.remove('on'); };
-    const saveIt = () => {
-      const nm = n.value.trim();
-      T.days[dayKey] = nm ? {n:nm, note:note.value.trim(), createdDay:todayKey()} : null;
-      if(!nm) delete T.days[dayKey];
-      persist(); done(); renderDay(dayKey);
-    };
-    sh.querySelector('.save').addEventListener('click', saveIt);
-    sh.querySelector('.cancel').addEventListener('click', done);
-    sh.querySelector('.del')?.addEventListener('click', () => { delete T.days[dayKey]; persist(); done(); renderDay(dayKey); });
-    [n, note].forEach(inp => inp.addEventListener('keydown', e => { if(e.key === 'Enter') saveIt(); if(e.key === 'Escape') done(); }));
-  }
-
-  /* ---------- 当天提醒 ---------- */
-  function checkRemind(){
-    const T = st(); if(!T) return;
-    const k = todayKey(), v = T.days[k];
-    if(!v || v.reminded) return;
-    if(v.createdDay && v.createdDay >= k) return;
-    v.reminded = true; persist();
-    setTimeout(() => {
-      q('#remName').textContent = v.n;
-      q('#remWhen').textContent = human(k);
-      q('#remindMask').classList.add('on');
-      q('#remindPop').classList.add('on');
-    }, 900);
-  }
-  function closeRemind(){
-    q('#remindMask').classList.remove('on');
-    q('#remindPop').classList.remove('on');
   }
 
   /* ---------- 绑定 ---------- */
@@ -8990,10 +8940,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     const cd = e.target.closest('[data-calday]');
     if(cd){ calSel = cd.dataset.calday; buildCal(); return; }
     if(e.target.closest('#calGo')){ const k = calSel; closeCal(); openDay(k); return; }
-    if(e.target.closest('#dayStar')){ openDaySheet(); return; }
     if(e.target.closest('#dayPrev')){ shiftDay(-1); return; }
     if(e.target.closest('#dayNext')){ shiftDay(1); return; }
-    if(e.target.closest('#remOk') || e.target.closest('#remindMask')){ closeRemind(); return; }
   });
 
   /* 主页面重绘时同步时间轴 */
@@ -9010,7 +8958,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.tlOpenDay = openDay;
 
   setTimeout(() => {
-    try{ refreshHome(); checkRemind(); }catch(err){ console.warn('timeline', err); }
+    try{ refreshHome(); }catch(err){ console.warn('timeline', err); }
   }, 60);
 })();
 </script>
