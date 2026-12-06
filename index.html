@@ -3093,7 +3093,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v109';
+const APP_VER = 'v110';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -7982,6 +7982,14 @@ function bindSettings() {
         /* 只换选中态，不重建整页：重建会让顶部闪一下 */
         const seg = segBtn.closest('[data-seg]');
         if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === segBtn));
+        /* iOS 的 Safari 只在页面加载时读状态栏颜色（meta theme-color 运行时不重读），
+           切完自动重载一次，就当是替用户刷了一下；把当前页记住，回来还在设置页 */
+        const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          try { sessionStorage.setItem('yann.themeReload', String(Date.now())); } catch (e) { }
+          setTimeout(() => { try { location.reload(); } catch (e) { } }, 280);
+        }
         return;
       }
       if (path === 'settings.ff') applyFont();
