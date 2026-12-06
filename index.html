@@ -2636,7 +2636,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v130';
+const APP_VER = 'v131';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -2753,6 +2753,24 @@ function loadState() {
         raw = legacy;
         localStorage.setItem(LS_KEY, legacy);
         localStorage.removeItem(LS_KEY_OLD);
+      }
+    }
+    /* 兜底：扫一遍本地存储，只要哪个键里有聊天数据（messages/settings/peer）
+       就直接拿来用。防止历史版本用过别的键名，数据还在却读不到。 */
+    if (!raw) {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === LS_KEY) continue;
+        try {
+          const v = localStorage.getItem(k);
+          if (!v || v.length < 80) continue;
+          const j = JSON.parse(v);
+          if (j && typeof j === 'object' && (Array.isArray(j.messages) || j.settings || j.peer)) {
+            raw = v;
+            localStorage.setItem(LS_KEY, v);
+            break;
+          }
+        } catch (e) { }
       }
     }
     if (raw) return migrate(JSON.parse(raw));
@@ -7844,10 +7862,19 @@ async function resetAll() {
   let lastW = window.innerWidth;
   const apply = (force) => {
     const w = Math.round(window.innerWidth || 0);
-    const h = Math.round(window.innerHeight || 0);
+    let h = Math.round(window.innerHeight || 0);
     if (w < 200 || h < 200) return;
     if (!force && w === lastW) return;   /* 宽度没变 = 键盘，不动 */
     lastW = w;
+    /* 独立窗口里 innerHeight 会少算掉状态栏那一段（如 812 vs 屏幕 874），
+       页面就短一截、底部查出 62 的空白。这里把状态栏高度加回去。 */
+    const probe2 = document.createElement('div');
+    probe2.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px)';
+    document.body.appendChild(probe2);
+    const sat = Math.round(probe2.getBoundingClientRect().height);
+    probe2.remove();
+    const sh = Math.round(window.screen.height || 0);
+    if (sat > 0 && sh >= h + sat - 2) h = h + sat;   /* 页面铺到屏幕底 */
     root.style.setProperty('--vph', h + 'px');
     root.style.setProperty('--vpw', w + 'px');
   };
@@ -7884,7 +7911,18 @@ setTimeout(() => {
     const covered = fb ? fb.top < sat - 2 : true;
     const notOpen = !(chat && chat.classList.contains('open'));
     const tinyH = cr ? cr.height < 200 : true;
-    if (!covered && !notOpen && !tinyH) return;
+    /* 0 条消息也算异常：这时把本地存储里有哪几个键列出来，方便判断数据在不在 */
+    const noMsg = !(typeof S !== 'undefined' && S.messages && S.messages.length > 0);
+    if (!covered && !notOpen && !tinyH && !noMsg) return;
+    let store = '(空)';
+    try {
+      const ks = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        ks.push(k + ':' + (localStorage.getItem(k) || '').length);
+      }
+      if (ks.length) store = ks.join('  ');
+    } catch (e) { }
     const lines = [
       'yann ' + (typeof APP_VER !== 'undefined' ? APP_VER : '?') + '   dpr ' + (window.devicePixelRatio || 1).toFixed(1),
       'vw x vh  ' + innerWidth + ' x ' + innerHeight,
@@ -7894,12 +7932,13 @@ setTimeout(() => {
       'bar      top ' + (br ? Math.round(br.top) : '-') + '  h ' + (br ? Math.round(br.height) : '-'),
       'msgs     top ' + (mr ? Math.round(mr.top) : '-') + '  h ' + (mr ? Math.round(mr.height) : '-'),
       'msgs n   ' + (typeof S !== 'undefined' && S.messages ? S.messages.length : -1),
+      'storage  ' + store,
       'body     ' + document.body.scrollHeight
     ];
     const el = document.createElement('div');
-    el.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99999;'
-      + 'background:rgba(255,255,255,.94);color:#111;font:10px/1.45 ui-monospace,Menlo,monospace;'
-      + 'padding:7px 9px;border-radius:10px;white-space:pre;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:92vw';
+    el.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:99999;'
+      + 'background:rgba(255,255,255,.96);color:#111;font:10px/1.45 ui-monospace,Menlo,monospace;'
+      + 'padding:7px 9px;border-radius:10px;white-space:pre-wrap;word-break:break-all;box-shadow:0 4px 14px rgba(0,0,0,.18);'
     el.textContent = lines.join('\n');
     el.addEventListener('click', () => el.remove());
     document.body.appendChild(el);
