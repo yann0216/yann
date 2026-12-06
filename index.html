@@ -1396,9 +1396,12 @@ html,body,.bub,.row.you .bub,.row.me .bub,.row-name,.si-name,.peer-name,.lrow,.l
 .rep-head{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:11.5px;color:#9A9AA4;line-height:1.3}
 .rep-head b{font-size:13px;color:#2C2C32}
 .rep-head .rep-reply{margin-left:auto;font-size:11px;color:#9A9AA4!important;letter-spacing:0;font-weight:500}
-.rep-quote{font-size:12px;color:#A8A8B3!important;line-height:1.45;border-left:2px solid #E6E6E9!important;
-  padding-left:8px;margin:5px 0 4px;max-height:2.9em;overflow:hidden}
-.rep-quote b{font-weight:600;margin-right:5px;color:#8E8E98!important}
+.rep-quote{position:relative;font-size:12px;color:#8E8E93!important;line-height:1.45;
+  background:#F4F4F7;border-radius:8px;padding:5px 9px 5px 11px;margin:4px 0 4px;
+  border-left:none!important;max-height:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep-quote::before{content:'';position:absolute;left:3px;top:5px;bottom:5px;width:2px;border-radius:2px;background:#C9C9D2}
+.rep-quote b{font-weight:600;margin-right:0;color:#6E6E78!important}
+.rep-quote .rq-k{color:#B0B0B9;margin-right:3px}
 .rep-row{cursor:pointer}
 .rep-quote-inline{font-size:12.5px;color:#A8A8B3!important;line-height:1.5;border-left:2px solid #E6E6E9!important;
   padding-left:10px;margin:0 0 12px;max-height:4.4em;overflow:hidden}
@@ -2396,7 +2399,7 @@ html[data-theme="dark"] .data-card,html[data-theme="dark"] .me-card,html[data-th
 html[data-theme="dark"] .sheet,html[data-theme="dark"] .msg-menu,html[data-theme="dark"] .call-menu,
 html[data-theme="dark"] .cp-card,html[data-theme="dark"] .cd,html[data-theme="dark"] .cal,
 html[data-theme="dark"] .cdv-card,html[data-theme="dark"] .tl-list,html[data-theme="dark"] .day-sheet,
-html[data-theme="dark"] .cde-card,html[data-theme="dark"] .compose-card{background:#1B1B21!important;box-shadow:none!important}
+html[data-theme="dark"] .cde-card,html[data-theme="dark"] .compose-card{background-color:#1B1B21!important;box-shadow:none!important}
 html[data-theme="dark"] .post-txt,html[data-theme="dark"] .cmt-text,html[data-theme="dark"] .rep-text,
 html[data-theme="dark"] .post-by b,html[data-theme="dark"] .cmt-head b,html[data-theme="dark"] .rep-head b,
 html[data-theme="dark"] .cp-card .mc,html[data-theme="dark"] .cp-card .nc b,html[data-theme="dark"] .cp-card .dc b,
@@ -2409,7 +2412,13 @@ html[data-theme="dark"] .post-menu{background:#22222A!important;box-shadow:0 16p
 html[data-theme="dark"] .post-menu i{color:#C2C2CC!important}
 html[data-theme="dark"] .post-menu i.del{color:#C9A7A0!important}
 html[data-theme="dark"] .post-menu i + i{border-top-color:#2A2A32!important}
+html[data-theme="dark"] .rep-quote{background:#23232B!important;color:#9A9AA4!important}
+html[data-theme="dark"] .rep-quote::before{background:#6E6E7A}
+html[data-theme="dark"] .rep-quote b{color:#C9C9D2!important}
+html[data-theme="dark"] .rep-quote .rq-k{color:#6E6E7A}
 html[data-theme="dark"] .cmt-row,html[data-theme="dark"] .rep-row{border-bottom-color:#24242B!important}
+html[data-theme="dark"] .rep-row::before{background:#232329!important}
+html[data-theme="dark"] .cmt-row::before{background:#232329!important}
 html[data-theme="dark"] .cmt-box,html[data-theme="dark"] .cmt-box *{border-top-color:#24242B!important}
 html[data-theme="dark"] .post-av,html[data-theme="dark"] .cmt-av,html[data-theme="dark"] .rep-av,
 html[data-theme="dark"] .av,html[data-theme="dark"] .peer .av{background-color:#24242B!important;color:#9A9AA4!important}
@@ -2418,10 +2427,10 @@ html[data-theme="dark"] .tt,html[data-theme="dark"] .phead,html[data-theme="dark
   background:#131317!important;color:#EDEDF0!important;border-color:#24242B!important}
 html[data-theme="dark"] .tt-title{color:#EDEDF0!important}
 html[data-theme="dark"] .avwrap{background:#131317!important}
-html[data-theme="dark"] .av-big{background:#24242B!important;color:#C9C9D2!important}
+html[data-theme="dark"] .av-big{background-color:#24242B!important;color:#C9C9D2!important}
 html[data-theme="dark"] .brand-more{background:#2A2A32!important;color:#C9C9D2!important}
 html[data-theme="dark"] .brand{background:#1B1B21!important}
-html[data-theme="dark"] .banner{background:#24242B!important}
+html[data-theme="dark"] .banner{background-color:#24242B!important}
 html[data-theme="dark"] .brand b,html[data-theme="dark"] .brand .num,html[data-theme="dark"] .brand .counts{
   color:#EDEDF0!important}
 html[data-theme="dark"] .brand span,html[data-theme="dark"] .brand i,html[data-theme="dark"] .counts span{
@@ -2503,12 +2512,27 @@ html[data-theme="dark"] .dw-item.on{background:#24242B!important;color:#EDEDF0!i
 html[data-theme="dark"] .dw-name,html[data-theme="dark"] .dw-nm{color:#EDEDF0!important}
 html[data-theme="dark"] .dw-id,html[data-theme="dark"] .dw-id *{color:#8E8E98!important}
 html[data-theme="dark"] .dw-id .dw-nm,html[data-theme="dark"] .dw-id .dw-nm *{color:#EDEDF0!important}
-html[data-theme="dark"] .dw-av{background:#2A2A32!important;color:#EDEDF0!important}
+html[data-theme="dark"] .dw-av{background-color:#2A2A32!important;color:#EDEDF0!important}
 html[data-theme="dark"] #drawer{color:#EDEDF0!important}
 html[data-theme="dark"] .dw-sub{color:#8E8E98!important}
 /* 弹层 */
 html[data-theme="dark"] .sheet .m-blk h4{color:#EDEDF0!important}
 html[data-theme="dark"] .m-row{color:#EDEDF0!important}
+html[data-theme="dark"] select{background:#202027!important;color:#EDEDF0!important;border-color:#2A2A32!important}
+html[data-theme="dark"] .sheet.center .m-row{border-top-color:#2A2A32!important;color:#EDEDF0!important}
+html[data-theme="dark"] .sheet.center .m-row .sp{color:inherit!important}
+html[data-theme="dark"] .sheet.center .m-row.cancel{color:#8E8E98!important}
+html[data-theme="dark"] .sheet.center .m-row.del{color:#C9A7A0!important}
+html[data-theme="dark"] .sheet.center .m-desc{color:#8E8E98!important}
+html[data-theme="dark"] .sheet.center .m-quote{color:#C9C9D2!important}
+html[data-theme="dark"] .sheet.center .m-ta{background:#202027!important;color:#EDEDF0!important}
+html[data-theme="dark"] .sheet.center .m-field{color:#9A9AA4!important}
+html[data-theme="dark"] .sheet.center .m-field select{background:#202027!important;color:#EDEDF0!important;
+  border:1px solid #2A2A32!important;border-radius:10px}
+html[data-theme="dark"] .sheet.center .m-grow{border-top-color:#2A2A32!important;background:transparent!important}
+html[data-theme="dark"] .sheet.center .m-grow .nm{color:#EDEDF0!important}
+html[data-theme="dark"] .sheet.center .m-tick{border-left-color:#EDEDF0!important;border-bottom-color:#EDEDF0!important}
+html[data-theme="dark"] .sheet.center .m-pill{background:#24242B!important;color:#9A9AA4!important}
 html[data-theme="dark"] .m-row.del{color:#D8A9A0!important}
 html[data-theme="dark"] .m-row.cancel{color:#8E8E98!important}
 html[data-theme="dark"] .m-input,html[data-theme="dark"] .sheet input,html[data-theme="dark"] .sheet textarea{
@@ -2539,6 +2563,36 @@ html[data-theme="dark"] .cdv-nav button{background:#24242B!important;color:#C9C9
 html[data-theme="dark"] .cdv-dots i{background:#3A3A45!important}
 html[data-theme="dark"] .cdv-dots i.on{background:#C9C9D2!important}
 html[data-theme="dark"] .cde-input,html[data-theme="dark"] .cde-area{background:#202027!important;color:#EDEDF0!important}
+/* 搜索页 */
+html[data-theme="dark"] #search{background:#131317!important}
+html[data-theme="dark"] .search-field{background:#1E1E25!important;color:#EDEDF0!important;border-color:#2A2A32!important}
+html[data-theme="dark"] .search-field input{color:#EDEDF0!important;background:transparent!important}
+/* 发动态页 */
+html[data-theme="dark"] #compose{background:#131317!important}
+html[data-theme="dark"] .compose-bar{background:#131317!important;border-color:#24242B!important}
+html[data-theme="dark"] .tool-btn{background:#1E1E25!important;color:#C9C9D2!important;border-color:#2A2A32!important}
+html[data-theme="dark"] .compose-card textarea,html[data-theme="dark"] .compose-card input{color:#EDEDF0!important}
+/* 各页顶栏图标按钮 / 头像占位 */
+html[data-theme="dark"] #compose .icon-btn,html[data-theme="dark"] #peer .icon-btn,html[data-theme="dark"] #pcard .icon-btn,
+html[data-theme="dark"] #search .icon-btn{background:#24242B!important;color:#C9C9D2!important}
+html[data-theme="dark"] .av-wechat,html[data-theme="dark"] .pc-av,
+html[data-theme="dark"] #peer .av,html[data-theme="dark"] #pcard .av{background-color:#24242B!important;color:#9A9AA4!important}
+/* 编辑倒数日 */
+html[data-theme="dark"] #cd-edit{background:#131317!important}
+html[data-theme="dark"] .cde-bar{background:#131317!important;border-color:#24242B!important}
+html[data-theme="dark"] .cde-inp{background:#202027!important;color:#EDEDF0!important}
+html[data-theme="dark"] .cde-seg{background:#202027!important}
+html[data-theme="dark"] .cde-seg button{color:#9A9AA4!important}
+html[data-theme="dark"] .cde-seg button.on{background:#4C4C56!important;color:#F2F2F4!important}
+html[data-theme="dark"] .cde-tile{background:#202027!important;border-color:#33333D!important}
+html[data-theme="dark"] .cde-area{background:#202027!important;color:#EDEDF0!important}
+html[data-theme="dark"] .cde-fatrow{background:#202027!important;color:#EDEDF0!important}
+html[data-theme="dark"] #cd-edit,html[data-theme="dark"] #cd-edit input,html[data-theme="dark"] #cd-edit textarea,
+html[data-theme="dark"] #cd-edit button,html[data-theme="dark"] #cd-edit label{color:#EDEDF0!important}
+html[data-theme="dark"] #cd-edit ::-webkit-datetime-edit{color:#EDEDF0!important}
+html[data-theme="dark"] #cd-edit input::placeholder,html[data-theme="dark"] #cd-edit textarea::placeholder{color:#6E6E7A!important}
+/* 评论 / 回复头像统一 26px */
+.cmt-av,.rep-av{width:26px!important;height:26px!important;font-size:10px!important}
 </style>
 <script>
 /* 首帧：开了夜间（或系统为深色）就直接上暗色，避免白闪 */
@@ -2936,7 +2990,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v89';
+const APP_VER = 'v94';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -4055,7 +4109,7 @@ function postCard(p) {
           <div class="${avCls}${c.by === 'peer' ? ' rep-av-tap' : ''}"${c.by === 'peer' ? ' data-repav="1"' : ''}${wav ? ` style="background-image:url('${wav}')"` : ''}>${wav ? '' : ini}</div>
           <div class="${mainCls}">
             <div class="${headCls}"><b>${esc(whoName(who))}</b><span>${atSpan(c.by === 'peer' ? peerHandle() : (who.id || ''))}${postTime(c.ts)}</span></div>
-            ${qText ? `<div class="rep-quote"><b>${esc(qName)}</b>${esc(qText)}</div>` : ''}
+            ${qText ? `<div class="rep-quote"><span class="rq-k">回复</span><b>${esc(qName)}</b>：${esc(qText)}</div>` : ''}
             <div class="${textCls}">${linkifyAt(c.text)}</div>
           </div>
         </div>`;
