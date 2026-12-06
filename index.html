@@ -1162,7 +1162,7 @@ html,body,.bub,.row.you .bub,.row.me .bub,.row-name,.si-name,.peer-name,.lrow,.l
 
 /* 名片与动态之间的吸顶标题条 */
 .phead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 16px;margin-top:12px;background:#FFFFFF;border-bottom:1px solid #F0F0F4}
+  padding:10px 16px;margin-top:0;background:#FFFFFF;border-bottom:1px solid #F0F0F4}
 .phead .pl{font-size:13px;letter-spacing:.02em;color:#5C5C66}
 .phead .pc{display:inline-flex;align-items:center;gap:6px;background:#F1F1F4;border:1px solid #EAEAF0;
   border-radius:999px;padding:5px 12px;font-size:12px;color:#5C5C66;font-family:inherit}
@@ -3041,7 +3041,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v99';
+const APP_VER = 'v102';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3072,7 +3072,7 @@ function defaultState() {
       postCommentRate: 65, postLikeRate: 75, postSaveRate: 35,
       peerPostOn: true, peerPostRate: 70, peerPostMin: 60, peerPostMax: 180,
       postCardsMin: 1, postCardsMax: 2, postUnit: 'min',
-      postReplyRate: 60, postReplyDelayMin: 4, postReplyDelayMax: 12,
+      postReplyRate: 60, postReplyDelayMin: 8, postReplyDelayMax: 28,
       postReplyCardsMin: 1, postReplyCardsMax: 1, postReplyCountMin: 1, postReplyCountMax: 2,
       peerMentionOn: true, peerMentionRate: 30,
       peerRepostOn: true, peerRepostRate: 45, peerRepostTextRate: 50, peerRepostTextMin: 1, peerRepostTextMax: 1,
@@ -3143,6 +3143,11 @@ function migrate(raw) {
   /* v6：「时间与已读常显」以前从未生效过，升级时统一按「显示」处理，避免时间突然消失 */
   if ((s.settings.ffV || 0) < 6) s.settings.showTime = true;
   s.settings.ffV = Math.max(6, s.settings.ffV || 0);
+  /* 动态回复节奏改版：旧的默认 4~12 秒跟得太紧，抬到 8~28 秒 */
+  if (s.settings.postReplyDelayMin === 4 && s.settings.postReplyDelayMax === 12) {
+    s.settings.postReplyDelayMin = 8;
+    s.settings.postReplyDelayMax = 28;
+  }
   s.cats = Array.isArray(raw.cats) && raw.cats.length ? raw.cats : d.cats;
   s.cards = Array.isArray(raw.cards) ? raw.cards : [];
   s.stickers = Array.isArray(raw.stickers) ? raw.stickers : [];
@@ -4460,38 +4465,41 @@ function peerMakePost() {
 
 function reactToPost(postId) {
   const st = S.settings;
-  const lo = Math.min(st.delayMin, st.delayMax), hi = Math.max(st.delayMin, st.delayMax);
-  const wait = Math.min(20000, Math.max(2500, rand(lo, hi) * 1000 + 1500));
-  setTimeout(() => {
+  const later = (ms, fn) => setTimeout(() => {
     const p = (S.posts || []).find(x => x.id === postId);
     if (!p) return;
-    let changed = false;
-    if (Math.random() * 100 < (st.postLikeRate || 0)) {
-      p.likes = (p.likes || 0) + 1;
-      p.peerLikedAt = Date.now();
-      changed = true;
-    }
-    if (Math.random() * 100 < (st.postCommentRate || 0)) {
+    if (!fn(p)) return;
+    save();
+    if (typeof refreshPostViews === 'function') refreshPostViews();
+  }, ms);
+
+  /* 点赞：20~90 秒，10% 拖到 5~15 分钟 */
+  if (Math.random() * 100 < (st.postLikeRate || 0)) {
+    const d = (Math.random() < 0.1 ? rand(300, 900) : rand(20, 90)) * 1000;
+    later(d, p => { p.likes = (p.likes || 0) + 1; p.peerLikedAt = Date.now(); return true; });
+  }
+  /* 评论：60~300 秒，10% 拖到 10~25 分钟 */
+  if (Math.random() * 100 < (st.postCommentRate || 0)) {
+    const d = (Math.random() < 0.1 ? rand(600, 1500) : rand(60, 300)) * 1000;
+    later(d, p => {
       const cards = pool();
       const text = cards.length ? pick(cards).text : '看到了。';
       p.comments = p.comments || [];
       p.comments.push({ id: uid(), text, ts: Date.now(), by: 'peer' });
-      changed = true;
-      if (TAB !== 'profile') {
-        S.settings.postDot = true;
-        updateTabDots();
-      }
-    }
-    if (p.by !== 'peer' && !p.peerSaved && Math.random() * 100 < (st.postSaveRate || 0)) {
+      if (TAB !== 'profile') { S.settings.postDot = true; updateTabDots(); }
+      return true;
+    });
+  }
+  /* 收藏：30~120 秒，只收藏我的帖子 */
+  if (Math.random() * 100 < (st.postSaveRate || 0)) {
+    const d = rand(30, 120) * 1000;
+    later(d, p => {
+      if (p.by === 'peer' || p.peerSaved) return false;
       p.peerSaved = true;
       p.peerSavedAt = Date.now();
-      changed = true;
-    }
-    if (changed) {
-      save();
-      if (TAB === 'profile') renderProfilePanel();
-    }
-  }, wait);
+      return true;
+    });
+  }
 }
 
 /* ================= 评论区：对方逐条回复（队列制 job） =================
@@ -4538,8 +4546,9 @@ function peerNextStep(target, prev, at, first) {
   const clamp = (v, d, max) => Math.max(1, Math.min(max, Math.round(Number(v) || d)));
   const kmin = clamp(st.postReplyCardsMin, 1, 5);
   const kmax = Math.max(kmin, clamp(st.postReplyCardsMax, kmin, 5));
-  const lo = Math.max(1, Math.min(Number(st.postReplyDelayMin) || 4, Number(st.postReplyDelayMax) || 12));
-  const hi = Math.max(lo, Math.max(Number(st.postReplyDelayMin) || 4, Number(st.postReplyDelayMax) || 12));
+  const lo0 = Math.max(1, Math.min(Number(st.postReplyDelayMin) || 8, Number(st.postReplyDelayMax) || 28));
+  const hi0 = Math.max(lo0, Math.max(Number(st.postReplyDelayMin) || 8, Number(st.postReplyDelayMax) || 28));
+  const lo = Math.max(8, lo0), hi = Math.max(lo, hi0);   /* 打字节奏：最快也给 8 秒 */
 
   const k = randInt(kmin, kmax);
   const text = sampleCards(cards, k).map(c => c.text.replace(/\s+$/, '')).join(' ');
@@ -4552,7 +4561,9 @@ function peerNextStep(target, prev, at, first) {
     else if (r < 0.65) quote = null;                                          /* 45% 不引用 */
     else quote = { id: target.id, text: target.text, by: target.by || 'me' }; /* 35% 继续接你同一条 */
   }
-  const delayMs = Math.round(rand(lo, hi) * 1000);
+  let delayMs = Math.round(rand(lo, hi) * 1000);
+  /* 偶发“想想再打”：15% 多停 30~70 秒 */
+  if (!first && Math.random() < 0.15) delayMs += Math.round(rand(30, 70) * 1000);
   return {
     id: uid(),
     due: Math.round(at + delayMs),
@@ -4566,7 +4577,13 @@ function peerNextStep(target, prev, at, first) {
 
 function peerMakeJob(post, target, n) {
   const steps = [];
-  let prev = null, at = Date.now();
+  let prev = null;
+  /* 已经说得越多，「看到」这条评论越慢（最多拖慢 3 倍） */
+  const already = peerCountInPost(post);
+  const slow = Math.min(3, 1 + already * 0.55);
+  /* 第一条：「看到」这条评论需要时间 —— 25~120 秒，12% 概率拖到 3~10 分钟 */
+  const firstWait = (Math.random() < 0.12 ? rand(180, 600) : rand(25, 120)) * slow * 1000;
+  let at = Date.now() + firstWait;
   for (let i = 0; i < n; i++) {
     const s = peerNextStep(target, prev, at, i === 0);
     if (!s) break;
@@ -4671,7 +4688,10 @@ function armCommentReply(postId, parentId) {
   const target = (parent && parent.by !== 'peer') ? parent
     : p.comments.filter(c => c.by !== 'peer').slice(-1)[0];
   if (!target) return;
-  if (Math.random() * 100 >= (st.postReplyRate || 0)) return;
+  /* 这帖里对方已经说得越多，再开口的概率越低（每多一条 ×0.72） */
+  const already = peerCountInPost(p);
+  const rate = Math.max(0, (st.postReplyRate || 0)) * Math.pow(0.72, already);
+  if (Math.random() * 100 >= rate) return;
 
   const room = PEER_REPLY_CAP - peerCountInPost(p);
   if (room <= 0) return;                       /* 这帖已经 6 条：不再接 */
