@@ -3093,7 +3093,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v110';
+const APP_VER = 'v111';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3486,9 +3486,9 @@ function applyTheme() {
   root.style.colorScheme = night ? 'dark' : 'light';
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', night ? '#131317' : '#FFFFFF');
-  /* 状态栏：夜间透明融进深色，白天回到白底黑字（iOS 可能需重启才生效） */
+  /* 状态栏样式固定为 translucent：主屏幕 App 里页面能铺到状态栏下面，颜色就跟着页面走 */
   const sm = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
-  if (sm) sm.setAttribute('content', night ? 'black-translucent' : 'default');
+  if (sm) sm.setAttribute('content', 'black-translucent');
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theming')));
   document.documentElement.style.setProperty('--fs', S.settings.fontSize + 'px');
   document.documentElement.style.setProperty('--r', S.settings.radius + 'px');
@@ -7982,14 +7982,6 @@ function bindSettings() {
         /* 只换选中态，不重建整页：重建会让顶部闪一下 */
         const seg = segBtn.closest('[data-seg]');
         if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === segBtn));
-        /* iOS 的 Safari 只在页面加载时读状态栏颜色（meta theme-color 运行时不重读），
-           切完自动重载一次，就当是替用户刷了一下；把当前页记住，回来还在设置页 */
-        const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        if (isIOS) {
-          try { sessionStorage.setItem('yann.themeReload', String(Date.now())); } catch (e) { }
-          setTimeout(() => { try { location.reload(); } catch (e) { } }, 280);
-        }
         return;
       }
       if (path === 'settings.ff') applyFont();
