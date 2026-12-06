@@ -3,7 +3,7 @@
    - 图标/清单等静态资源：缓存优先
    - 每次发版只需把 CACHE 版本号 +1
 */
-const CACHE = 'yann-v131';
+const CACHE = 'yann-v136';
 const ASSETS = [
   './index.html',
   './manifest.webmanifest',
