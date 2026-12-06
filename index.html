@@ -1162,7 +1162,7 @@ html,body,.bub,.row.you .bub,.row.me .bub,.row-name,.si-name,.peer-name,.lrow,.l
   color:#5C5C66;font-family:inherit;border:1px solid #E7E7EE}
 
 /* 名片与动态之间的吸顶标题条 */
-.phead{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;
+.phead{position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:10px 16px;margin-top:0;background:#FFFFFF;border-bottom:1px solid #F0F0F4}
 .phead .pl{font-size:13px;letter-spacing:.02em;color:#5C5C66}
 .phead .pc{display:inline-flex;align-items:center;gap:6px;background:#F1F1F4;border:1px solid #EAEAF0;
@@ -3233,7 +3233,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v151';
+const APP_VER = 'v152';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
