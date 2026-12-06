@@ -2479,7 +2479,7 @@ html[data-theme="dark"] .tt-title{color:#EDEDF0!important}
 html[data-theme="dark"] .avwrap{background:#131317!important}
 html[data-theme="dark"] .av-big{background-color:#24242B!important;color:#C9C9D2!important}
 html[data-theme="dark"] .brand-more{background:#2A2A32!important;color:#C9C9D2!important}
-html[data-theme="dark"] .brand{background:#1B1B21!important}
+html[data-theme="dark"] .brand{background:#1B1B21!important;box-shadow:0 1px 2px rgba(0,0,0,.25)!important}
 html[data-theme="dark"] .banner{background-color:#24242B!important}
 html[data-theme="dark"] .brand b,html[data-theme="dark"] .brand .num,html[data-theme="dark"] .brand .counts{
   color:#EDEDF0!important}
@@ -2698,7 +2698,7 @@ html[data-theme="dark"] .pc-row .lb{color:#EDEDF0!important}
 html[data-theme="dark"] .pc-row .val{color:#8E8E98!important}
 html[data-theme="dark"] .pc-row .arr{color:#5C5C68!important}
 /* 资料卡与吸顶条同色，避免交界处一条色差缝 */
-html[data-theme="light"] #profileBody .brand,html[data-theme="light"] #peerBody .brand,html:not([data-theme]) #profileBody .brand{background:#FFFFFF!important}
+html[data-theme="light"] #profileBody .brand,html[data-theme="light"] #peerBody .brand,html:not([data-theme]) #profileBody .brand{background:#FFFFFF!important;box-shadow:0 1px 2px rgba(19,19,23,.05)!important}
 
 /* ===== 相册 ===== */
 .al-edit{font-size:15px;color:#5C5C66;background:none;border:none;font-family:inherit;padding:4px 0}
@@ -3233,7 +3233,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v150';
+const APP_VER = 'v151';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
