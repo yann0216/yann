@@ -3,7 +3,7 @@
    - 图标/清单等静态资源：缓存优先
    - 每次发版只需把 CACHE 版本号 +1
 */
-const CACHE = 'yann-v134';
+const CACHE = 'yann-v77';
 const ASSETS = [
   './index.html',
   './manifest.webmanifest',
@@ -47,12 +47,9 @@ self.addEventListener('fetch', e => {
   const isDoc = req.mode === 'navigate' || accept.includes('text/html');
 
   if (isDoc) {
-    /* 联网优先：每次打开都拿最新 HTML（避免独立窗口一直跑旧缓存），断网回落缓存 */
+    /* 联网优先：有新版本立刻拿到 */
     e.respondWith(
-      fetch(req, { cache: 'no-cache' })
-        .then(res => put(req, res))
-        .catch(() => caches.match('./index.html', { ignoreSearch: true })
-          .then(hit => hit || caches.match(req)))
+      fetch(req).then(res => put(req, res)).catch(() => caches.match('./index.html'))
     );
     return;
   }
