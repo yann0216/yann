@@ -1078,7 +1078,7 @@ body{font-size:15px;letter-spacing:0}
 .si-name{font-size:16px;color:#5C5C66;line-height:1.3}
 .si-desc{font-size:12px;color:#9A9AA4;margin-top:3px}
 #settingsBack{flex:0 0 auto}
-#postFab{bottom:20px}
+#postFab{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
 
 /* ==== 纯黑 → 深灰 ==== */
 html,body,.bub,.row.you .bub,.row.me .bub,.row-name,.si-name,.peer-name,.lrow,.list-btn,.data-row .txt,.txt,.card-text,.sheet h3,.call-name,.member input,.mem-name,.fld,.seg button,.chip,.icon-btn,.who,.manage-bar button,.tiny-btn,.sheet-actions button,.sheet-actions button.danger,.call-btn.min,#composer .icon-act.plus,.msg-menu button,.call-menu button{color:#5C5C66!important}
@@ -1782,7 +1782,8 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #p-settings .set-chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;background:#F1F1F4;border:none;
   font-family:inherit;font-size:12.5px;color:#7C7C86!important;font-weight:600;letter-spacing:0}
 #p-settings .set-chip.on{background:#6E6E78;color:#FFFFFF!important}
-#p-settings .set-desc{padding:14px 18px 0;font-size:11.5px;color:#B0B0B9!important;font-weight:500}
+#p-settings .set-desc{display:inline-block;margin:12px 0 0;padding:6px 10px;border-radius:8px;
+  background:#F1F1F4;font-size:11.5px;color:#8E8E98!important;font-weight:500;max-width:100%}
 #deckList{padding:0 16px 110px;background:#FFFFFF}
 /* 组头吸顶 */
 .grp{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;margin:0 -16px;
@@ -1899,6 +1900,9 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   color:#5C5C66!important;font-family:inherit;font-weight:700;font-size:13px;letter-spacing:0;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
 .deck-grpbar .gbtn:active{background:#E6E6E9}
+/* 分组条（deck-grpbar）与粘顶分组头之间留 10px：给 deck-tools 补底边，滚动容器整体下移，
+   这样粘顶时也不会又贴在一起 */
+.deck-tools{padding-bottom:10px}
 
 /* ==== Cards 列表：灰底卡片，每张之间留缝（取消原来的分隔线） ==== */
 #deckList .card-row{background:#F2F2F5;border-radius:14px;margin:0 0 8px;padding:14px 16px;
@@ -1918,26 +1922,36 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   border-radius:12px;background:#FFFFFF;
   border:1px solid #E4E4EA!important;border-color:#E4E4EA!important}
 
-/* ==== 来电界面：接听 / 挂断同尺寸同淡灰底，只靠图标颜色区分 ==== */
+/* ==== 通话界面：来电两键（接听/挂断）与通话中四键（麦克风/摄像头/最小化/挂断）尺寸完全一致 ==== */
+#call{--cb:60px;--ci:24px}                 /* 统一的按钮直径 / 选项图标尺寸 */
 #call .call-main{margin-top:-26px}
-#call .call-btns{gap:20px}
-#call .call-btn.answer,#call .call-btn.hang{width:62px;height:62px;border:none!important}
+#call .call-btns{gap:18px}
+#call .call-btn.answer,
+#call .call-btn.hang,
+#call .call-btn.opt,
+#call .call-btn.min{width:var(--cb);height:var(--cb);flex:0 0 auto;border:none!important}
 #call .call-btn.answer{background:#E9F5EC!important;color:#3E8E55!important}
-#call .call-btn.answer svg{width:26px;height:26px;transform:rotate(135deg);stroke-width:1.9}
+#call .call-btn.answer svg{width:25px;height:25px;transform:rotate(135deg);stroke-width:1.9}
 #call .call-btn.hang{background:#FBEAEB!important;color:#B36565!important}
 #call .call-btn.hang svg{width:25px;height:25px;transform:none;stroke-width:1.9}
-/* 通话中挂断保持同一套，不再反色 */
-#call.call-screen.active .call-btn.hang{background:#FBEAEB!important;color:#B36565!important;border:none!important}
-/* 通话中四个按钮要一样大，否则挂断显得突出 */
-#call.call-screen.active .call-btn.hang{width:54px;height:54px}
-#call.call-screen.active .call-btn.hang svg{width:22px;height:22px;transform:none}
+/* 通话中：挂断保持同一套颜色，也不再缩小到别的直径 */
+#call.call-screen.active .call-btn.hang{background:#FBEAEB!important;color:#B36565!important;border:none!important;
+  width:var(--cb);height:var(--cb)}
+#call.call-screen.active .call-btn.hang svg{width:25px;height:25px;transform:none}
 /* 通话中的圆形选项：麦克风 / 摄像头 / 最小化 */
-#call .call-btn.opt,#call .call-btn.min{width:54px;height:54px;background:#F1F1F4!important;color:#5C5C66!important;
+#call .call-btn.opt,#call .call-btn.min{background:#F1F1F4!important;color:#5C5C66!important;
   border:none!important;position:relative}
-#call .call-btn.opt svg,#call .call-btn.min svg{width:22px;height:22px}
+#call .call-btn.opt svg,#call .call-btn.min svg{width:var(--ci);height:var(--ci)}
 #call .call-btn.opt.off{background:#E8E8EC!important;color:#B0B0B9!important}
 #call .call-btn.opt.off::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:1.6px;
   background:currentColor;border-radius:2px;transform:translate(-50%,-50%) rotate(-45deg)}
+
+/* ==== 引用里的表情 / 图片：不写字，直接给 26×26 缩略图（圆角 6） ==== */
+.bub .quote.q-sticker{opacity:.85;max-height:none;padding-top:3px;padding-bottom:3px}
+.quote .q-thumb{width:26px;height:26px;border-radius:6px;object-fit:cover;display:inline-block;
+  vertical-align:-8px;background:#F1F1F4;border:none}
+.qb-body .q-thumb{width:26px;height:26px;border-radius:6px;object-fit:cover;display:inline-block;
+  vertical-align:middle;background:#F1F1F4;margin:-2px 0 -2px}
 
 /* ==== ＋ 面板：淡水一样的面层 + 一道发丝边，和聊天区区分开 ==== */
 .plus-panel{background:#FBFBFD!important}
@@ -2468,7 +2482,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v40';
+const APP_VER = 'v48';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -2510,6 +2524,7 @@ function defaultState() {
     cats: [{ id: 'default', name: '未分组', hidden: false }],
     countdown: { name: '', date: '', from: '' },
     posts: [],
+    peerPending: [],
     photoKey: null,
     stickers: [],
     lastSeen: 0,
@@ -2561,6 +2576,26 @@ function migrate(raw) {
   s.cards = Array.isArray(raw.cards) ? raw.cards : [];
   s.stickers = Array.isArray(raw.stickers) ? raw.stickers : [];
   s.messages = Array.isArray(raw.messages) ? raw.messages : [];
+  /* v48 评论区队列制：待回复 job（peerPushJob 写入），旧数据转成 job */
+  s.peerPending = Array.isArray(raw.peerPending)
+    ? raw.peerPending.filter(j => j && j.postId && Array.isArray(j.steps))
+    : [];
+  if (!s.peerPending.length && Array.isArray(raw.cmtQueue) && raw.cmtQueue.length) {
+    raw.cmtQueue.forEach(q => {
+      if (!q || !q.postId || !q.due) return;
+      s.peerPending.push({
+        id: 'mig_' + (q.id || Math.random().toString(36).slice(2)),
+        postId: q.postId, root: q.root || q.parent, targetId: q.parent,
+        madeAt: raw.savedAt || Date.now(), topped: true,
+        steps: [{
+          id: q.id || ('s_' + Math.random().toString(36).slice(2)),
+          due: q.due, delayMs: 8000, text: q.text || '',
+          quoteId: q.parent || null, quoteText: q.quoteText || '', quoteBy: q.quoteBy || 'me'
+        }]
+      });
+    });
+  }
+  s.cmtQueue = undefined;
   s.timeline = Object.assign({ events:{}, presence:{}, days:{} }, raw.timeline || {});
   if(!s.timeline.events) s.timeline.events = {};
   if(!s.timeline.presence) s.timeline.presence = {};
@@ -2704,7 +2739,74 @@ async function migrateMediaDb() {
     legacy.close();
   } catch (e) { /* 迁移失败不影响使用 */ }
 }
-const avatarUrl = key => (key && MEDIA[key]) ? MEDIA[key] : '';
+/* ===== 头像缩略图：96px 方图 base64 存进 media，列表/气泡直接用，不用解码 320px 大图 ===== */
+const AV_THUMB = '.96';
+const AV_INFLIGHT = new Set();
+
+const avatarUrl = key => {
+  if (!key) return '';
+  const t = MEDIA[key + AV_THUMB];
+  if (t) return t;
+  const full = MEDIA[key];
+  /* 老数据还没补齐：先给原图，同时在后台补一张 96px 的，下次就是秒出 */
+  if (full && typeof ensureAvatarThumbs === 'function') ensureAvatarThumbs();
+  return full || '';
+};
+
+/* 居中裁方 + 缩放，返回 dataURL */
+function thumbSquare(dataUrl, size, quality) {
+  size = size || 96;
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const g = c.getContext('2d');
+        const s = Math.min(img.width || size, img.height || size);
+        g.drawImage(img, ((img.width || s) - s) / 2, ((img.height || s) - s) / 2, s, s, 0, 0, size, size);
+        res(c.toDataURL('image/jpeg', quality || 0.82));
+      } catch (e) { res(''); }
+    };
+    img.onerror = () => res('');
+    img.src = dataUrl;
+  });
+}
+
+async function saveAvatarThumb(key, srcUrl) {
+  if (!key) return '';
+  const src = srcUrl || MEDIA[key];
+  if (!src) return '';
+  const t = await thumbSquare(src, 96, 0.82);
+  if (t) { try { await putMedia(key + AV_THUMB, t); } catch (e) { } }
+  return t;
+}
+
+/* 启动时把老数据的头像补一张 96px 缩略图（只补一次，补完重绘） */
+async function ensureAvatarThumbs() {
+  let n = 0;
+  const keys = new Set();
+  try {
+    if (S && S.me && S.me.avatar) keys.add(S.me.avatar);
+    if (S && S.peer && S.peer.avatar) keys.add(S.peer.avatar);
+  } catch (e) { }
+  Object.keys(MEDIA || {}).forEach(k => {
+    if (/[.]96$/.test(k)) return;
+    if (k === 'me.av' || k === 'peer.av' || /[.]av$/.test(k)) keys.add(k);
+  });
+  for (const k of keys) {
+    if (!MEDIA[k] || MEDIA[k + AV_THUMB] || AV_INFLIGHT.has(k)) continue;
+    AV_INFLIGHT.add(k);
+    try { if (await saveAvatarThumb(k, MEDIA[k])) n++; } catch (e) { }
+    AV_INFLIGHT.delete(k);
+  }
+  if (n) {
+    try { refreshShell(); } catch (e) { }
+    try { if (CUR && PAGE_RENDER[CUR]) PAGE_RENDER[CUR](); } catch (e) { }
+  }
+  return n;
+}
+
 const bgUrl = () => (S.settings.bgKey && MEDIA[S.settings.bgKey]) ? MEDIA[S.settings.bgKey] : '';
 
 async function putMedia(key, dataUrl) {
@@ -3712,33 +3814,191 @@ function reactToPost(postId) {
   }, wait);
 }
 
-/* 他回复我对动态的评论 */
-function armCommentReply(postId) {
+/* ================= 评论区：对方逐条回复（队列制 job） =================
+   三个入口：
+     peerPushJob(job)  把一条 job 塞进 S.peerPending（随 state 落盘）
+     peerArmJob()      只等最近的一个 step，到点调 peerFireJob
+     peerFireJob()     把到期的 step 变成真评论（ts 用原定 due 回填），剩下的重新排
+   job = { id, postId, root, targetId, madeAt, topped, steps: [step] }
+   step = { id, due, delayMs, text, quoteId, quoteText, quoteBy }
+   引用规则：第一条必引你那条评论；从第 2 条起
+             20% 引用自己上一句 / 45% 不引用 / 35% 继续接你同一条
+   条数：每条间隔 postReplyDelayMin~Max 秒；每帖上限 PEER_REPLY_CAP(6)
+         一轮说完后 30% 概率再补 1 条，且只补一次
+   过期：超过 12 小时的 step 作废
+*/
+const PEER_REPLY_CAP = 6;
+const PEER_JOB_TTL = 12 * 3600 * 1000;
+
+function cmtRootId(cs, c) {
+  let cur = c, guard = 0;
+  while (cur && cur.replyTo && guard++ < 40) {
+    const up = cs.find(x => x.id === cur.replyTo);
+    if (!up) break;
+    cur = up;
+  }
+  return (cur && cur.id) || (c && c.id) || '';
+}
+
+/* 这帖里对方的回复数 = 已有的（带引用条的逐条回复）+ 还在队列里的 */
+function peerCountInPost(post, skipJobId) {
+  let n = (post.comments || []).filter(x => x.by === 'peer' && x.replyTo).length;
+  (S.peerPending || []).forEach(j => {
+    if (j.id === skipJobId || j.postId !== post.id) return;
+    n += (j.steps || []).length;
+  });
+  return n;
+}
+
+/* 生成一条待发的回复；first=true 时必引你那条 */
+function peerNextStep(target, prev, at, first) {
   const st = S.settings;
-  if (Math.random() * 100 >= (st.postReplyRate || 0)) return;
-  const lo = Math.min(st.postReplyDelayMin, st.postReplyDelayMax);
-  const hi = Math.max(st.postReplyDelayMin, st.postReplyDelayMax);
-  const wait = Math.max(1000, rand(lo, hi) * 1000);
-  setTimeout(() => {
-    const p = (S.posts || []).find(x => x.id === postId);
-    if (!p) return;
-    const cards = pool();
-    if (!cards.length) return;
-    const clamp = (v, d, max) => Math.max(1, Math.min(max, Math.round(Number(v) || d)));
-    const cmin = clamp(st.postReplyCountMin, 1, 5), cmax = Math.max(cmin, clamp(st.postReplyCountMax, cmin, 5));
-    const kmin = clamp(st.postReplyCardsMin, 1, 5), kmax = Math.max(kmin, clamp(st.postReplyCardsMax, kmin, 5));
-    const n = randInt(cmin, cmax);
+  const cards = pool();
+  if (!cards.length) return null;
+  const clamp = (v, d, max) => Math.max(1, Math.min(max, Math.round(Number(v) || d)));
+  const kmin = clamp(st.postReplyCardsMin, 1, 5);
+  const kmax = Math.max(kmin, clamp(st.postReplyCardsMax, kmin, 5));
+  const lo = Math.max(1, Math.min(Number(st.postReplyDelayMin) || 4, Number(st.postReplyDelayMax) || 12));
+  const hi = Math.max(lo, Math.max(Number(st.postReplyDelayMin) || 4, Number(st.postReplyDelayMax) || 12));
+
+  const k = randInt(kmin, kmax);
+  const text = sampleCards(cards, k).map(c => c.text.replace(/\s+$/, '')).join(' ');
+  let quote = null;
+  if (first || !prev) {
+    quote = { id: target.id, text: target.text, by: target.by || 'me' };      /* 第一条：引你 */
+  } else {
+    const r = Math.random();
+    if (r < 0.20) quote = { id: prev.id, text: prev.text, by: 'peer' };       /* 20% 引自己上一句 */
+    else if (r < 0.65) quote = null;                                          /* 45% 不引用 */
+    else quote = { id: target.id, text: target.text, by: target.by || 'me' }; /* 35% 继续接你同一条 */
+  }
+  const delayMs = Math.round(rand(lo, hi) * 1000);
+  return {
+    id: uid(),
+    due: Math.round(at + delayMs),
+    delayMs,
+    text,
+    quoteId: quote ? quote.id : null,
+    quoteText: quote ? quote.text : '',
+    quoteBy: quote ? quote.by : null
+  };
+}
+
+function peerMakeJob(post, target, n) {
+  const steps = [];
+  let prev = null, at = Date.now();
+  for (let i = 0; i < n; i++) {
+    const s = peerNextStep(target, prev, at, i === 0);
+    if (!s) break;
+    at = s.due;
+    steps.push(s);
+    prev = s;
+  }
+  if (!steps.length) return null;
+  return {
+    id: uid(), postId: post.id, root: target.root || target.id, targetId: target.id,
+    madeAt: Date.now(), topped: false, steps
+  };
+}
+
+function peerPushJob(job) {
+  if (!job) return;
+  S.peerPending = S.peerPending || [];
+  S.peerPending.push(job);
+  save();
+  peerArmJob();
+}
+
+let peerJobTimer = null;
+let peerFiring = false;
+
+function peerArmJob() {
+  clearTimeout(peerJobTimer); peerJobTimer = null;
+  let next = Infinity;
+  (S.peerPending || []).forEach(j => (j.steps || []).forEach(s => { if (s.due < next) next = s.due; }));
+  if (next === Infinity) return;
+  const wait = Math.max(200, Math.min(30000, next - Date.now()));
+  peerJobTimer = setTimeout(() => { peerFireJob(); }, wait);
+}
+
+/* 一轮说完：30% 再补 1 条（只补一次；满了就不补） */
+function peerTopUp(job, post) {
+  if (job.topped) return;
+  job.topped = true;
+  if (peerCountInPost(post, job.id) >= PEER_REPLY_CAP) return;
+  if (Math.random() >= 0.30) return;
+  const target = (post.comments || []).find(c => c.id === job.targetId);
+  if (!target) return;
+  const last = (post.comments || []).filter(c => c.by === 'peer' && c.replyTo).slice(-1)[0];
+  const s = peerNextStep(target, last ? { id: last.id, text: last.text } : null, Date.now(), false);
+  if (!s) return;
+  job.steps = [s];
+}
+
+function peerCommentOf(job, s) {
+  return {
+    id: s.id, text: s.text, ts: s.due, by: 'peer',
+    replyTo: s.quoteId || null, root: job.root,
+    quoteText: s.quoteText || '', quoteBy: s.quoteBy || 'me'
+  };
+}
+
+/* 到点落地；返回落地了几条 */
+function peerFireJob() {
+  if (peerFiring) return 0;
+  peerFiring = true;
+  const now = Date.now();
+  let fired = 0;
+  const touched = new Set();
+  const jobs = (S.peerPending || []);
+  jobs.forEach(job => {
+    const p = (S.posts || []).find(x => x.id === job.postId);
+    if (!p) { job.dead = true; return; }                       /* 帖子没了：整条作废 */
     p.comments = p.comments || [];
-    for (let i = 0; i < n; i++) {
-      const k = randInt(kmin, kmax);
-      const text = sampleCards(cards, k).map(c => c.text.replace(/\s+$/, '')).join(' ');
-      p.comments.push({ id: uid(), text, ts: Date.now() + i, by: 'peer' });
+    while ((job.steps || []).length && job.steps[0].due <= now) {
+      const s = job.steps[0];
+      if (now - s.due > PEER_JOB_TTL) { job.steps.shift(); continue; }   /* 超过 12 小时：作废 */
+      if (peerCountInPost(p, job.id) >= PEER_REPLY_CAP) { job.steps = []; break; }  /* 每帖 6 条封顶 */
+      job.steps.shift();
+      p.comments.push(peerCommentOf(job, s));
+      fired++;
+      touched.add(p.id);
     }
+    if (!(job.steps || []).length && !job.dead) peerTopUp(job, p);
+  });
+  S.peerPending = jobs.filter(j => !j.dead && (j.steps || []).length);
+
+  if (fired) {
     save();
-    if (CUR === 'peer') renderPeerPanel();
+    touched.forEach(id => expandedCmt.add(id));                /* 新回复自动展开，能看见 */
+    const onPeer = CUR === 'peer';
+    if (onPeer) renderPeerPanel();
     if (TAB === 'profile') renderProfilePanel();
-    else if (CUR !== 'peer') { S.settings.postDot = true; updateTabDots(); }
-  }, wait);
+    else if (!onPeer) { S.settings.postDot = true; updateTabDots(); save(); }
+  }
+  peerFiring = false;
+  peerArmJob();
+  return fired;
+}
+
+function armCommentReply(postId, parentId) {
+  const st = S.settings;
+  const p = (S.posts || []).find(x => x.id === postId);
+  if (!p) return;
+  p.comments = p.comments || [];
+  /* 没指定回哪条 → 回我最新的一条评论；他也不会回自己的评论 */
+  const parent = parentId ? p.comments.find(c => c.id === parentId) : null;
+  const target = (parent && parent.by !== 'peer') ? parent
+    : p.comments.filter(c => c.by !== 'peer').slice(-1)[0];
+  if (!target) return;
+  if (Math.random() * 100 >= (st.postReplyRate || 0)) return;
+
+  const room = PEER_REPLY_CAP - peerCountInPost(p);
+  if (room <= 0) return;                       /* 这帖已经 6 条：不再接 */
+  const clamp = (v, d, max) => Math.max(1, Math.min(max, Math.round(Number(v) || d)));
+  const cmin = clamp(st.postReplyCountMin, 1, 6), cmax = Math.max(cmin, clamp(st.postReplyCountMax, cmin, 6));
+  const n = Math.min(room, randInt(cmin, cmax));
+  peerPushJob(peerMakeJob(p, target, n));
 }
 
 function openCommentReply(postId, cmtId) {
@@ -3763,13 +4023,16 @@ function openCommentReply(postId, cmtId) {
       if (b.dataset.x === '1') {
         const t = ta.value.trim();
         if (t) {
-          p.comments.push({ id: uid(), text: t, ts: Date.now(), by: 'me',
-            replyTo: c.id, quoteText: c.text, quoteBy: c.by || 'me' });
+          const nid = uid();
+          p.comments.push({ id: nid, text: t, ts: Date.now(), by: 'me',
+            replyTo: c.id, root: c.root || cmtRootId(p.comments, c),
+            quoteText: c.text, quoteBy: c.by || 'me' });
           expandedCmt.add(p.id);
           save(); closeSheet();
           if (CUR === 'peer') renderPeerPanel();
           else if (TAB === 'profile') renderProfilePanel();
           toast('已回复');
+          armCommentReply(p.id, nid);
           return;
         }
       }
@@ -3797,13 +4060,14 @@ function openComments(id) {
       if (b.dataset.x === '1') {
         const t = ta.value.trim();
         if (t) {
-          p.comments.push({ id: uid(), text: t, ts: Date.now() });
+          const nid = uid();
+          p.comments.push({ id: nid, text: t, ts: Date.now(), by: 'me', root: nid });
           expandedCmt.add(p.id);  /* 展开回复区，保证刚发的评论看得见 */
           save();
           /* 在对方主页评论时重画对方主页，否则看不到新评论 */
           if (CUR === 'peer') renderPeerPanel(); else renderProfilePanel();
           toast('已评论');
-          armCommentReply(p.id);
+          armCommentReply(p.id, nid);
         }
       }
       closeSheet();
@@ -3917,6 +4181,7 @@ function openProfileEditor(kind) {
           const key = k === 'peer' ? 'peer.av' : 'me.av';
           await putMedia(key, url);
           who.avatar = key;
+          await saveAvatarThumb(key, url);   /* 96px 缩略图：气泡/列表头像秒出 */
         }
         syncIdentity();
         openProfileEditor(k);
@@ -4281,10 +4546,18 @@ function renderChatView() {
 }
 PAGE_RENDER.chat = renderChatView;
 
-function rowHtml(m) {
-  const st = S.settings;
+/* 引用内容：文字展示文字；表情 / 图片展示 26×26 缩略图 */
+function quoteHtml(q) {
+  if (!q) return '';
+  const key = q.sticker || q.img || q.key || '';
+  const src = key ? MEDIA[key] : '';
+  if (src) return `<span class="quote q-sticker"><img class="q-thumb" src="${src}" alt="" /></span>`;
+  return q.text ? `<span class="quote">${esc(q.text)}</span>` : '';
+}
+
+function rowHtml(m) {  const st = S.settings;
   const mine = m.role === 'me';
-  if (m.recalled) return `<div class="sysline">${mine ? '你' : '对方'}撤回了一条消息</div>`;
+  if (m.recalled) return `<div class="sysline" data-id="${m.id}">${mine ? '你' : '对方'}撤回了一条消息</div>`;
   if (m.role === 'system') {
     /* 只在聊天界面补：14:03 已拒绝 视频通话 响铃 3 秒。m.text 本身不动，时间轴 / 通话记录读的就是它 */
     const at = m.callAt ? callClock(m.callAt) + ' ' : '';
@@ -4306,7 +4579,7 @@ function rowHtml(m) {
   const meta = metaParts ? `<div class="bmeta">${metaParts}</div>` : '';
   const body = (m.sticker
     ? `<div class="bub bub-sticker">${MEDIA[m.sticker] ? `<img src="${MEDIA[m.sticker]}" alt="">` : ''}</div>`
-    : `<div class="bub">${m.quote ? `<span class="quote">${esc(m.quote.text)}</span>` : ''}${esc(m.text)}</div>`) + meta;
+    : `<div class="bub">${quoteHtml(m.quote)}${esc(m.text)}</div>`) + meta;
   const avHtml = st.showAvatar === false ? '' : `<div class="av${av ? '' : ' av-txt'}"${av ? ` style="background-image:url('${av}')"` : ''}>${av ? '' : initial}</div>`;
   if (m.survey) {
     return `<div class="row ${mine ? 'me' : 'you'}" data-id="${m.id}">
@@ -4342,6 +4615,52 @@ function renderMsgs(force) {
   box.innerHTML = S.messages.map(rowHtml).join('') + (typing ? typingHtml() : '');
   if (atBottom) box.scrollTop = box.scrollHeight;
   forceScroll = false;
+}
+
+/* ---------- 增量更新：发消息 / 收消息只动一条，不再整屏重建 ---------- */
+function appendMsgRow(m, opts) {
+  const box = $('#msgs');
+  if (!box || !m || CUR !== 'chat') return null;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = rowHtml(m);
+  const el = tmp.firstElementChild;
+  if (!el) return null;
+  const t = box.querySelector('.typing');
+  if (t) box.insertBefore(el, t); else box.appendChild(el);
+  if (!opts || opts.scroll !== false) box.scrollTop = box.scrollHeight;
+  return el;
+}
+
+/* 只重渲染一条（已读回执 / 已读不回等状态变化） */
+function patchMsgRow(id) {
+  const box = $('#msgs');
+  if (!box || CUR !== 'chat') return false;
+  const m = S.messages.find(x => x.id === id);
+  if (!m) return false;
+  const old = box.querySelector('[data-id="' + id + '"]');
+  if (!old) { renderMsgs(); return true; }  /* 结构对不上就退回全量，保证正确性 */
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = rowHtml(m);
+  const el = tmp.firstElementChild;
+  if (!el) return false;
+  old.replaceWith(el);
+  if (nearBottom) box.scrollTop = box.scrollHeight;
+  return true;
+}
+
+/* 打字状态：只插 / 删一个 .typing 节点，不碰已有消息 */
+function showTypingRow() {
+  const box = $('#msgs');
+  if (!box || CUR !== 'chat' || box.querySelector('.typing')) return;
+  box.insertAdjacentHTML('beforeend', typingHtml());
+  box.scrollTop = box.scrollHeight;
+}
+function hideTypingRow() {
+  const box = $('#msgs');
+  if (!box) return;
+  const t = box.querySelector('.typing');
+  if (t) t.remove();
 }
 
 /* 站内提示：页头下方一个毛玻璃小胶囊，2.6 秒后自行消失；点它进聊天 */
@@ -4389,7 +4708,7 @@ function pushMsg(m) {
       msg.read = true;
       msg.readTs = Date.now();
       save();
-      if (CUR === 'chat') renderMsgs();
+      if (CUR === 'chat') patchMsgRow(msg.id);
     }, rand(1500, 5200));
   }
 }
@@ -4409,10 +4728,14 @@ function msgStateText(m) {
 }
 
 function addPeerMsg(text, extra) {
-  S.messages.forEach(m => { if (m.role === 'me') m.read = true; });
-  pushMsg(Object.assign({ id: uid(), role: 'peer', text, ts: Date.now() }, extra || {}));
+  /* 对方一来消息，我之前发的都算已读：只刷那几行，不全量重绘 */
+  const flipped = [];
+  S.messages.forEach(m => { if (m.role === 'me' && !m.read) { m.read = true; flipped.push(m.id); } });
+  const msg = Object.assign({ id: uid(), role: 'peer', text, ts: Date.now() }, extra || {});
+  pushMsg(msg);
   if (CUR === 'chat') S.lastSeen = Date.now();
-  renderMsgs();
+  appendMsgRow(msg);
+  flipped.slice(-8).forEach(id => patchMsgRow(id));
   renderChats();
   updateTabDots();
   notifyIfNeeded(text);
@@ -4425,7 +4748,8 @@ function addPeerMsg(text, extra) {
 
 /* ===== 问卷：我出题，对方作答 ===== */
 let svDraft = { mode: 'single', text: '', opts: ['', ''] };
-const svPending = {};   /* 还没作答的问卷：id → 预定时间 */
+/* 待作答不再是内存里的 setTimeout，而是写进消息本身：m.survey.dueAt */
+const SV_GAP = 700;     /* 过期积压时，每 0.7 秒补一条，不一次性冒出来 */
 const SV_MAX_OPT = 6;
 const SV_NUM = ['一', '二', '三', '四', '五', '六'];
 
@@ -4516,32 +4840,69 @@ function publishSurvey() {
   pushMsg(m);
   S.lastSeen = Math.max(S.lastSeen || 0, m.ts);
   save();
-  renderMsgs(); renderChats(); updateTabDots();
+  appendMsgRow(m); renderChats(); updateTabDots();
   closeSheet();
   toast('已发出');
   scheduleSurveyAnswer(m.id);
 }
 
-/* 对方不一定紧接着回：45 秒到 5 分钟之间随手挑一个点 */
+/* 对方不一定紧接着回：按设置挑 1–5 分钟（默认）后的一个点，写进 m.survey.dueAt
+   这样刷新 / 关页 / 切后台回来都不会丢；也不受「主动发消息」开关影响 */
+function surveyPending() {
+  return (S.messages || []).filter(m => m.survey && !m.survey.answers && m.survey.dueAt);
+}
+
 function scheduleSurveyAnswer(id) {
+  const m = S.messages.find(x => x.id === id);
+  if (!m || !m.survey) return;
   const st = S.settings;
   const lo = Math.max(1, Math.min(30, Number(st.surveyWaitMin) || 1));
   const hi = Math.max(lo, Math.min(60, Number(st.surveyWaitMax) || 5));
   const wait = Math.round((lo + Math.random() * (hi - lo)) * 60000);
-  svPending[id] = Date.now() + wait;
-  setTimeout(() => {
-    const m = S.messages.find(x => x.id === id);
-    delete svPending[id];
-    if (!m || !m.survey || m.survey.answeredAt) return;
-    ensurePeerOnline();
-    finishSurveyReply(id);
-  }, wait);
+  m.survey.dueAt = Date.now() + wait;
+  save();
+  armSurveyQueue();
+}
+
+let svTimer = null;
+let svFlushTimer = null;
+
+/* 只等最近的那一条；不在这里判断 proactiveOn，问卷作答自成一队 */
+function armSurveyQueue() {
+  clearTimeout(svTimer); svTimer = null;
+  const pend = surveyPending();
+  if (!pend.length) return;
+  let next = Infinity;
+  pend.forEach(m => { if (m.survey.dueAt < next) next = m.survey.dueAt; });
+  const wait = Math.max(150, Math.min(30000, next - Date.now()));
+  svTimer = setTimeout(() => { flushSurveyQueue(); }, wait);
+}
+
+/* 到点的逐条发；已经积压的按 SV_GAP 间隔补发 */
+function flushSurveyQueue() {
+  if (svFlushTimer) return;            /* 正在补发中，不重复排 */
+  const pick1 = () => surveyPending()
+    .filter(m => m.survey.dueAt <= Date.now())
+    .sort((a, b) => a.survey.dueAt - b.survey.dueAt)[0];
+  if (!pick1()) { armSurveyQueue(); return; }
+  const step = () => {
+    const next = pick1();
+    if (!next) { svFlushTimer = null; armSurveyQueue(); return; }
+    deliverSurveyAnswer(next);
+    svFlushTimer = setTimeout(step, SV_GAP);
+  };
+  svFlushTimer = setTimeout(step, 0);
 }
 
 function finishSurveyReply(id) {
-  delete svPending[id];
   const m = S.messages.find(x => x.id === id);
-  if (!m || !m.survey || m.survey.answeredAt) return;
+  if (!m) return;
+  deliverSurveyAnswer(m);
+}
+
+function deliverSurveyAnswer(m) {
+  if (!m || !m.survey || m.survey.answeredAt || m.survey.answers) return;
+  delete m.survey.dueAt;
   const qs = m.survey.qs || [];
   const answers = qs.map(q => {
     const n = q.opts.length;
@@ -4559,6 +4920,7 @@ function finishSurveyReply(id) {
   });
   const cards = pool();
   const remark = cards.length ? pick(cards).text.replace(/\s+$/, '') : '';
+  ensurePeerOnline();
   m.survey.answeredAt = Date.now();
   save();
   addPeerMsg('[问卷]', { survey: Object.assign({}, m.survey, { answers, remark, of: m.id }) });
@@ -4765,13 +5127,13 @@ function stepDeliver(seq, i) {
   }
 }
 
-function showTyping() { typing = true; setPeerStatus('正在输入…'); renderMsgs(); }
+function showTyping() { typing = true; setPeerStatus('正在输入…'); showTypingRow(); }
 function hideTyping() {
   typing = false;
   const t2 = (window.tlPeerState ? tlPeerState() : { online:true, text:'在线' });
   setPeerStatus(t2.text);
   const el = $('#peerStatus'); if (el) el.classList.toggle('off', !t2.online);
-  renderMsgs();
+  hideTypingRow();
 }
 function setPeerStatus(t) { const el = $('#peerStatus'); if (el) el.textContent = t; }
 
@@ -4799,7 +5161,7 @@ function armProactive() {
     const s2 = S.settings;
     if (!s2.proactiveOn && !s2.proactiveCallOn) return;
     /* 还有问卷在等作答：这一轮主动消息直接跳过，不与问卷撞车 */
-    if (Object.keys(svPending).length) { armProactive(); return; }
+    if (surveyPending().length) { armProactive(); return; }
     const wantCall = s2.proactiveCallOn && Math.random() * 100 < s2.proactiveCallRate;
     if (wantCall) {
       /* 对方来电：语音 / 视频 各 50% */
@@ -4947,7 +5309,10 @@ function sendMsg() {
   const ta = $('#input');
   const t = ta.value.trim();
   if (!t) return;
-  const q = pendingQuote ? { text: pendingQuote.text.slice(0, 60) } : null;
+  const q = pendingQuote
+    ? (pendingQuote.sticker ? { text: pendingQuote.text || '[表情]', sticker: pendingQuote.sticker }
+      : { text: pendingQuote.text.slice(0, 60) })
+    : null;
 
   /* 对方离线时发消息：平时 80% 立刻回来（先变在线、再回复），凌晨 01–07 降到 50%；没回来的挂着未读 */
   let hold = false;
@@ -4965,13 +5330,13 @@ function sendMsg() {
     }
   } catch (e) { }
 
-  pushMsg({ id: uid(), role: 'me', text: t, ts: Date.now(), read: false, holdRead: hold, quote: q });
+  const mine = { id: uid(), role: 'me', text: t, ts: Date.now(), read: false, holdRead: hold, quote: q };
+  pushMsg(mine);
   ta.value = ''; autoGrow();
   toggleMic();
   clearQuote();
   closePanels();
-  forceScroll = true;
-  renderMsgs();
+  appendMsgRow(mine);
   renderChats();
   playSendSound();
   if (!hold) triggerReply({});
@@ -5100,9 +5465,9 @@ async function deleteSticker(id) {
 function sendSticker(sid) {
   const s = (S.stickers || []).find(x => x.id === sid);
   if (!s) return;
-  pushMsg({ id: uid(), role: 'me', text: '[表情]', sticker: 'sticker:' + s.id, ts: Date.now(), read: false });
-  forceScroll = true;
-  renderMsgs();
+  const m = { id: uid(), role: 'me', text: '[表情]', sticker: 'sticker:' + s.id, ts: Date.now(), read: false };
+  pushMsg(m);
+  appendMsgRow(m);
   playSendSound();
   triggerReply({});
 }
@@ -5240,7 +5605,11 @@ function callClock(ts) {
 function callRingSec() {
   return Math.max(1, Math.round((Date.now() - (Call.ringStart || Call.ts || Date.now())) / 1000));
 }
-function sysLine(text, extra) { pushMsg(Object.assign({ id: uid(), role: 'system', text, ts: Date.now() }, extra || {})); renderMsgs(); }
+function sysLine(text, extra) {
+  const m = Object.assign({ id: uid(), role: 'system', text, ts: Date.now() }, extra || {});
+  pushMsg(m);
+  appendMsgRow(m);
+}
 
 function stopRing() { if (Call.ring) { clearInterval(Call.ring); Call.ring = null; } }
 function startRing() {
@@ -5492,16 +5861,25 @@ function recallMsg(m) {
   m.recalled = true;
   m.text = '';
   m.quote = null;
-  save(); renderMsgs();
+  save();
+  if (!patchMsgRow(m.id)) renderMsgs();
   toast('已撤回');
 }
 
 function setQuote(m) {
-  pendingQuote = { text: m.text, role: m.role };
+  const key = m.sticker || '';
+  const src = key ? MEDIA[key] : '';
+  pendingQuote = { text: m.text || '', role: m.role, sticker: src ? key : null };
   const bar = $('#quoteBar');
   bar.classList.remove('hidden');
   bar.querySelector('.qb-who').textContent = (m.role === 'me' ? S.me.name : peerLabel()) + '：';
-  bar.querySelector('.qb-text').textContent = m.text.length > 60 ? m.text.slice(0, 60) + '…' : m.text;
+  const tEl = bar.querySelector('.qb-text');
+  if (src) {
+    /* 引用的是表情 / 图片：直接在引用条里放缩略图 */
+    tEl.innerHTML = `<img class="q-thumb" src="${src}" alt="" />`;
+  } else {
+    tEl.textContent = m.text.length > 60 ? m.text.slice(0, 60) + '…' : m.text;
+  }
   setTimeout(() => $('#input').focus(), 80);
 }
 
@@ -5670,6 +6048,16 @@ function ensureCat(name) {
   return c;
 }
 
+/* 批量添加：只按行拆，整批全部放进同一个分组（不再认【分组】） */
+function splitCards(text, catId) {
+  const cat = catId || 'default';
+  return String(text || '').split(/\r?\n/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(t => ({ catId: cat, text: t }));
+}
+
+/* txt 导入专用：认【分组名】切分组；批量添加已经不再走这里 */
 function parseCards(text, defaultCatId) {
   let cur = defaultCatId || 'default';
   const out = [];
@@ -5850,9 +6238,9 @@ function openAddSheet(presetCat) {
   openSheet(`
     <div class="m-blk">
       <h4>添加字卡</h4>
-      <div class="m-desc">一行一张；【分组名】切换分组</div>
-      <textarea class="m-ta" style="margin-top:12px;min-height:130px" placeholder="好呀。\n【在意的人】\n我在。\n你先说。"></textarea>
-      <div class="m-field"><span>默认分组</span><select id="acCat">${cats}</select></div>
+      <div class="m-desc">一行一张，自动去重</div>
+      <textarea class="m-ta" style="margin-top:12px;min-height:130px" placeholder=""></textarea>
+      <div class="m-field"><span>分组</span><select id="acCat">${cats}</select></div>
     </div>
     <button class="m-row" data-x="1"><span class="sp">添加</span></button>
     <button class="m-row cancel" data-x="0">取消</button>`, el => {
@@ -5864,7 +6252,7 @@ function openAddSheet(presetCat) {
       if (b.dataset.x === '1') {
         const txt = ta.value;
         const def = el.querySelector('#acCat').value;
-        const r = addCardEntries(parseCards(txt, def));
+        const r = addCardEntries(splitCards(txt, def));
         toast(r.added ? `新增 ${r.added} 张${r.dup ? `，去重 ${r.dup}` : ''}` : '没有新内容');
       }
       closeSheet();
@@ -6218,6 +6606,7 @@ const SETTINGS_CATS = [
   { id: 'notify', name: '通知', desc: '系统通知' }
 ];
 const BLOCK_CAT = {
+  '主题': 'appearance',
   '字体与排版': 'appearance', '气泡与背景': 'appearance', '开场动画': 'appearance',
   '身份': 'appearance', '我的': 'appearance', '对方': 'appearance', '显示': 'appearance',
   '时间与已读': 'dialog', '引用': 'dialog', '回复构成': 'dialog',
@@ -6444,7 +6833,7 @@ function renderSettings() {
   </div>`;
 
   if (SETTINGS_VIEW === 'appearance') {
-    html += `<div class="sec" style="margin-top:4px"><div class="sec-title">效果预览</div>
+    html += `<div class="sec"><div class="sec-title">效果预览</div>
       <div class="pv">
         <div class="row you">${pvAvatar(S.peer)}<div class="stack"><div class="bub">今天怎么样</div></div></div>
         <div class="row me">${pvAvatar(S.me)}<div class="stack"><div class="bub"><span class="quote">今天怎么样</span>还不错</div></div></div>
@@ -6766,8 +7155,8 @@ function bindSettings() {
       const f = await pickFile('image/*');
       if (!f) return;
       const url = await fileToImage(f, 320, true);
-      if (parts[1] === 'me') { await putMedia('me.av', url); S.me.avatar = 'me.av'; }
-      else if (parts[1] === 'peer') { await putMedia('peer.av', url); S.peer.avatar = 'peer.av'; }
+      if (parts[1] === 'me') { await putMedia('me.av', url); S.me.avatar = 'me.av'; await saveAvatarThumb('me.av', url); }
+      else if (parts[1] === 'peer') { await putMedia('peer.av', url); S.peer.avatar = 'peer.av'; await saveAvatarThumb('peer.av', url); }
       syncIdentity(); renderSettings();
       return;
     }
@@ -7252,7 +7641,13 @@ async function resetAll() {
   (S.posts || []).forEach(p => { p.by = (p.by === 'peer') ? 'peer' : 'me'; });
   /* 图片/音效（IndexedDB）推迟到开场动画之后再读，避免和入场动画抢主线程造成卡顿 */
   const loadMedia = () => migrateMediaDb().catch(() => { }).then(() => Media.all())
-    .then(m => { MEDIA = m || {}; refreshShell(); if (CUR && PAGE_RENDER[CUR]) PAGE_RENDER[CUR](); })
+    .then(m => {
+      MEDIA = m || {};
+      refreshShell();
+      if (CUR && PAGE_RENDER[CUR]) PAGE_RENDER[CUR]();
+      /* 老数据的头像补 96px 缩略图；补完自己会重绘一次 */
+      ensureAvatarThumbs().catch(() => { });
+    })
     .catch(() => { MEDIA = {}; });
   if (S.settings.introOn) setTimeout(loadMedia, 2000); else loadMedia();
 
@@ -7310,6 +7705,11 @@ async function resetAll() {
     }
     refreshShell();
     updateTabDots();
+    /* 回前台：把睡眠/切后台期间到期的评论回复补上 */
+    try { peerFireJob(); } catch (e) { }
+    peerArmJob();
+    try { flushSurveyQueue(); } catch (e) { }
+    armSurveyQueue();
     if (S.settings.keepAlive) startKeepAlive();
     if (CUR && PAGE_RENDER[CUR]) PAGE_RENDER[CUR]();
   });
@@ -7323,6 +7723,19 @@ async function resetAll() {
   try { const n = sanitizeData(); if (n) console.log('[自检] 修正了', n, '处异常数据'); } catch (e) { }
   armProactive();
   armPeerPost();
+  /* 评论区待回：启动时先把过期的补上，再排下一次（队列制 job） */
+  try { peerFireJob(); } catch (e) { }
+  peerArmJob();
+  /* 问卷待作答：同样先补过期的（每条间隔 0.7s），再排下一次 */
+  try { flushSurveyQueue(); } catch (e) { }
+  armSurveyQueue();
+  /* 兜底心跳：切后台/睡眠回来、多窗口落地不齐时，4 秒内一定到位 */
+  setInterval(() => {
+    try { peerFireJob(); } catch (e) { }
+    peerArmJob();
+    try { flushSurveyQueue(); } catch (e) { }
+    armSurveyQueue();
+  }, 4000);
 
   document.addEventListener('pointerdown', () => { try { ac(); } catch (e) { } if (S.settings.keepAlive) startKeepAlive(); }, { once: true });
 })();
