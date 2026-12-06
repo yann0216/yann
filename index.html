@@ -2730,9 +2730,9 @@ html[data-theme="dark"] .pc-row .arr{color:#5C5C68!important}
 /* 相册大图（iOS 查看器） */
 #albumView{background:#000}
 #albumView .av-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 6px}
-#albumView .av-bar .icon-btn{background:rgba(255,255,255,.12);color:#fff;width:32px;height:32px;border-radius:50%;
-  font-size:17px;display:grid;place-items:center}
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px}
+#albumView .av-bar .icon-btn{background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:50%;
+  font-size:18px;display:grid;place-items:center}
 #albumView .av-stage{flex:1;display:grid;place-items:center;padding:0 8px;min-height:0}
 #albumView .av-stage img{width:100%;height:100%;object-fit:contain;display:block}
 #albumView .av-strip{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;padding:2px 14px 8px;scrollbar-width:none}
@@ -3229,7 +3229,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v142';
+const APP_VER = 'v143';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
