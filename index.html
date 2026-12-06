@@ -2741,8 +2741,11 @@ html[data-theme="dark"] .pc-row .arr{color:#5C5C68!important}
   border:2px solid transparent;padding:0;background:#1E1E25}
 #albumView .av-strip button.on{border-color:#FFFFFF!important}
 #albumView .av-strip img{width:100%;height:100%;object-fit:cover;display:block}
+/* 底部实心栏（苹果照片那种，不是浮在照片上的透明层） */
+#albumView .av-bottom{flex:0 0 auto;background:#0A0A0C;border-top:1px solid rgba(255,255,255,.09);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px))}
 #albumView .av-tools{flex:0 0 auto;display:flex;align-items:center;justify-content:space-around;
-  padding:6px 34px calc(env(safe-area-inset-bottom,0px) + 16px)}
+  padding:4px 34px 12px}
 #albumView .av-tool{width:46px;height:46px;border:none;background:none;color:#fff;display:grid;place-items:center;
   border-radius:50%;padding:0}
 #albumView .av-tool:active{background:rgba(255,255,255,.1)}
@@ -2905,7 +2908,7 @@ try{
   <section class="panel" id="p-album">
     <header class="tt">
       <button class="nav-btn" data-drawer-open aria-label="导航"></button>
-      <div class="tt-title">相册</div>
+      <div class="tt-title">Album</div>
       <div class="al-acts">
         <button class="al-add" id="alAdd" aria-label="添加照片">＋</button>
         <button class="al-edit" id="alEdit">编辑</button>
@@ -2925,17 +2928,19 @@ try{
       <button class="icon-btn" id="avBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     </div>
     <div class="av-stage"><img id="avImg" alt=""></div>
-    <div class="av-strip" id="avStrip"></div>
-    <div class="av-tools">
-      <button class="av-tool" id="avShare" aria-label="另存">
-        <svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5L12 3.5l4 4"/><path d="M5 13v6.5h14V13"/></svg>
-      </button>
-      <button class="av-tool" id="avInfo" aria-label="信息">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 10.6v5.4M12 7.8v.2"/></svg>
-      </button>
-      <button class="av-tool del" id="avDel" aria-label="删除">
-        <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>
-      </button>
+    <div class="av-bottom">
+      <div class="av-strip" id="avStrip"></div>
+      <div class="av-tools">
+        <button class="av-tool" id="avShare" aria-label="另存">
+          <svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7.5L12 3.5l4 4"/><path d="M5 13v6.5h14V13"/></svg>
+        </button>
+        <button class="av-tool" id="avInfo" aria-label="信息">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 10.6v5.4M12 7.8v.2"/></svg>
+        </button>
+        <button class="av-tool del" id="avDel" aria-label="删除">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -3224,7 +3229,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v140';
+const APP_VER = 'v142';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3255,7 +3260,7 @@ function defaultState() {
       postCommentRate: 65, postLikeRate: 75, postSaveRate: 35,
       peerPostOn: true, peerPostRate: 70, peerPostMin: 60, peerPostMax: 180,
       postCardsMin: 1, postCardsMax: 2, postUnit: 'min',
-      albumSaveRate: 55, albumSendRate: 12, albumPostRate: 40,
+      albumSaveRate: 55, albumSendRate: 12, albumPostRate: 40, albumPostSaveRate: 45,
       postReplyRate: 60, postReplyDelayMin: 8, postReplyDelayMax: 28,
       postReplyCardsMin: 1, postReplyCardsMax: 1, postReplyCountMin: 1, postReplyCountMax: 2,
       peerMentionOn: true, peerMentionRate: 30,
@@ -4543,6 +4548,7 @@ async function publishCompose() {
   for (const dataUrl of composeImgs) {
     const k = 'postimg:' + uid();
     await putMedia(k, dataUrl);
+    MEDIA[k] = dataUrl;          /* 刚发的图先在内存里可用，否则相册/帖子渲染会读到空 */
     keys.push(k);
   }
   S.posts = S.posts || [];
@@ -4564,6 +4570,21 @@ async function publishCompose() {
   if (composeRepost) post.repostOf = composeRepost;
   composeRepost = null;
   S.posts.push(post);
+  /* 他有机会把动态里的照片存进相册（独立概率，跟聊天里那个不共用） */
+  if (keys.length) {
+    const psr = Number(S.settings.albumPostSaveRate);
+    const rate = isNaN(psr) ? 45 : psr;
+    S.peerAlbum = S.peerAlbum || [];
+    keys.forEach(k => {
+      if (Math.random() * 100 >= rate) return;
+      const src = MEDIA[k];
+      if (!src) return;
+      const akey = 'album:' + uid();
+      MEDIA[akey] = src;
+      putMedia(akey, src).catch(() => { });
+      S.peerAlbum.push({ id: uid(), key: akey, ts: Date.now(), by: 'peer' });
+    });
+  }
   save();
   go(null);
   setTab('profile');
@@ -6445,14 +6466,6 @@ function maybePeerSavePhoto(chatKey) {
   S.peerAlbum = S.peerAlbum || [];
   S.peerAlbum.push({ id: uid(), key: akey, ts: Date.now(), by: 'peer' });
   save();
-  const delay = Math.round(rand(1500, 3200));
-  setTimeout(() => {
-    const m = { id: uid(), role: 'system', text: '他保存了这张照片', ts: Date.now() };
-    pushMsg(m);
-    if (CUR === 'chat') appendMsgRow(m);
-    else { S.settings.postDot = true; try { updateTabDots(); } catch (e) { } }
-    save();
-  }, delay);
 }
 
 function openImageView(src, meta) {
@@ -8074,7 +8087,8 @@ function renderSettings() {
     rowRange('他保存照片', 'settings.albumSaveRate', 0, 100, 5, st.albumSaveRate === undefined ? 55 : st.albumSaveRate, '%')
   ].join(''));
   html += block('动态配图', [
-    rowRange('发动态带照片', 'settings.albumPostRate', 0, 100, 5, st.albumPostRate === undefined ? 40 : st.albumPostRate, '%')
+    rowRange('发动态带照片', 'settings.albumPostRate', 0, 100, 5, st.albumPostRate === undefined ? 40 : st.albumPostRate, '%'),
+    rowRange('他保存动态照片', 'settings.albumPostSaveRate', 0, 100, 5, st.albumPostSaveRate === undefined ? 45 : st.albumPostSaveRate, '%')
   ].join(''));
   html += block('主页回复', [
     rowRange('对方评论概率', 'settings.postCommentRate', 0, 100, 5, st.postCommentRate, '%'),
