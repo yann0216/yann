@@ -15,17 +15,12 @@
 /* 首帧之前就把主题/背景定下来（必须放在 head 里，否则会先按浅色画一帧，看起来就是“闪一下”） */
 try{
   var __raw = localStorage.getItem('yann.v1') || localStorage.getItem('duibai.v3') || '';
-  var __th = 'auto', __j = null;
-  if (__raw) { try { __j = JSON.parse(__raw); __th = (__j && __j.settings && __j.settings.theme) || 'auto'; } catch (e) { } }
-  /* 深色模式已停用：一律浅色（代码保留，需要时把这一行改回去即可） */
-  var __dark = false;
-  if (__dark) document.documentElement.dataset.theme = 'dark';
-  /* 首帧就是主题色（开屏也用主题色，和退出封面一致，快照就对得上） */
-  document.documentElement.style.backgroundColor = __dark ? '#0B0B0E' : '#FAFAFA';
-  /* color-scheme 会让浏览器/WebView 把首帧画布就画成深色，而不是先白一下 */
-  document.documentElement.style.colorScheme = __dark ? 'dark' : 'light';
+  var __j = null;
+  if (__raw) { try { __j = JSON.parse(__raw); } catch (e) { } }
+  document.documentElement.style.backgroundColor = '#FAFAFA';
+  document.documentElement.style.colorScheme = 'light';
   var __tc = document.querySelector('meta[name=theme-color]');
-  if (__tc) __tc.setAttribute('content', __dark ? '#0B0B0E' : '#FAFAFA');
+  if (__tc) __tc.setAttribute('content', '#FAFAFA');
   document.documentElement.classList.add('booting');
   /* 设置里关了开屏 → 首帧就不让它闪一下 */
   if (__j && __j.settings && __j.settings.introOn === false) document.documentElement.classList.add('no-intro');
@@ -43,12 +38,6 @@ try{
   --fs:15px;--ff:-apple-system,BlinkMacSystemFont,"SF Pro SC","SF Pro Text","PingFang SC","Helvetica Neue","Segoe UI","Microsoft YaHei",sans-serif;--r:18px;
   --sh:0 2px 8px rgba(19,19,23,.035),0 18px 38px -26px rgba(19,19,23,.5);
 }
-[data-theme="dark"]{
-  --bg:#0B0B0E;--bg-a:rgba(11,11,14,.82);--surface:#15151A;--sunken:#1E1E25;
-  --text:#F2F2F4;--text-2:#B0B0B9;--text-3:#66666E;--line:rgba(255,255,255,.075);--line-2:rgba(255,255,255,.045);--bw:1.5px;
-  --bub-you:#1B1B21;--bub-you-t:#F2F2F4;--bub-me:#E6E6E9;--bub-me-t:#131317;--ac:#E6E6E9;
-  --sh:0 2px 8px rgba(0,0,0,.35),0 18px 38px -26px rgba(0,0,0,.9);
-}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none}
 ::-webkit-scrollbar{width:0;height:0;display:none}
 html,body{height:100%;margin:0}
@@ -60,7 +49,6 @@ body::after{
   content:'';position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.03;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-[data-theme="dark"] body::after{mix-blend-mode:screen;opacity:.05}
 button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 button:focus,input:focus,textarea:focus,select:focus{outline:none}
 button:focus-visible{outline:1px solid var(--ac);outline-offset:2px}
@@ -118,7 +106,6 @@ html.no-intro #intro{display:none!important}
 .home-deco{position:absolute;right:-118px;bottom:-132px;width:360px;height:360px;opacity:.06;pointer-events:none}
 .home-deco svg{width:100%;height:100%;color:var(--text);fill:none;stroke:currentColor;stroke-width:.6}
 .home-deco .arc{stroke-width:1.1;opacity:.75}
-[data-theme="dark"] .home-deco{opacity:.1}
 .home-top{padding-left:4px}
 .big-date{font-size:27px;letter-spacing:.03em;line-height:1.2}
 .weekday{margin-top:8px;font-size:12px;letter-spacing:.34em;color:var(--text-3)}
@@ -129,8 +116,7 @@ html.no-intro #intro{display:none!important}
   display:grid;place-items:center;box-shadow:var(--sh);position:relative;overflow:hidden;
   transition:transform .3s cubic-bezier(.32,.72,0,1),box-shadow .3s;
 }
-.tile::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%);pointer-events:none}
-[data-theme="dark"] .tile::before{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,0) 55%)}.tile svg{width:29px;height:29px;stroke:var(--text);fill:none;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.tile::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.5),rgba(255,255,255,0) 55%);pointer-events:none}.tile svg{width:29px;height:29px;stroke:var(--text);fill:none;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
 .app:active .tile{transform:scale(.9)}
 .app-label{font-size:12px;letter-spacing:.14em;color:var(--text-2)}
 .stagger{animation:pop .6s cubic-bezier(.2,.8,.2,1) backwards}
@@ -212,7 +198,6 @@ html.no-intro #intro{display:none!important}
   transition:opacity .16s ease,transform .22s cubic-bezier(.32,.72,0,1),visibility .22s;
 }
 .msg-menu.on{opacity:1;visibility:visible;transform:none}
-[data-theme="dark"] .msg-menu{background:#E6E6E9;color:#131317;border-color:rgba(0,0,0,.07)}
 .msg-menu button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 9px;border-radius:11px;color:inherit;font-size:10px;letter-spacing:.06em;min-width:46px;line-height:1}
 .msg-menu button:active{background:rgba(128,128,128,.22)}
 .msg-menu svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -250,7 +235,6 @@ html.no-intro #intro{display:none!important}
   transition:opacity .16s ease,transform .22s cubic-bezier(.32,.72,0,1),visibility .22s;
 }
 .call-menu.on{opacity:1;visibility:visible;transform:none}
-[data-theme="dark"] .call-menu{background:#E6E6E9;color:#131317;border-color:rgba(0,0,0,.07)}
 .call-menu button{display:flex;align-items:center;gap:10px;padding:11px 15px 11px 13px;border-radius:12px;font-size:13px;letter-spacing:.08em;color:inherit;white-space:nowrap}
 .call-menu button:active{background:rgba(128,128,128,.22)}
 .call-menu svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -310,12 +294,9 @@ html.no-intro #intro{display:none!important}
   animation:pop .34s cubic-bezier(.2,.8,.2,1);
 }
 .call-mini.on{display:flex}
-[data-theme="dark"] .call-mini{background:rgba(230,230,233,.94);color:#131317}
 .call-mini .cm-av{width:30px;height:30px;border-radius:50%;background:#2C2C32 center/cover;display:grid;place-items:center;font-size:12px;color:#B0B0B9;flex:0 0 auto}
-[data-theme="dark"] .call-mini .cm-av{background:#C9C9CF;color:#45454C}
 .call-mini .cm-time{font-size:12.5px;letter-spacing:.12em;font-variant-numeric:tabular-nums;padding:0 2px}
 .call-mini .cm-hang{width:26px;height:26px;border-radius:50%;background:#66666E;display:grid;place-items:center;flex:0 0 auto}
-[data-theme="dark"] .call-mini .cm-hang{background:#8E8E96}
 .call-mini .cm-hang svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.5;stroke-linejoin:round;transform:rotate(135deg)}
 #composer{
   position:relative;z-index:4;display:flex;align-items:flex-end;gap:8px;
@@ -405,22 +386,18 @@ html.no-intro #intro{display:none!important}
 .row-col:last-child{border-bottom:none}
 .row-col .lab{margin-bottom:9px;letter-spacing:.04em;font-size:14px}
 .sw{width:44px;height:26px;border-radius:13px;background:var(--n4);position:relative;flex:0 0 auto;transition:background .25s}
-[data-theme="dark"] .sw{background:#33333d}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .26s cubic-bezier(.32,.72,0,1);box-shadow:0 1px 3px rgba(0,0,0,.22)}
 .sw.on{background:var(--ac)}
 .sw.on::after{transform:translateX(18px)}
-[data-theme="dark"] .sw.on::after{background:#131317}
 .seg{display:flex;background:var(--sunken);border-radius:12px;padding:2px;gap:2px}
 .seg button{padding:5px 10px;border-radius:10px;font-size:12px;letter-spacing:.05em;color:var(--text-2);white-space:nowrap}
 .seg button.on{background:var(--surface);color:var(--text);box-shadow:0 2px 6px -3px rgba(19,19,23,.25)}
-[data-theme="dark"] .seg button.on{background:#2E2E36;color:#F2F2F4;box-shadow:none}
 .fld{
   width:100%;padding:9px 12px;border-radius:13px;border:var(--bw) solid var(--line);background:var(--sunken);
   font-size:13px;text-align:left;
 }
 .fld.num{width:68px;text-align:center}
 .range{width:100%;-webkit-appearance:none;height:3px;border-radius:3px;background:var(--n4);margin:6px 0}
-[data-theme="dark"] .range{background:#33333d}
 .range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid var(--n4);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .val{font-size:12px;color:var(--text-3);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
 .avatar-row{display:flex;align-items:center;gap:10px}
@@ -484,7 +461,6 @@ html.no-intro #intro{display:none!important}
   background:var(--n8);color:#fff;font-size:13px;letter-spacing:.06em;padding:10px 18px;border-radius:999px;
   opacity:0;transition:.3s cubic-bezier(.32,.72,0,1);pointer-events:none;z-index:500;max-width:80vw;text-align:center;
 }
-[data-theme="dark"] #toast{background:#E6E6E9;color:#131317}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* ============================================================
    iOS 7–12 FLAT THEME OVERRIDE
@@ -1443,7 +1419,7 @@ html,body,.bub,.row.you .bub,.row.me .bub,.row-name,.si-name,.peer-name,.lrow,.l
 html{-webkit-text-size-adjust:100%}
 body{overscroll-behavior:none}
 #input,#searchInput{font-size:max(16px,var(--fs))}
-@media (min-width:560px){
+@media (min-width:560px) {
   html,body{background:#E9E9EC}
   #shell,.app-page,#call,#sheetHost,#intro{
     left:0;right:0;margin:0 auto;max-width:430px;
@@ -1453,7 +1429,7 @@ body{overscroll-behavior:none}
   .call-mini{right:calc(50% - 201px)}
   #toast{bottom:90px}
 }
-@media (max-width:400px){
+@media (max-width:400px) {
   .tt-title{font-size:20px}
   .cd{height:80px;padding:14px 16px}
   .cd-num{font-size:30px}
@@ -2130,7 +2106,6 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 /* ================= 抽屉导航 ================= */
 #tabbar{display:none!important}
 .dw-scrim{position:fixed;inset:0;background:rgba(23,23,29,.28);opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:940}
-[data-theme="dark"] .dw-scrim{background:rgba(0,0,0,.52)}
 .dw-scrim.on{opacity:1;pointer-events:auto}
 .dw{position:fixed;left:0;top:0;bottom:0;width:274px;max-width:82vw;background:var(--surface);z-index:941;
   border-radius:0 20px 20px 0;display:flex;flex-direction:column;
@@ -2286,144 +2261,11 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   font-size:12.5px;padding:11px 0;cursor:pointer;color:#5C5C66}
 
 
-/* ---------- 皮肤令牌：浅色保持原值，深色自动切换 ---------- */
+/* ---------- 皮肤令牌（浅色值） ---------- */
 :root{
   --t-surface:#FFFFFF;--t-sunken:#F1F1F4;--t-solid:#1A1A1A;--t-on-solid:#FFFFFF;
   --t-text:#1A1A1A;--t-muted:#8E8E93;--t-line:#E6E6E9;
 }
-html[data-theme="dark"]{
-  --t-surface:#15151A;--t-sunken:#1E1E25;--t-solid:#E6E6E9;--t-on-solid:#131317;
-  --t-text:#F2F2F4;--t-muted:#9A9AA4;--t-line:rgba(255,255,255,.055);
-}
-/* ============================================================
-   夜间模式总覆盖 —— 必须放在样式表最末尾
-   原因：上面有三层「覆盖皮肤」，每层都用 :root 重设了亮色变量，
-   还带一堆 !important。这里用 html[data-theme="dark"] 把它压回来。
-   ============================================================ */
-html[data-theme="dark"]{
-  --n0:#15151A;--n1:#0B0B0E;--n2:#1E1E25;--n3:#2A2A32;--n4:#3A3A44;--n5:#7C7C86;--n6:#B0B0B9;--n7:#E6E6E9;--n8:#F2F2F4;
-  --bg:#0B0B0E;--bg-a:rgba(11,11,14,.86);--surface:#15151A;--sunken:#1E1E25;
-  --text:#F2F2F4;--text-2:#B0B0B9;--text-3:#7C7C86;
-  --line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.055);
-  --bub-you:#1B1B21!important;--bub-you-t:#F2F2F4!important;--bub-me:#4C4C56!important;--bub-me-t:#F2F2F4!important;
-  --ac:#E6E6E9;--accent:#E6E6E9;
-}
-html[data-theme="dark"],html[data-theme="dark"] body{background:#0B0B0E!important;color:#F2F2F4!important}
-html[data-theme="dark"] #shell,html[data-theme="dark"] #chat,html[data-theme="dark"] .app-page,
-html[data-theme="dark"] .panel{background:#0B0B0E!important}
-html[data-theme="dark"] .bar,html[data-theme="dark"] .tt,html[data-theme="dark"] .compose-bar,
-html[data-theme="dark"] .search-bar{background:#0B0B0E!important;border-color:rgba(255,255,255,.07)!important}
-html[data-theme="dark"] .bar svg,html[data-theme="dark"] .icon-btn svg,html[data-theme="dark"] .tt svg{stroke:#B0B0B9!important}
-html[data-theme="dark"] .icon-btn{background:#1E1E25!important;color:#F2F2F4!important}
-html[data-theme="dark"] .icon-btn:active{background:#2A2A32!important}
-html[data-theme="dark"] .peer-name,html[data-theme="dark"] .tt-title,html[data-theme="dark"] .bar-title{color:#F2F2F4!important}
-html[data-theme="dark"] .peer-status,html[data-theme="dark"] .who,html[data-theme="dark"] .meta,
-html[data-theme="dark"] .sysline{color:#7C7C86!important}
-
-/* 消息区 */
-html[data-theme="dark"] #msgs,html[data-theme="dark"] #chatBg,html[data-theme="dark"] .chats-scroll,
-html[data-theme="dark"] .scroll{background:#0B0B0E!important}
-
-/* 气泡 */
-html[data-theme="dark"] .row.you .bub{background:var(--bub-you)!important;color:var(--bub-you-t)!important}
-html[data-theme="dark"] .row.me .bub{background:var(--bub-me)!important;color:var(--bub-me-t)!important}
-html[data-theme="dark"] .typing .bub{background:#1B1B21!important}
-html[data-theme="dark"] .sys{background:#1E1E25!important;color:#7C7C86!important}
-html[data-theme="dark"] .sysline{background:none!important}
-
-/* 输入栏 */
-html[data-theme="dark"] #composer{background:#0B0B0E!important;border-color:rgba(255,255,255,.07)!important}
-html[data-theme="dark"] #input{background:#1E1E25!important;color:#F2F2F4!important}
-html[data-theme="dark"] #input::placeholder{color:#7C7C86!important}
-html[data-theme="dark"] .btn-round{background:#1E1E25!important;color:#F2F2F4!important}
-html[data-theme="dark"] .btn-send{background:#E6E6E9!important;color:#131317!important}
-html[data-theme="dark"] #composer .icon-act{background:#1E1E25!important;color:#F2F2F4!important}
-html[data-theme="dark"] #composer .icon-act svg{stroke:#B0B0B9!important}
-html[data-theme="dark"] #composer .icon-act.send{background:#E6E6E9!important;color:#131317!important}
-html[data-theme="dark"] #composer .icon-act.send svg{stroke:#131317!important}
-html[data-theme="dark"] #composer .pill-btn{background:#1E1E25!important;color:#B0B0B9!important}
-html[data-theme="dark"] .input-pill{background:#1E1E25!important}
-html[data-theme="dark"] #btnSend{background:#E6E6E9!important;color:#131317!important}
-html[data-theme="dark"] #btnSend svg{stroke:#131317!important}
-
-/* 设置 / 数据 / 面板 */
-html[data-theme="dark"] .group,html[data-theme="dark"] .card,html[data-theme="dark"] .data-row,
-html[data-theme="dark"] .row-s{background:transparent!important;color:#F2F2F4!important}
-html[data-theme="dark"] .lab{color:#B0B0B9!important}
-html[data-theme="dark"] .fld,html[data-theme="dark"] .m-ta,html[data-theme="dark"] .m-input{background:#1E1E25!important;color:#F2F2F4!important}
-html[data-theme="dark"] .sw{background:#2A2A32!important}
-html[data-theme="dark"] .sw.on{background:#E6E6E9!important}
-html[data-theme="dark"] .seg{background:#1E1E25!important}
-html[data-theme="dark"] .seg button{color:#B0B0B9!important}
-html[data-theme="dark"] .seg button.on{background:#E6E6E9!important;color:#131317!important}
-html[data-theme="dark"] .chip{background:#1E1E25!important;color:#B0B0B9!important}
-html[data-theme="dark"] .chip.on{background:#E6E6E9!important;color:#131317!important}
-
-/* 动态 / 字卡 */
-html[data-theme="dark"] .post,html[data-theme="dark"] .card-row,html[data-theme="dark"] .rep-box,
-html[data-theme="dark"] .deck-tools{background:#15151A!important;color:#F2F2F4!important}
-
-/* 弹层 */
-html[data-theme="dark"] .sheet{background:#15151A!important;color:#F2F2F4!important}
-html[data-theme="dark"] .sheet h3,html[data-theme="dark"] .sheet h4{color:#F2F2F4!important}
-html[data-theme="dark"] .m-row{background:#1E1E25!important;color:#F2F2F4!important}
-html[data-theme="dark"] .m-desc,html[data-theme="dark"] .m-field span{color:#7C7C86!important}
-html[data-theme="dark"] .scrim{background:rgba(0,0,0,.6)!important}
-
-/* 深色下所有描边统一压暗：避免某些写死的浅色边框变成刺眼白线 */
-html[data-theme="dark"] .panel *,
-html[data-theme="dark"] .app-page *,
-html[data-theme="dark"] .dw *{border-color:rgba(255,255,255,.055)!important}
-/* 这几条是 ID 级 !important，得单独压 */
-html[data-theme="dark"] #p-settings .row-s + .row-s,
-html[data-theme="dark"] #p-settings .row-col + .row-s,
-html[data-theme="dark"] #p-settings .row-s + .row-col,
-html[data-theme="dark"] #p-settings .row-col + .row-col,
-html[data-theme="dark"] #p-data .data-row + .data-row,
-html[data-theme="dark"] .card-row,
-html[data-theme="dark"] .sheet.center .m-grow,
-html[data-theme="dark"] .pc-list,
-html[data-theme="dark"] .post{border-color:rgba(255,255,255,.055)!important}
-
-/* 名片卡 / 帖子里的写死浅色部件 */
-html[data-theme="dark"] .brand{background-color:var(--t-sunken)!important}
-html[data-theme="dark"] .banner{background-color:#20202A!important}
-html[data-theme="dark"] .acc-sep{background-color:#2A2A32!important}
-html[data-theme="dark"] .rep-rail{background-color:#2A2A32!important}
-html[data-theme="dark"] .post-av,
-html[data-theme="dark"] .rep-av{background-color:var(--t-sunken)!important;color:#9A9AA4!important}
-html[data-theme="dark"] .rp-pill{background-color:#2A2A32!important;color:#B0B0B9!important}
-html[data-theme="dark"] .phead{background-color:#0B0B0E!important;border-color:rgba(255,255,255,.055)!important}
-
-/* 开关 / 小按钮 / 头像位 / 分组条 */
-html[data-theme="dark"] .sw{background:#2A2A32!important}
-html[data-theme="dark"] .sw.on{background:#B9B9C4!important}
-html[data-theme="dark"] .sw::after{background:#0B0B0E!important}
-html[data-theme="dark"] .sw.on::after{background:#131317!important}
-html[data-theme="dark"] .rst{background:#1E1E25!important;color:#B0B0B9!important}
-html[data-theme="dark"] .av,html[data-theme="dark"] .av-big{background-color:#1E1E25!important;color:#9A9AA4!important}
-html[data-theme="dark"] .grp{background:#1E1E25!important;color:#B0B0B9!important}
-/* 设置页的预览气泡（原规则是 ID 级 !important） */
-html[data-theme="dark"] #settingsBody .pv{background-color:#0B0B0E!important}
-html[data-theme="dark"] #settingsBody .pv .row.you .bub{background:var(--bub-you)!important;color:var(--bub-you-t)!important}
-html[data-theme="dark"] #settingsBody .pv .row.me .bub{background:var(--bub-me)!important;color:var(--bub-me-t)!important}
-/* 带 ID 的整块边框：再压一层 */
-html[data-theme="dark"] #p-settings *,
-html[data-theme="dark"] #p-data *,
-html[data-theme="dark"] #p-profile *,
-html[data-theme="dark"] #p-deck *,
-html[data-theme="dark"] #chat *{border-color:rgba(255,255,255,.06)!important}
-html[data-theme="dark"] #settingsBody .set-chips{border-bottom-color:rgba(255,255,255,.06)!important}
-html[data-theme="dark"] #composer .input-pill{border-color:rgba(255,255,255,.10)!important}
-/* 字卡页：分组按钮和下面的粘顶分组头同色，会看起来被切掉 —— 拉开一点距离 */
-html[data-theme="dark"] .deck-grpbar{margin-bottom:10px}
-html[data-theme="dark"] .grp{background:#181820!important;border-bottom:1px solid rgba(255,255,255,.05)!important}
-
-/* 开场动画也跟着主题走，否则深色下是白屏动画然后突然变黑 */
-html[data-theme="dark"] #intro{background:#0B0B0E!important}
-html[data-theme="dark"] .intro-mark{color:#F2F2F4!important}
-html[data-theme="dark"] .intro-rule{background:rgba(255,255,255,.22)!important}
-html[data-theme="dark"] .intro-sub{color:#7C7C86!important}
 
 /* 主页的发布按钮和字卡页对齐（原来低了 54px） */
 #p-profile #postFab{bottom:74px!important}
@@ -2440,7 +2282,6 @@ html[data-theme="dark"] .intro-sub{color:#7C7C86!important}
   line-height:1.45!important;
   width:auto!important;
 }
-html[data-theme="dark"] #settingsBody .set-desc{background:#1E1E25!important;color:#9A9AA4!important}
 /* 设置页里其他段落的说明小字，同一套灰框 */
 #settingsBody .hint-box{
   display:inline-block!important;
@@ -2453,7 +2294,6 @@ html[data-theme="dark"] #settingsBody .set-desc{background:#1E1E25!important;col
   line-height:1.45!important;
   letter-spacing:0!important;
 }
-html[data-theme="dark"] #settingsBody .hint-box{background:#1E1E25!important;color:#9A9AA4!important}
 /* 启动时先把外壳藏起来，避免白屏/空壳闪一下 */
 html.booting #shell{visibility:hidden}
 /* 退出封面：切后台/关页时铺一张和开屏同色的画面，让 iOS 的启动快照接得上 */
@@ -2465,82 +2305,6 @@ html.booting #shell{visibility:hidden}
 
 /* 开屏：主题色底 + 字标（时长/动画恢复到原来那套 2.2s） */
 #intro{background:var(--bg)!important;color:var(--text)!important}
-/* 深色启动：白 → 黑的过渡（保留备用，当前不用） */
-html.dark-boot{transition:background-color .38s ease}
-html.dark-boot #shell{opacity:0;transition:opacity .38s ease}
-html.dark-boot.dark-in #shell{opacity:1}
-/* 开场结束：字先退、底色后退，避免「yann」浮在聊天页上闪一下 */
-
-/* ============================================================
-   深色：剩余「白块」清零
-   原来深色下还有一批纯白/浅灰的块（分段选中、开关、弹层、
-   表情面板、提示胶囊、头像占位…），在黑底上非常跳。
-   统一换成设置页那套：卡片 #15151A / 凹陷 #1E1E25 / 控件实心 #6E6E78
-   ============================================================ */
-/* 开关：白轨道 → 中性灰 */
-html[data-theme="dark"] .sw{background:#2A2A32!important}
-html[data-theme="dark"] .sw.on{background:#6E6E78!important}
-html[data-theme="dark"] .sw::after{background:#8E8E98!important}
-html[data-theme="dark"] .sw.on::after{background:#FFFFFF!important}
-/* 分段控件 / chips / 小开关的选中态 */
-html[data-theme="dark"] .seg button.on,
-html[data-theme="dark"] .chip.on,
-html[data-theme="dark"] .sbtn.on,
-html[data-theme="dark"] .filter-btn.on{background:#6E6E78!important;color:#FFFFFF!important}
-/* 表情面板 / 加号面板 */
-html[data-theme="dark"] #actionPanel,
-html[data-theme="dark"] #stickerPanel{background:#15151A!important;border-top:1px solid rgba(255,255,255,.07)!important}
-/* 发动态卡片 */
-html[data-theme="dark"] .compose-card{background:#15151A!important;border-color:rgba(255,255,255,.07)!important}
-html[data-theme="dark"] .compose-card .tool-btn{background:#1E1E25!important;border-color:rgba(255,255,255,.06)!important}
-/* 头像占位 */
-html[data-theme="dark"] #pcAv,
-html[data-theme="dark"] #callAv{background:#2A2A32!important;color:#9A9AA4!important}
-/* 通话小窗 */
-html[data-theme="dark"] #callMini{background:rgba(24,24,30,.94)!important;color:#F2F2F4!important}
-html[data-theme="dark"] #cmAv{background:#2A2A32!important;color:#9A9AA4!important}
-/* 长按菜单 / 呼叫菜单 */
-html[data-theme="dark"] #msgMenu,
-html[data-theme="dark"] #callMenu{background:#22222A!important;color:#F2F2F4!important;border-color:rgba(255,255,255,.09)!important}
-html[data-theme="dark"] #msgMenu button,
-html[data-theme="dark"] #callMenu button{color:#F2F2F4!important}
-html[data-theme="dark"] #msgMenu button:active,
-html[data-theme="dark"] #callMenu button:active{background:#2E2E36!important}
-html[data-theme="dark"] #msgMenu svg,
-html[data-theme="dark"] #callMenu svg{stroke:#C9C9D2!important}
-html[data-theme="dark"] #msgMenu .tail{background:#22222A!important}
-/* 站内消息胶囊 */
-html[data-theme="dark"] #msgHint{background:rgba(24,24,30,.9)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:0 8px 22px rgba(0,0,0,.45)!important}
-html[data-theme="dark"] #msgHint .lt,
-html[data-theme="dark"] #msgHint .lt .ms{color:#E6E6E9!important}
-html[data-theme="dark"] #msgHint .lt .nm{color:#9A9AA4!important}
-/* 搜索框清除键 */
-html[data-theme="dark"] #searchClear{background:#2A2A32!important;color:#B0B0B9!important}
-/* 引用卡的浅色描边、图片的 0.8px 浅边 */
-html[data-theme="dark"] .bub .quote{border-color:transparent!important;border-left-color:currentColor!important}
-html[data-theme="dark"] img{border-color:transparent!important}
-/* 来电两圈光（接听/挂断的浅绿浅红按要求保留） */
-html[data-theme="dark"] .call-ring.breath{border-color:rgba(255,255,255,.13)!important}
-html[data-theme="dark"] .call-ring.scan{border-color:rgba(255,255,255,.10)!important}
-/* 字卡页：字色跟设置页一致（正文白、次要灰）——原来写死的深灰在黑底上发黑 */
-html[data-theme="dark"] #p-deck .card-row,
-html[data-theme="dark"] #p-deck .card-text{color:#F2F2F4!important}
-html[data-theme="dark"] #p-deck .dact,
-html[data-theme="dark"] #p-deck .gbtn,
-html[data-theme="dark"] #p-deck .grp{color:#F2F2F4!important}
-html[data-theme="dark"] #p-deck .dact svg,
-html[data-theme="dark"] #p-deck .gbtn svg{stroke:#C9C9D2!important}
-html[data-theme="dark"] #p-deck .grp-n,
-html[data-theme="dark"] #p-deck .deck-stats{color:#B0B0B9!important}
-html[data-theme="dark"] #p-deck input,
-html[data-theme="dark"] #p-deck textarea{color:#F2F2F4!important}
-html[data-theme="dark"] #p-deck input::placeholder,
-html[data-theme="dark"] #p-deck textarea::placeholder{color:#7C7C86!important}
-html[data-theme="dark"] #p-deck .card-chev{border-color:#7C7C86!important}
-/* 颜色样本块：白样本在黑底上太跳，加一圈细边收一下 */
-html[data-theme="dark"] .cdot{border-color:rgba(255,255,255,.22)!important}
-/* 底栏（已隐藏，防串） */
-html[data-theme="dark"] #tabbar{border-color:rgba(255,255,255,.07)!important}
 
 /* ============================================================
    iOS「添加到主屏幕」：独立窗口下 WebKit 会把带 backdrop-filter
@@ -2548,60 +2312,10 @@ html[data-theme="dark"] #tabbar{border-color:rgba(255,255,255,.07)!important}
    全站禁掉模糊，底色本身就是不透明的，不需要它。
    ============================================================ */
 *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* 深色模式文字三档（统一口径）：
-   ① 主文字/标题/行名/按钮 → #F2F2F4
-   ② 说明/分区标题/副标题 → #B0B0B9
-   ③ 时间戳/计数/脚注     → #7C7C86 */
-html[data-theme="dark"] .txt,
-html[data-theme="dark"] .list-btn,
-html[data-theme="dark"] .lrow,
-html[data-theme="dark"] .si-name,
-html[data-theme="dark"] .call-name,
-html[data-theme="dark"] .mem-name,
-html[data-theme="dark"] .member input,
-html[data-theme="dark"] .sheet-actions button,
-html[data-theme="dark"] .manage-bar button,
-html[data-theme="dark"] .tiny-btn,
-html[data-theme="dark"] .cancel-btn,
-html[data-theme="dark"] .done,
-html[data-theme="dark"] .pc-name,
-html[data-theme="dark"] .cal-title,
-html[data-theme="dark"] #dayTitle,
-html[data-theme="dark"] #calSelTitle,
-html[data-theme="dark"] .m-grow .nm,
-html[data-theme="dark"] .sheet h3,
-html[data-theme="dark"] .sheet h4{color:#F2F2F4!important}
-html[data-theme="dark"] .sec-title,
-html[data-theme="dark"] .data-row small,
-html[data-theme="dark"] .m-desc,
-html[data-theme="dark"] .who,
-html[data-theme="dark"] .meta,
-html[data-theme="dark"] .row-sub,
-html[data-theme="dark"] .grp,
-html[data-theme="dark"] .m-field span,
-html[data-theme="dark"] .m-grow .nm small{color:#B0B0B9!important}
-html[data-theme="dark"] .sysline,
-html[data-theme="dark"] .row-time,
-html[data-theme="dark"] .m-time,
-html[data-theme="dark"] .deck-stats{color:#7C7C86!important}
-/* 实心按钮上的字统一白（之前是黑字压在浅灰块上） */
-html[data-theme="dark"] #composePublish,
-html[data-theme="dark"] .manage-bar .done{color:#FFFFFF!important}
-/* 零散漏网的几处（旧 iOS 皮肤的蓝/深灰） */
-html[data-theme="dark"] .phead .pl{color:#B0B0B9!important}
-html[data-theme="dark"] .at,
-html[data-theme="dark"] .compose-hl .at{color:#B0B0B9!important}
-html[data-theme="dark"] .at-nm{color:#F2F2F4!important}
-html[data-theme="dark"] .at-id{color:#B0B0B9!important}
-html[data-theme="dark"] #p-settings .set-chip{color:#B0B0B9!important}
-html[data-theme="dark"] #p-settings .set-chip.on{color:#FFFFFF!important}
-html[data-theme="dark"] .post-acts .act{color:#B0B0B9!important}
 /* 聊天空状态（主屏幕 App 与 Safari 的数据是分开的，先给个明确提示） */
 .chat-empty{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;height:100%;min-height:200px;
   color:#B0B0B9;font-size:13px;line-height:1.6;text-align:center}
 .chat-empty span{font-size:11.5px;color:#9A9AA4;max-width:240px}
-html[data-theme="dark"] .chat-empty{color:#7C7C86}
-html[data-theme="dark"] .chat-empty span{color:#66666E}
 
 /* 聊天页要避开状态栏：
    其它页面靠 .tt / .bar 自带的 safe-area padding 避让，但 #chat .chat-bar
@@ -2928,7 +2642,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v128';
+const APP_VER = 'v129';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3241,25 +2955,16 @@ async function fileToImage(file, max = 720, square = false, type = 'image/jpeg',
   } catch (e) { return raw; }
 }
 
-/* ================= theme & css vars ================= */
-const mqDark = window.matchMedia('(prefers-color-scheme: dark)');
-
+/* ================= css vars ================= */
 function applyTheme() {
-  const st = S.settings || {};
-  const want = st.theme || 'auto';
-  const sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  /* 深色模式已停用：一律浅色 */
-  const dark = false;
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  /* 启动过渡期间不要覆盖白色底，否则就变成硬切了 */
-  if (!document.documentElement.classList.contains('dark-boot')) {
-    document.documentElement.style.backgroundColor = dark ? '#0B0B0E' : '#FAFAFA';
-  }
-  document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  /* 深色模式已移除：始终浅色 */
+  document.documentElement.dataset.theme = 'light';
+  document.documentElement.style.backgroundColor = '#FAFAFA';
+  document.documentElement.style.colorScheme = 'light';
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.setAttribute('content', dark ? '#0B0B0E' : '#FFFFFF');
+  if (meta) meta.setAttribute('content', '#FFFFFF');
   const sb = document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
-  if (sb) sb.setAttribute('content', dark ? 'black-translucent' : 'default');
+  if (sb) sb.setAttribute('content', 'default');
   document.documentElement.style.setProperty('--fs', S.settings.fontSize + 'px');
   document.documentElement.style.setProperty('--r', S.settings.radius + 'px');
   document.documentElement.style.setProperty('--bub-r', Math.max(6, Number(S.settings.radius) || 18) + 'px');
@@ -3269,66 +2974,17 @@ function applyTheme() {
   applyBubbleColors();
 }
 
-/* ---------- 颜色工具：深色下气泡色自动派生 ---------- */
-function hex2rgb(h) {
-  h = String(h || '').replace('#', '');
-  if (h.length === 3) h = h.split('').map(c => c + c).join('');
-  const n = parseInt(h, 16);
-  if (!isFinite(n) || h.length !== 6) return [0, 0, 0];
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-const rgb2hex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
-function rgb2hsl(rgb) {
-  let [r, g, b] = rgb; r /= 255; g /= 255; b /= 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-  let h = 0; const s = d ? (mx + mn > 1 ? d / (2 - mx - mn) : d / (mx + mn)) : 0;
-  const l = (mx + mn) / 2;
-  if (d) {
-    if (mx === r) h = ((g - b) / d) % 6;
-    else if (mx === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
-    h *= 60; if (h < 0) h += 360;
-  }
-  return [h, s * 100, l * 100];
-}
-function hsl2hex(h, s, l) {
-  s /= 100; l /= 100;
-  const k = n => (n + h / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
-  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  return rgb2hex([f(0) * 255, f(8) * 255, f(4) * 255]);
-}
-const relLum = hex => { const [r, g, b] = hex2rgb(hex); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
-/* 规则：深色下统一压到中深灰，保色相、降饱和 —— 不再反白，避免一片白气泡 */
-function deriveDarkBubble(hex) {
-  const [h, s, l] = rgb2hsl(hex2rgb(hex));
-  const l2 = 34 + Math.min(6, l * 0.06);
-  return hsl2hex(h, Math.min(s, 26), Math.max(30, Math.min(40, l2)));
-}
-const bubbleTextOn = (bg, dark) => (relLum(bg) > 0.55 ? (dark ? '#131317' : '#2C2C32') : (dark ? '#F2F2F4' : '#FFFFFF'));
 
-/* 气泡颜色：我/对方分开可调；深色下默认自动派生（可关） */
+/* 气泡颜色：我/对方分开可调 */
 function applyBubbleColors() {
   const st = S.settings, root = document.documentElement;
   const old = document.getElementById('bubColor');
   if (old) old.remove();
-  const dark = root.dataset.theme === 'dark';
-  const auto = st.bubbleAutoDark !== false;
   const set = (k, v) => root.style.setProperty(k, v, 'important');
-  const meBgRaw = st.bubbleMeBg || '';
-  const youBgRaw = st.bubbleYouBg || '';
-  const meBg = meBgRaw ? (dark && auto ? deriveDarkBubble(meBgRaw) : meBgRaw) : '';
-  const youBg = youBgRaw ? (dark && auto ? deriveDarkBubble(youBgRaw) : youBgRaw) : '';
-  if (meBg) set('--bub-me', meBg); else root.style.removeProperty('--bub-me');
-  if (youBg) set('--bub-you', youBg); else root.style.removeProperty('--bub-you');
-  if (dark && auto) {
-    /* 自动模式：文字就算你设过也用对比色兜底，避免浅底浅字 */
-    if (meBg) set('--bub-me-t', bubbleTextOn(meBg, true));
-    if (youBg) set('--bub-you-t', bubbleTextOn(youBg, true));
-  } else {
-    if (st.bubbleMeFg) set('--bub-me-t', st.bubbleMeFg); else root.style.removeProperty('--bub-me-t');
-    if (st.bubbleYouFg) set('--bub-you-t', st.bubbleYouFg); else root.style.removeProperty('--bub-you-t');
-  }
+  if (st.bubbleMeBg) set('--bub-me', st.bubbleMeBg); else root.style.removeProperty('--bub-me');
+  if (st.bubbleYouBg) set('--bub-you', st.bubbleYouBg); else root.style.removeProperty('--bub-you');
+  if (st.bubbleMeFg) set('--bub-me-t', st.bubbleMeFg); else root.style.removeProperty('--bub-me-t');
+  if (st.bubbleYouFg) set('--bub-you-t', st.bubbleYouFg); else root.style.removeProperty('--bub-you-t');
   syncPreviewBubbles();
 }
 
@@ -3377,7 +3033,6 @@ function applyBubbleCss() {
   el.textContent = S.settings.bubbleCss ? S.settings.bubbleCss : '';
 }
 
-mqDark.addEventListener('change', () => { if (S.settings.theme === 'auto') applyTheme(); });
 
 /* ================= toast / sheet ================= */
 let _toastT = null;
@@ -7026,7 +6681,6 @@ const SETTINGS_CATS = [
 ];
 const BLOCK_CAT = {
   '字体与排版': 'appearance', '气泡与背景': 'appearance', '开场动画': 'appearance',
-  '主题': 'appearance',
   '身份': 'appearance', '我的': 'appearance', '对方': 'appearance', '显示': 'appearance',
   '时间与已读': 'dialog', '引用': 'dialog', '回复构成': 'dialog',
   '回复与主动': 'dialog', '通话概率': 'dialog',
@@ -7482,7 +7136,6 @@ function bindSettings() {
       if (p === 'settings.peerPostOn') { armPeerPost(); }
       if (p === 'settings.introOn') { document.documentElement.classList.toggle('no-intro', !v); }
       if (p.indexOf('settings.pet') === 0 || p.indexOf('pet.') === 0) { if (window.petApply) window.petApply(); }
-      if (p === 'settings.bubbleAutoDark') applyBubbleColors();
       if (p === 'settings.notifyOn' && v) {
         if ('Notification' in window && Notification.permission === 'default') {
           try { const r = await Notification.requestPermission(); if (r !== 'granted') toast('通知权限未开启'); } catch (err) { }
@@ -7497,7 +7150,6 @@ function bindSettings() {
       const raw = segBtn.dataset.v;
       setPath(path, typeof cur === 'number' ? Number(raw) : raw);
       save();
-      if (path === 'settings.theme') applyTheme();
       if (path === 'settings.ff') applyFont();
       if (path === 'settings.soundPreset') presetSound(raw);
       if (path === 'settings.notifySoundPreset') presetSound(raw);
