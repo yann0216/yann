@@ -3093,7 +3093,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v111';
+const APP_VER = 'v112';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -7979,9 +7979,20 @@ function bindSettings() {
       save();
       if (path === 'settings.theme') {
         applyTheme();
-        /* 只换选中态，不重建整页：重建会让顶部闪一下 */
+        /* 只换选中态，不重建整页 */
         const seg = segBtn.closest('[data-seg]');
         if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === segBtn));
+        /* iOS Safari 只在加载时读状态栏颜色 → 立即重载一次（不延迟，避免先闪一下当前页）；
+           顺便记住停在设置页的哪个位置，回来原地不动 */
+        const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          try {
+            const body = document.querySelector('#settingsBody');
+            sessionStorage.setItem('yann.restoreScroll', String(body ? body.scrollTop : 0));
+          } catch (e) { }
+          try { location.reload(); } catch (e) { }
+        }
         return;
       }
       if (path === 'settings.ff') applyFont();
@@ -8875,6 +8886,17 @@ PAGE_RENDER['cd-edit'] = () => { try { cdPaintBg(); } catch (e) { } };
   else bindCdPop();
   bindPcard();
   bindSurvey();
+  /* 切主题重载后，回到原来停在的设置页位置（否则会“跳回顶部”闪一下） */
+  try {
+    const rs = sessionStorage.getItem('yann.restoreScroll');
+    if (rs !== null) {
+      sessionStorage.removeItem('yann.restoreScroll');
+      requestAnimationFrame(() => {
+        const b = document.querySelector('#settingsBody');
+        if (b) b.scrollTop = Number(rs) || 0;
+      });
+    }
+  } catch (e) { }
   const hintEl = document.getElementById('msgHint');
   if (hintEl) hintEl.addEventListener('click', () => { hintEl.classList.remove('on'); go('chat'); });
   /* 评论 / 回复：长按删除，轻点回复（点头像去主页） */
