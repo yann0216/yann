@@ -3229,7 +3229,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v144';
+const APP_VER = 'v146';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -6397,8 +6397,9 @@ function sendMsg() {
   const t = ta.value.trim();
   if (!t) return;
   const q = pendingQuote
-    ? (pendingQuote.sticker ? { text: pendingQuote.text || '[表情]', sticker: pendingQuote.sticker }
-      : { text: pendingQuote.text.slice(0, 60) })
+    ? (pendingQuote.img ? { text: '', img: pendingQuote.img }
+      : pendingQuote.sticker ? { text: pendingQuote.text || '[表情]', sticker: pendingQuote.sticker }
+        : { text: pendingQuote.text.slice(0, 60) })
     : null;
 
   /* 对方离线时发消息：平时 80% 立刻回来（先变在线、再回复），凌晨 01–07 降到 50%；没回来的挂着未读 */
@@ -6973,7 +6974,7 @@ function openMsgMenu(row, m) {
   const menu = $('#msgMenu');
   const mine = m.role === 'me';
   const items = [];
-  if (!m.sticker) items.push(['copy', '复制', MI.copy]);
+  if (!m.sticker && !m.img) items.push(['copy', '复制', MI.copy]);
   items.push(['quote', '引用', MI.quote]);
   if (mine && Date.now() - m.ts < 120000) items.push(['recall', '撤回', MI.recall]);
   items.push(['del', '删除', MI.del]);
@@ -7018,9 +7019,14 @@ function recallMsg(m) {
 }
 
 function setQuote(m) {
-  const key = m.sticker || '';
+  const key = m.sticker || m.img || '';
   const src = key ? MEDIA[key] : '';
-  pendingQuote = { text: m.text || '', role: m.role, sticker: src ? key : null };
+  pendingQuote = {
+    text: m.text || '',
+    role: m.role,
+    sticker: (m.sticker && src) ? m.sticker : null,
+    img: (m.img && src) ? m.img : null
+  };
   const bar = $('#quoteBar');
   bar.classList.remove('hidden');
   bar.querySelector('.qb-who').textContent = (m.role === 'me' ? S.me.name : peerLabel()) + '：';
@@ -7177,13 +7183,10 @@ function bindChat() {
     if (!row) { closeMsgMenu(); return; }
     const m = S.messages.find(x => x.id === row.dataset.id);
     if (!m || m.recalled) return;
-    /* 图片气泡：点开大图，不弹消息菜单 */
+    /* 图片也一样：点它弹菜单（引用/删除），但不放大 */
     if (bub.classList.contains('bub-img')) {
-      closeMsgMenu();
-      if (m.img && MEDIA[m.img]) {
-        const d = new Date(m.ts || Date.now());
-        openImageView(MEDIA[m.img], (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' · 来自聊天');
-      }
+      if (menuMsgId === m.id && $('#msgMenu').classList.contains('on')) { closeMsgMenu(); return; }
+      openMsgMenu(row, m);
       return;
     }
     if (menuMsgId === m.id && $('#msgMenu').classList.contains('on')) { closeMsgMenu(); return; }
