@@ -2341,7 +2341,52 @@ input.cde-inp[type=date]::-webkit-calendar-picker-indicator{position:absolute;in
 .cde-fatrow{display:flex;align-items:center;justify-content:space-between;height:46px;margin-top:12px;
   padding:0 14px;border-radius:12px;background:#F7F7F9}
 .cde-fatrow .lab{font-size:13.5px;color:#2C2C32}
+/* 夜间：点击反馈统一半透明白，避免按一下闪一片白 */
+html[data-theme="dark"] .icon-btn:active,
+html[data-theme="dark"] .nav-btn:active,
+html[data-theme="dark"] .btn-round:active,
+html[data-theme="dark"] .msg-menu button:active,
+html[data-theme="dark"] .call-menu button:active,
+html[data-theme="dark"] .card-row:active,
+html[data-theme="dark"] .data-row:active,
+html[data-theme="dark"] .row-item:active,
+html[data-theme="dark"] .chat-bar .icon-btn:active,
+html[data-theme="dark"] #composer .icon-act:active,
+html[data-theme="dark"] .pill-btn:active,
+html[data-theme="dark"] .dact:active,
+html[data-theme="dark"] .gact:active,
+html[data-theme="dark"] .cact:active,
+html[data-theme="dark"] .rst:active,
+html[data-theme="dark"] .lrow:active,
+html[data-theme="dark"] .action-tile:active i,
+html[data-theme="dark"] .post-dots:active,
+html[data-theme="dark"] .dw-item:active,
+html[data-theme="dark"] .m-row:active,
+html[data-theme="dark"] .set-chip:active,
+html[data-theme="dark"] .seg button:active,
+html[data-theme="dark"] .sv-seg button:active,
+html[data-theme="dark"] .chip:active,
+html[data-theme="dark"] .cp-cell:active,
+html[data-theme="dark"] .cp-card:active,
+html[data-theme="dark"] .tiny-btn:active,
+html[data-theme="dark"] .day-fbtn:active,
+html[data-theme="dark"] .act:active,
+html[data-theme="dark"] .rep-row:active,
+html[data-theme="dark"] .cmt-row:active,
+html[data-theme="dark"] .btn:active{
+  background-color:rgba(255,255,255,.08)!important;
+}
+html[data-theme="dark"] .sv-send:active,html[data-theme="dark"] .sv-cancel:active{
+  background-color:rgba(255,255,255,.14)!important;
+}
+
+/* 页面级头像提升为独立合成层：切页动画期间不再重新栅格化头像，避免“先空一下再出图” */
+.pc-av,.dw-av,.av-big,.banner,.post-av{transform:translateZ(0);backface-visibility:hidden}
+
 /* ================= 夜间模式（照 C 的调子手写，不用滤镜） ================= */
+/* 切换主题的那两帧禁掉过渡，避免顶栏渐变、其余元素瞬间变色导致“卡一下” */
+html.theming,html.theming *,html.theming *::before,html.theming *::after{
+  transition:none!important;animation-duration:0s!important}
 html[data-theme="dark"]{
   --bg:#131317;--bg-a:rgba(19,19,23,.88);--surface:#1B1B21;--sunken:#202027;
   --text:#EDEDF0;--text-2:#9A9AA4;--text-3:#6E6E7A;
@@ -3041,7 +3086,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v102';
+const APP_VER = 'v105';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3426,9 +3471,13 @@ function applyTheme() {
   if (!mode) mode = st.night ? 'dark' : 'light';
   const sysDark = !!(mqDark && mqDark.matches);
   const night = mode === 'dark' || (mode === 'auto' && sysDark);
-  document.documentElement.dataset.theme = night ? 'dark' : 'light';
+  const root = document.documentElement;
+  /* 切换瞬间禁掉过渡，否则顶栏会渐变、其余部分直接跳，看起来像卡了一下 */
+  root.classList.add('theming');
+  root.dataset.theme = night ? 'dark' : 'light';
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', night ? '#131317' : '#FFFFFF');
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theming')));
   document.documentElement.style.setProperty('--fs', S.settings.fontSize + 'px');
   document.documentElement.style.setProperty('--r', S.settings.radius + 'px');
   document.documentElement.style.setProperty('--bub-r', Math.max(6, Number(S.settings.radius) || 18) + 'px');
@@ -7916,7 +7965,13 @@ function bindSettings() {
       const raw = segBtn.dataset.v;
       setPath(path, typeof cur === 'number' ? Number(raw) : raw);
       save();
-      if (path === 'settings.theme') applyTheme();
+      if (path === 'settings.theme') {
+        applyTheme();
+        /* 只换选中态，不重建整页：重建会让顶部闪一下 */
+        const seg = segBtn.closest('[data-seg]');
+        if (seg) seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === segBtn));
+        return;
+      }
       if (path === 'settings.ff') applyFont();
       if (path === 'settings.soundPreset') presetSound(raw);
       if (path === 'settings.notifySoundPreset') presetSound(raw);
@@ -8775,13 +8830,23 @@ PAGE_RENDER['cd-edit'] = () => { try { cdPaintBg(); } catch (e) { } };
   const loadMedia = () => migrateMediaDb().catch(() => { }).then(() => Media.all())
     .then(m => {
       MEDIA = m || {};
+      /* 先把头像缩略图预热一遍（浏览器缓存解码结果），后续渲染直接命中，不会先空一下再出图 */
+      try {
+        Object.keys(MEDIA).forEach(k => {
+          if (!/\.96$/.test(k)) return;
+          const v = MEDIA[k];
+          if (typeof v !== 'string' || v.indexOf('data:image') !== 0) return;
+          const im = new Image(); im.decoding = 'async'; im.src = v;
+        });
+      } catch (e) { }
       refreshShell();
       if (CUR && PAGE_RENDER[CUR]) PAGE_RENDER[CUR]();
       /* 老数据的头像补 96px 缩略图；补完自己会重绘一次 */
       ensureAvatarThumbs().catch(() => { });
     })
     .catch(() => { MEDIA = {}; });
-  if (S.settings.introOn) setTimeout(loadMedia, 2000); else loadMedia();
+  /* 图片/音效（IndexedDB）读得快但不必阻塞首帧：开场动画期间就开始读，以前等 2 秒太晚 */
+  setTimeout(loadMedia, S.settings.introOn ? 120 : 0);
 
   applyTheme();
   bindShell();
