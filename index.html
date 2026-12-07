@@ -1093,9 +1093,10 @@ html,body,.bub,.row.you .bub,.row.me .bub,.row-name,.si-name,.peer-name,.lrow,.l
 .range::-moz-range-thumb{width:26px;height:14px;border-radius:7px;background:#6E6E73;border:none}
 
 /* action panel & search */
-.action-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;padding:16px}
+.action-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 8px;padding:16px}
 .action-tile{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:none;font-size:11px;color:#9A9AA4;letter-spacing:0}
 .action-tile i{width:56px;height:56px;border-radius:14px;background:#F2F2F5;display:grid;place-items:center;transition:background .2s}
+@media (max-width:360px){.action-grid{gap:12px 6px;padding:14px 12px}.action-tile i{width:48px;height:48px}}
 .action-tile svg{width:24px;height:24px;stroke:#5C5C66;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .action-tile:active i{background:#E4E4E8}
 .mgr-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:2px 0 6px;max-height:230px;min-height:96px;overflow-y:auto;padding:2px}
@@ -1575,8 +1576,53 @@ body,body *{font-weight:700}
 #chat .peer-name{font-size:13px!important;font-weight:600!important}
 #chat .peer-status{font-size:10px!important;color:#A8A8B3!important;margin-top:1px}
 #chat .peer-status::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;
-  background:#0B93F6;margin-right:4px;vertical-align:1px}
+  background:var(--st-dot,#0B93F6);margin-right:4px;vertical-align:1px}
 #chat .peer-status.off::before{background:transparent;box-shadow:inset 0 0 0 1.5px #C2C2CC}
+
+/* ---------- 状态库 ---------- */
+#statusLib .bar{border-bottom-color:#EFEFF3}
+#statusLib .bar-title{flex:1;font-size:17px;font-weight:650;letter-spacing:.01em}
+#statusLib .sl-edit{font-size:14px;color:#1A1A1A;padding:6px 2px;background:none;border:none;font-family:inherit}
+#statusLib .sl-acts{display:flex;gap:8px;padding:8px 12px 12px}
+#statusLib.edit .sl-acts{display:none}
+#statusLib .dact{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 4px;border:none;
+  border-radius:14px;background:#F1F1F4;color:#5C5C66;font-size:12.5px;font-family:inherit;letter-spacing:.02em;
+  box-shadow:0 1px 2px rgba(19,19,23,.04)}
+#statusLib .dact:active{background:#E4E4EA}
+#statusLib .dact svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+#statusLib .scroll{flex:1;overflow-y:auto;padding-bottom:120px;-webkit-overflow-scrolling:touch}
+#statusLib .sl-list{background:#fff;margin:0 12px;border-radius:16px;overflow:hidden;border:1px solid #F0F0F4!important}
+#statusLib .sl-row{display:flex;align-items:center;gap:10px;padding:13px 14px;font-size:15px;color:#1A1A1A;
+  border-bottom:1px solid #F2F2F6!important;background:#fff}
+#statusLib .sl-row:last-child{border-bottom:none}
+#statusLib .sl-dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:#0B93F6}
+#statusLib .sl-box{width:19px;height:19px;border-radius:50%;border:1.5px solid #D5D5DA!important;flex:0 0 auto;display:grid;place-items:center}
+#statusLib .sl-box.on{background:#1A1A1A;border-color:#1A1A1A}
+#statusLib .sl-box.on::after{content:'';width:8px;height:4px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(-45deg) translate(.5px,-1px)}
+#statusLib.edit .sl-dot{display:none}
+#statusLib .sl-empty{color:#9A9AA4;font-size:14px;text-align:center;padding:36px 20px}
+#statusLib .sl-more{margin-left:auto;font-size:17px;line-height:1;color:#C4C4C9;background:none;border:none;padding:0 2px;font-family:inherit}
+#statusLib .sl-more:active{color:#8E8E93}
+#sheetHost .sheet.center h3{font-size:17px;font-weight:650;letter-spacing:0;margin:0 0 12px}
+#sheetHost .sheet.center .sheet-actions button{font-size:15px}
+#sheetHost .m-in{width:100%;border:none;background:#F2F2F5;border-radius:12px;padding:12px 13px;font-family:inherit;
+  font-size:15px;color:#5C5C66!important;outline:none;line-height:1.3}
+  border:2px solid #FFFFFF!important;box-shadow:0 0 0 1px rgba(19,19,23,.22),0 1px 3px rgba(19,19,23,.28);
+  transform:translate(-50%,-50%);pointer-events:none}
+  box-shadow:inset 0 0 0 1px rgba(19,19,23,.08)}
+html[data-theme="dark"] #statusLib .sl-more{color:#6E6E78}
+html[data-theme="dark"] #sheetHost .m-in{background:#24242B;color:#F2F2F4!important}
+html[data-theme="dark"] #sheetHost .sheet.center h3{color:#F2F2F4!important}
+html[data-theme="dark"] #sheetHost .sheet.center .sheet-actions button{background:#24242B!important;color:#EDEDF0!important}
+html[data-theme="dark"] #sheetHost .sheet.center .sheet-actions button.primary{background:#6E6E78!important;color:#FFFFFF!important}
+html[data-theme="dark"] #statusLib .bar-title{color:#F2F2F4}
+html[data-theme="dark"] #statusLib .sl-edit{color:#F2F2F4}
+html[data-theme="dark"] #statusLib .dact{background:#24242B;color:#C2C2CC}
+html[data-theme="dark"] #statusLib .sl-list{background:#15151A!important;border-color:#2A2A32!important}
+html[data-theme="dark"] #statusLib .sl-row{background:#15151A!important;color:#F2F2F4!important;border-bottom-color:#24242B!important}
+html[data-theme="dark"] #statusLib .sl-box{border-color:#3A3A44!important}
+html[data-theme="dark"] #statusLib .sl-box.on{background:#F2F2F4!important;border-color:#F2F2F4!important}
+html[data-theme="dark"] #statusLib .sl-box.on::after{border-left-color:#131317;border-bottom-color:#131317}
 #chat .input-pill{border:1px solid #E4E4EA!important;border-radius:17px!important;padding:0 14px}
 #composer{align-items:center!important}
 #chat #composer .icon-act{width:34px!important;height:34px!important;align-self:center!important}
@@ -3025,6 +3071,9 @@ try{
       <button class="action-tile" data-a="import">
         <i><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.6-4.3 3.4 3 2.6-2.3 4.4 4.1"/></svg></i><span>导入表情</span>
       </button>
+      <button class="action-tile" data-a="status">
+        <i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="2.6"/></svg></i><span>状态</span>
+      </button>
       <button class="action-tile" data-a="call">
         <i><svg viewBox="0 0 24 24"><path d="M4.4 5.9l2.2-.5 1.4 3.1-1.7 1.2a9.2 9.2 0 0 0 6.4 6.4l1.2-1.7 3.1 1.4-.5 2.2a1.6 1.6 0 0 1-1.9 1.3C9.7 17.9 5.8 14 4.4 7.8a1.6 1.6 0 0 1 0-1.9z"/></svg></i><span>通话</span>
       </button>
@@ -3100,6 +3149,24 @@ try{
   <div class="scroll" id="searchResults"></div>
 </section>
 
+
+<section class="app-page" id="statusLib">
+  <div class="bar">
+    <button class="icon-btn" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="bar-title">状态库</div>
+    <button class="sl-edit" id="slEdit">编辑</button>
+  </div>
+  <div class="sl-acts">
+    <button class="dact" id="slImport"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 19h14"/></svg>导入</button>
+    <button class="dact" id="slExport"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 19h14"/></svg>导出</button>
+    <button class="dact" id="slNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建</button>
+  </div>
+  <div class="scroll"><div id="slBody"></div></div>
+  <div class="manage-bar" id="slBar">
+    <button data-m="all">全选</button>
+    <button data-m="del" class="danger">删除</button>
+  </div>
+</section>
 
 <section class="app-page" id="compose">
   <div class="compose-bar">
@@ -3233,7 +3300,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v152';
+const APP_VER = 'v160';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3252,6 +3319,7 @@ function defaultState() {
       joinOn: true, splitChars: '，。、…～ ', quoteOn: true, quoteRate: 35, countMin: 1, countMax: 3,
       delayMin: 2, delayMax: 7,
   surveyWaitMin: 1, surveyWaitMax: 5,
+      statusMin: 5, statusMax: 180,
       callClock: 'min',
       proactiveOn: false, proactiveMin: 8, proactiveMax: 25,
       ghostOn: false, ghostRate: 25,
@@ -3285,6 +3353,18 @@ function defaultState() {
     cards: [],
     messages: [],
     timeline: { events: {}, presence: {}, days: {} },
+    peerStatus: {
+      list: [
+        { id: 'online', name: '在线', color: '#0B93F6' },
+        { id: 'busy', name: '忙碌', color: '#C8794F' },
+        { id: 'study', name: '学习中', color: '#7E8E9B' },
+        { id: 'rest', name: '休息', color: '#8C9A8E' },
+        { id: 'sleep', name: '睡觉', color: '#9A93A8' },
+        { id: 'away', name: '隐身', color: '#C4C4C9' }
+      ],
+      cur: 'online',
+      nextAt: 0
+    },
     nameHistory: { peer: [], me: [] }
   };
 }
@@ -3316,6 +3396,18 @@ function migrate(raw) {
     });
   }
   s.peer = Object.assign({}, d.peer, raw.peer || {});
+  /* 对方状态库：缺字段就用默认的 6 个 */
+  const pst = (raw && raw.peerStatus) || {};
+  s.peerStatus = {
+    list: Array.isArray(pst.list) && pst.list.length ? pst.list.filter(x => x && x.name).map(x => ({
+      id: x.id || uid(), name: String(x.name).slice(0, 12), color: x.color || '#8E8E93'
+    })) : d.peerStatus.list.map(x => Object.assign({}, x)),
+    cur: pst.cur || d.peerStatus.cur,
+    nextAt: Number(pst.nextAt) || 0
+  };
+  if (!s.peerStatus.list.some(x => x.id === s.peerStatus.cur)) s.peerStatus.cur = s.peerStatus.list[0].id;
+  if (s.settings.statusMin == null) s.settings.statusMin = 5;
+  if (s.settings.statusMax == null) s.settings.statusMax = 180;
   // 账号默认留空：旧的默认账号（@yann² / @duibai / qu）一律清掉，两个人都一样
   if (!s.me.id || s.me.id === 'duibai' || s.me.id === 'yann²') s.me.id = '';
   if (s.peer.id === 'qu') s.peer.id = '';
@@ -3731,7 +3823,12 @@ function applyBubbleCss() {
   el.textContent = S.settings.bubbleCss ? S.settings.bubbleCss : '';
 }
 
-mqDark.addEventListener('change', () => { if (S.settings.theme === 'auto') applyTheme(); });
+const onSysTheme = () => { if (S && S.settings && S.settings.theme === 'auto') applyTheme(); };
+if (mqDark.addEventListener) mqDark.addEventListener('change', onSysTheme);
+else if (mqDark.addListener) mqDark.addListener(onSysTheme);
+/* iOS 挂起再回来时 change 事件可能不会补发，回前台重查一次 */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) onSysTheme(); });
+window.addEventListener('pageshow', e => { if (e.persisted) onSysTheme(); });
 
 /* ================= toast / sheet ================= */
 let _toastT = null;
@@ -5593,14 +5690,7 @@ function renderChatView() {
   pv.textContent = url ? '' : peerInitial();
   pn.textContent = st.showName ? peerLabel() : '对话';
   const ps = $('#peerStatus');
-  if (ps) {
-    if (typing) { ps.textContent = '正在输入…'; ps.classList.remove('off'); }
-    else {
-      const t2 = (window.tlPeerState ? tlPeerState() : { online:true, text:'在线' });
-      ps.textContent = t2.text;
-      ps.classList.toggle('off', !t2.online);
-    }
-  }
+  if (ps) paintPeerStatus();
   const b = $('#chatBg');
   const u = bgUrl();
   b.style.backgroundImage = u ? `url("${u}")` : '';
@@ -6221,12 +6311,14 @@ function stepDeliver(seq, i) {
 function showTyping() { typing = true; setPeerStatus('正在输入…'); showTypingRow(); }
 function hideTyping() {
   typing = false;
-  const t2 = (window.tlPeerState ? tlPeerState() : { online:true, text:'在线' });
-  setPeerStatus(t2.text);
-  const el = $('#peerStatus'); if (el) el.classList.toggle('off', !t2.online);
+  paintPeerStatus();
   hideTypingRow();
 }
 function setPeerStatus(t) { const el = $('#peerStatus'); if (el) el.textContent = t; }
+
+/* 状态定时轮换：不管在不在聊天页都跑 */
+setInterval(() => { try { rollPeerStatus(); } catch (e) { } }, 20000);
+setTimeout(() => { try { rollPeerStatus(); } catch (e) { } }, 1500);
 
 function triggerReply(opts) {
   ensurePeerOnline();
@@ -6483,12 +6575,289 @@ function openImageView(src, meta) {
 }
 
 function refreshPeerStatus() {
-  const el = $('#peerStatus');
-  if (!el || !window.tlPeerState) return;
-  const s2 = window.tlPeerState();
-  el.textContent = (typeof typing !== 'undefined' && typing) ? '正在输入…' : s2.text;
-  el.classList.toggle('off', !s2.online);
+  paintPeerStatus();
 }
+
+/* ---------------- 对方状态 ---------------- */
+const ST_COLORS = ['#0B93F6', '#C8794F', '#E0A458', '#8C9A8E', '#7E8E9B', '#9A93A8', '#B9A88E', '#A98E85', '#7A9BA8', '#C4C4C9'];
+function stList() {
+  return (S && S.peerStatus && Array.isArray(S.peerStatus.list)) ? S.peerStatus.list : [];
+}
+function stCur() {
+  const l = stList();
+  return l.find(x => x.id === S.peerStatus.cur) || l[0] || null;
+}
+function stNextAt() {
+  const st = S.settings || {};
+  const mn = Math.max(1, Number(st.statusMin) || 5);
+  const mx = Math.max(mn, Number(st.statusMax) || 180);
+  return Date.now() + rand(mn, mx) * 60000;
+}
+/* 顶栏显示：在线时写状态名，离线仍写离线/最后在线 */
+function peerStatusView() {
+  let base = { online: true, text: '在线' };
+  try { if (window.tlPeerState) base = window.tlPeerState(); } catch (e) { }
+  const c = stCur();
+  if (base.online && c) {
+    const hide = c.name === '隐身';
+    return { online: !hide, text: c.name, color: c.color || '' };
+  }
+  return { online: false, text: base.text, color: '' };
+}
+function paintPeerStatus() {
+  const el = $('#peerStatus');
+  if (!el) return;
+  if (typeof typing !== 'undefined' && typing) {
+    el.textContent = '正在输入…';
+    el.classList.remove('off');
+    return;
+  }
+  const v = peerStatusView();
+  el.textContent = v.text;
+  el.classList.toggle('off', !v.online);
+  if (v.color) el.style.setProperty('--st-dot', v.color); else el.style.removeProperty('--st-dot');
+}
+/* 按间隔自动换一个（不重复当前） */
+function rollPeerStatus(force) {
+  if (!S || !S.peerStatus) return;
+  const l = stList();
+  if (!l.length) return;
+  const now = Date.now();
+  if (!S.peerStatus.nextAt) { S.peerStatus.nextAt = stNextAt(); save(); return; }
+  if (!force && now < S.peerStatus.nextAt) return;
+  const others = l.filter(x => x.id !== S.peerStatus.cur);
+  const nxt = others.length ? pick(others) : l[0];
+  S.peerStatus.cur = nxt.id;
+  S.peerStatus.nextAt = stNextAt();
+  save();
+  if (CUR === 'chat') paintPeerStatus();
+  if (CUR === 'statusLib') renderStatusLib();
+}
+
+/* ---------------- 状态库页面 ---------------- */
+let slEdit = false;
+const slSel = new Set();
+function renderStatusLib() {
+  const box = $('#slBody');
+  if (!box) return;
+  const page = $('#statusLib');
+  if (!page) return;
+  const l = stList();
+  const cur = S.peerStatus.cur;
+  page.classList.toggle('edit', slEdit);
+  const eb = $('#slEdit'); if (eb) eb.textContent = slEdit ? '完成' : '编辑';
+  const bar = $('#slBar');
+  if (bar) {
+    bar.classList.toggle('on', slEdit);
+    const d = bar.querySelector('[data-m="del"]');
+    if (d) d.textContent = '删除' + (slSel.size ? ' ' + slSel.size : '');
+    const a = bar.querySelector('[data-m="all"]');
+    if (a) a.textContent = (slSel.size && slSel.size === l.length) ? '取消全选' : '全选';
+  }
+  if (!l.length) { box.innerHTML = '<div class="sl-empty">还没有状态</div>'; return; }
+  box.innerHTML = `<div class="sl-list">${l.map(x => {
+    const sel = slSel.has(x.id);
+    return `<div class="sl-row" data-id="${x.id}">
+      ${slEdit ? `<i class="sl-box${sel ? ' on' : ''}"></i>` : `<i class="sl-dot" style="background:${x.color || '#8E8E93'}"></i>`}
+      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</span>
+      ${slEdit ? '' : `<button class="sl-more" data-more="${x.id}" aria-label="编辑">⋯</button>`}
+    </div>`;
+  }).join('')}</div>`;
+}
+PAGE_RENDER.statusLib = renderStatusLib;
+
+/* ---------- 编辑状态：和气泡选色同一套面板 ---------- */
+function editStatus(id) {
+  const item = stList().find(x => x.id === id);
+  if (!item) return;
+  const base = /^#[0-9a-f]{6}$/i.test(item.color || '') ? item.color : '#8E8E93';
+  const start = hexToHsv(base);
+  let hh = start.h, ss = start.s, vv = start.v;
+
+  const paint = () => {
+    const el = document.querySelector('.sheet');
+    if (!el) return;
+    const sv = el.querySelector('.cp-sv'), dot = el.querySelector('.cp-dot');
+    const hd = el.querySelector('.cp-hue-dot'), hexIn = el.querySelector('#cpHex');
+    const hex = hsvToHex(hh, ss, vv);
+    if (sv) sv.style.backgroundColor = 'hsl(' + hh + ' 100% 50%)';
+    if (dot) {
+      dot.style.left = (ss * 100) + '%';
+      dot.style.top = ((1 - vv) * 100) + '%';
+      dot.style.backgroundColor = hex;
+    }
+    if (hd) hd.style.left = (hh / 360 * 100) + '%';
+    if (hexIn && document.activeElement !== hexIn) hexIn.value = hex.toUpperCase();
+  };
+
+  openSheet(`
+    <h3>编辑状态</h3>
+    <div style="padding:0 0 14px"><input class="m-in" id="slNameIn" maxlength="12" value="${esc(item.name)}" placeholder="状态名"></div>
+    <div class="cp">
+      <div class="cp-sv" data-cp="sv"><i class="cp-dot"></i></div>
+      <div class="cp-hue" data-cp="hue"><i class="cp-hue-dot"></i></div>
+      <div class="cp-foot">
+        <input class="cp-hex" id="cpHex" value="${hsvToHex(hh, ss, vv).toUpperCase()}" maxlength="7" spellcheck="false">
+      </div>
+    </div>
+    <div class="sheet-actions"><button data-x="cancel">取消</button><button data-x="ok" class="primary">保存</button></div>`, el => {
+    paint();
+
+    const bind = (sel, handler) => {
+      const box = el.querySelector(sel);
+      if (!box) return;
+      let drag = false;
+      box.addEventListener('pointerdown', e => {
+        drag = true;
+        try { box.setPointerCapture(e.pointerId); } catch (err) { }
+        handler(e);
+      });
+      box.addEventListener('pointermove', e => { if (drag) handler(e); });
+      const stop = () => { drag = false; };
+      box.addEventListener('pointerup', stop);
+      box.addEventListener('pointercancel', stop);
+    };
+
+    bind('[data-cp="sv"]', e => {
+      const r = el.querySelector('.cp-sv').getBoundingClientRect();
+      ss = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      vv = Math.min(1, Math.max(0, 1 - (e.clientY - r.top) / r.height));
+      paint();
+    });
+
+    bind('[data-cp="hue"]', e => {
+      const r = el.querySelector('.cp-hue').getBoundingClientRect();
+      hh = Math.min(359.9, Math.max(0, (e.clientX - r.left) / r.width * 360));
+      paint();
+    });
+
+    const hexIn = el.querySelector('#cpHex');
+    hexIn.addEventListener('input', e => {
+      const v = String(e.target.value || '').trim().replace(/^#/, '');
+      if (!/^[0-9a-f]{6}$/i.test(v)) return;
+      const c = hexToHsv(v);
+      hh = c.h; ss = c.s; vv = c.v;
+      paint();
+    });
+    hexIn.addEventListener('blur', () => paint());
+
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-x]');
+      if (!b) return;
+      if (b.dataset.x === 'cancel') { closeSheet(); return; }
+      if (b.dataset.x !== 'ok') return;
+      const name = String((el.querySelector('#slNameIn') || {}).value || '').trim().slice(0, 12);
+      if (!name) return toast('名字不能空');
+      if (stList().some(x => x.id !== id && x.name === name)) return toast('已经有同名');
+      item.name = name;
+      item.color = hsvToHex(hh, ss, vv).toLowerCase();
+      save();
+      closeSheet();
+      renderStatusLib();
+      if (CUR === 'chat') paintPeerStatus();
+    });
+  }, 'center');
+}
+
+function setPeerStatusById(id) {
+  const x = stList().find(y => y.id === id);
+  if (!x) return;
+  S.peerStatus.cur = id;
+  S.peerStatus.nextAt = stNextAt();
+  save();
+  renderStatusLib();
+  if (CUR === 'chat') paintPeerStatus();
+}
+function delStatuses() {
+  if (!slSel.size) return toast('先选几个');
+  const keep = stList().filter(x => !slSel.has(x.id));
+  if (!keep.length) return toast('至少留一个');
+  S.peerStatus.list = keep;
+  if (!keep.some(x => x.id === S.peerStatus.cur)) S.peerStatus.cur = keep[0].id;
+  slSel.clear();
+  save();
+  renderStatusLib();
+  if (CUR === 'chat') paintPeerStatus();
+}
+async function newStatus() {
+  const name = await uiPrompt('新建状态', '', '比如：在吃饭');
+  if (!name || !name.trim()) return;
+  const l = stList();
+  const n = name.trim().slice(0, 12);
+  if (l.some(x => x.name === n)) return toast('已经有了');
+  l.push({ id: uid(), name: n, color: ST_COLORS[l.length % ST_COLORS.length] });
+  save(); renderStatusLib();
+}
+function exportStatuses() {
+  downloadText(`状态-${stamp()}.txt`, stList().map(x => x.name).join('\n'), 'text/plain');
+}
+async function importStatuses() {
+  const files = await pickFiles('.txt,.json,text/plain,application/json');
+  if (!files || !files.length) return;
+  const names = [];
+  for (const f of files) {
+    let txt = '';
+    try { txt = await f.text(); } catch (e) { continue; }
+    if (/\.json$/i.test(f.name || '')) {
+      try {
+        const j = JSON.parse(txt);
+        const arr = Array.isArray(j) ? j : (Array.isArray(j.statuses) ? j.statuses : []);
+        arr.forEach(x => names.push(typeof x === 'string' ? x : (x && x.name)));
+      } catch (e) { }
+    } else {
+      txt.split(/\r?\n/).forEach(t => names.push(t));
+    }
+  }
+  const clean = names.map(s => String(s || '').trim()).filter(Boolean).map(s => s.slice(0, 12));
+  if (!clean.length) return toast('没读到状态');
+  const l = stList();
+  let added = 0;
+  clean.forEach(n => {
+    if (l.some(x => x.name === n)) return;
+    l.push({ id: uid(), name: n, color: ST_COLORS[l.length % ST_COLORS.length] });
+    added++;
+  });
+  if (!added) return toast('都已经有了');
+  save(); renderStatusLib(); toast(`导入 ${added} 个`);
+}
+
+(function bindStatusLib() {
+  const page = $('#statusLib');
+  if (!page) return;
+  page.addEventListener('click', e => {
+    if (e.target.closest('[data-back]')) { slEdit = false; slSel.clear(); return; }
+    if (e.target.closest('#slEdit')) {
+      slEdit = !slEdit;
+      if (!slEdit) slSel.clear();
+      renderStatusLib();
+      return;
+    }
+    if (e.target.closest('#slImport')) { importStatuses(); return; }
+    if (e.target.closest('#slExport')) { exportStatuses(); return; }
+    if (e.target.closest('#slNew')) { newStatus(); return; }
+    const m = e.target.closest('#slBar [data-m]');
+    if (m) {
+      if (m.dataset.m === 'all') {
+        if (slSel.size === stList().length) slSel.clear(); else stList().forEach(x => slSel.add(x.id));
+        renderStatusLib();
+      } else if (m.dataset.m === 'del') {
+        delStatuses();
+      }
+      return;
+    }
+    const row = e.target.closest('.sl-row');
+    if (!row) return;
+    const more = e.target.closest('[data-more]');
+    if (more) { editStatus(more.dataset.more); return; }
+    const id = row.dataset.id;
+    if (slEdit) {
+      if (slSel.has(id)) slSel.delete(id); else slSel.add(id);
+      renderStatusLib();
+    } else {
+      setPeerStatusById(id);
+    }
+  });
+})();
 
 function delMsg(id) {
   S.messages = S.messages.filter(m => m.id !== id);
@@ -7109,6 +7478,7 @@ function bindChat() {
       return;
     }
     if (a === 'image') { closePanels(); sendChatImage(); return; }
+    if (a === 'status') { closePanels(); slEdit = false; slSel.clear(); go('statusLib'); return; }
     if (a === 'call') { closePanels(); openCallChooser(); return; }
     if (a === 'video' || a === 'voice') { closePanels(); outgoingCall(a); }
   });
@@ -8084,6 +8454,7 @@ function renderSettings() {
     rowNums('问卷作答', 'settings.surveyWaitMin', 'settings.surveyWaitMax', st.surveyWaitMin, st.surveyWaitMax, '分钟'),
     rowSw('主动发消息', 'settings.proactiveOn', st.proactiveOn),
     rowNums('主动间隔', 'settings.proactiveMin', 'settings.proactiveMax', st.proactiveMin, st.proactiveMax, '分钟'),
+    rowNums('状态切换', 'settings.statusMin', 'settings.statusMax', st.statusMin, st.statusMax, '分钟'),
     rowSw('已读不回', 'settings.ghostOn', st.ghostOn),
     rowRange('不回概率', 'settings.ghostRate', 0, 100, 5, st.ghostRate, '%'),
     rowSw('站内提示', 'settings.hintOn', st.hintOn !== false)
@@ -9847,13 +10218,10 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   setInterval(() => {
     try{
       checkHoldReply();
+      try { rollPeerStatus(); } catch (e) { }
       if(typeof CUR === 'undefined' || CUR !== 'chat') return;
       if(typeof typing !== 'undefined' && typing) return;
-      const el = document.getElementById('peerStatus');
-      if(!el) return;
-      const s2 = peerState();
-      el.textContent = s2.text;
-      el.classList.toggle('off', !s2.online);
+      paintPeerStatus();
     }catch(err){}
   }, 30000);
 
