@@ -3300,7 +3300,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v160';
+const APP_VER = 'v161';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -8995,7 +8995,7 @@ const SECTION_DEFS = [
   { k:'stick', g:'内容', name:'表情包',         desc:'表情图片与排序',                  n:()=>`${(S.stickers||[]).length} 个` },
   { k:'me',    g:'身份与偏好', name:'我的资料', desc:'头像 · 昵称 · 备注 · 账号 · 背景', n:()=>'' },
   { k:'set',   g:'身份与偏好', name:'设置',     desc:'开关 · 概率 · 外观',                n:()=>'' },
-  { k:'tl',    g:'身份与偏好', name:'时间轴记录', desc:'生成记录 · 离线表' },
+  { k:'tl',    g:'身份与偏好', name:'时间轴记录', desc:'生成记录 · 离线表', n:()=>'' },
   { k:'media', g:'附件', name:'图片与音效',     desc:'聊天图片 · 表情 · 头像 · 音效',    n:()=>'按需' }
 ];
 
@@ -9014,7 +9014,7 @@ function openSectionSheet(mode, data){
       <div class="sec-row" data-k="${d.k}">
         <i class="sec-ck${chosen.has(d.k) ? ' on' : ''}"></i>
         <div class="sec-tx"><b>${d.name}</b><span>${d.desc}</span></div>
-        <div class="sec-n">${d.n()}</div>
+        <div class="sec-n">${d.n ? d.n() : ''}</div>
       </div>`).join('')}</div>`).join('');
   const modeHtml = mode === 'in' ? `
     <div class="sec-mode">
