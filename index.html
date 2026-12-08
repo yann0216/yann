@@ -3335,7 +3335,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v174';
+const APP_VER = 'v175';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3505,6 +3505,8 @@ function migrate(raw) {
       }
     });
   } catch (e) { }
+  /* 清掉历史里的空消息（无文字/图片/表情/引用，只剩一个时间那种） */
+  s.messages = (s.messages || []).filter(m => m && (m.role === 'system' || m.recalled || String(m.text || '').trim() || m.img || m.sticker || m.quote));
   /* v48 评论区队列制：待回复 job（peerPushJob 写入），旧数据转成 job */
   s.peerPending = Array.isArray(raw.peerPending)
     ? raw.peerPending.filter(j => j && j.postId && Array.isArray(j.steps))
@@ -5804,10 +5806,14 @@ function rowHtml(m) {  const st = S.settings;
   const stateTxt = mine ? msgStateText(m) : '';
   const metaParts = (st.showTime === false ? '' : `<span>${hhmm(m.ts)}</span>`) + checks + (stateTxt ? `<span>${esc(stateTxt)}</span>` : '');
   const meta = metaParts ? `<div class="bmeta">${metaParts}</div>` : '';
-  const body = (m.img && MEDIA[m.img]
-    ? `<div class="bub bub-img" data-imgview="${m.id}"><img src="${MEDIA[m.img]}" alt=""></div>`
+  const body = (m.img
+    ? (MEDIA[m.img]
+      ? `<div class="bub bub-img" data-imgview="${m.id}"><img src="${MEDIA[m.img]}" alt=""></div>`
+      : `<div class="bub bub-missing">图片已丢失</div>`)
     : m.sticker
-      ? `<div class="bub bub-sticker">${MEDIA[m.sticker] ? `<img src="${MEDIA[m.sticker]}" alt="">` : ''}</div>`
+      ? (MEDIA[m.sticker]
+        ? `<div class="bub bub-sticker"><img src="${MEDIA[m.sticker]}" alt=""></div>`
+        : `<div class="bub bub-missing">表情已丢失</div>`)
       : `<div class="bub">${quoteHtml(m.quote)}${esc(m.text)}</div>`) + meta;
   const avHtml = st.showAvatar === false ? '' : `<div class="av${av ? '' : ' av-txt'}"${av ? ` style="background-image:url('${av}')"` : ''}>${av ? '' : initial}</div>`;
   if (m.survey) {
@@ -6278,7 +6284,7 @@ async function playNotifySound() {
 /* -------- card pool -------- */
 function pool() {
   const hidden = new Set(S.cats.filter(c => c.hidden).map(c => c.id));
-  return S.cards.filter(c => !c.hidden && !hidden.has(c.catId));
+  return S.cards.filter(c => !c.hidden && !hidden.has(c.catId) && String(c.text || '').trim());
 }
 
 function buildQuote() {
@@ -6443,8 +6449,12 @@ function deliverReply() {
       const one = albumPick[Math.floor(Math.random() * albumPick.length)];
       return { album: one.key };
     }
-    return { text: texts[ti++], quote: qi++ === 0 ? quote : null };
-  });
+    const t = texts[ti++];
+    /* 空文本不出气泡（只剩一个时间的空消息） */
+    if (!String(t || '').trim()) return null;
+    return { text: t, quote: qi++ === 0 ? quote : null };
+  }).filter(Boolean);
+  if (!seq.length) return;
   stepDeliver(seq, 0);
 }
 
