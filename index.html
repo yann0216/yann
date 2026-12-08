@@ -3335,7 +3335,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v172';
+const APP_VER = 'v174';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3482,6 +3482,29 @@ function migrate(raw) {
   s.cards = Array.isArray(raw.cards) ? raw.cards : [];
   s.stickers = Array.isArray(raw.stickers) ? raw.stickers : [];
   s.messages = Array.isArray(raw.messages) ? raw.messages : [];
+  /* 旧引用补 id：按文本 / 表情图片往前找最近的一条相同消息，这样老消息的引用也能点着跳 */
+  try {
+    (s.messages || []).forEach((m, i) => {
+      const q = m && m.quote;
+      if (!q || q.id) return;
+      const start = Math.max(0, i - 400);
+      if (q.img || q.sticker) {
+        for (let j = i - 1; j >= start; j--) {
+          const x = s.messages[j] || {};
+          if ((q.img && x.img === q.img) || (q.sticker && x.sticker === q.sticker)) { q.id = x.id; break; }
+        }
+        return;
+      }
+      const raw = String(q.text || '');
+      if (!raw) return;
+      const base = raw.replace(/…+$/, '');
+      for (let j = i - 1; j >= start; j--) {
+        const t = String((s.messages[j] || {}).text || '');
+        if (!t) continue;
+        if (t === raw || t.startsWith(base)) { q.id = s.messages[j].id; break; }
+      }
+    });
+  } catch (e) { }
   /* v48 评论区队列制：待回复 job（peerPushJob 写入），旧数据转成 job */
   s.peerPending = Array.isArray(raw.peerPending)
     ? raw.peerPending.filter(j => j && j.postId && Array.isArray(j.steps))
@@ -9815,7 +9838,7 @@ function bindTriSeg() {
     const el = e.target.closest('.tri input');
     if (!el) return;
     const wrap = el.closest('.tri');
-    const row = wrap.closest('.tri-row');
+    const row = wrap.closest('.row-col') || wrap.closest('.row-s') || wrap.parentElement;
     const i1 = wrap.querySelector('[data-tri="1"]');
     const i2 = wrap.querySelector('[data-tri="2"]');
     if (!i1 || !i2) return;
@@ -9896,6 +9919,8 @@ PAGE_RENDER['cd-edit'] = () => { try { cdPaintBg(); } catch (e) { } };
 /* ================= boot ================= */
 (function boot() {
   S = loadState();
+  /* 迁移（如旧引用补 id）后立即落盘，下次不用再扫一遍 */
+  try { save(); } catch (e) { }
   // 老数据里的帖子可能没写作者标记，统一补上，避免把对方的帖子当成我的
   (S.posts || []).forEach(p => { p.by = (p.by === 'peer') ? 'peer' : 'me'; });
   /* 图片/音效（IndexedDB）推迟到开场动画之后再读，避免和入场动画抢主线程造成卡顿 */
