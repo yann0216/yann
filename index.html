@@ -2665,6 +2665,18 @@ html[data-theme="dark"] .cdv-dots i.on{background:#C9C9D2!important}
 html[data-theme="dark"] .cde-input,html[data-theme="dark"] .cde-area{background:#202027!important;color:#EDEDF0!important}
 /* 搜索页 */
 html[data-theme="dark"] #search{background:#131317!important}
+html[data-theme="dark"] #search .search-bar{background:#131317!important;border-bottom-color:#24242B!important}
+html[data-theme="dark"] #search .cancel-btn{color:#C9C9D2!important}
+html[data-theme="dark"] #searchClear{background:#3A3A44!important}
+html[data-theme="dark"] #searchResults .row-item{background:#131317!important}
+html[data-theme="dark"] #searchResults .row-item::after{background:#24242B!important}
+html[data-theme="dark"] #searchResults .row-item:active{background:#1E1E25!important}
+html[data-theme="dark"] #searchResults .row-name{color:#EDEDF0!important}
+html[data-theme="dark"] #searchResults .row-sub{color:#8E8E98!important}
+html[data-theme="dark"] #searchResults .row-time{color:#6E6E7A!important}
+html[data-theme="dark"] #searchResults .row-av{background-color:#24242B!important;color:#8E8E98!important}
+html[data-theme="dark"] #searchResults mark{background:#3A3A44!important;color:#F2F2F4!important}
+html[data-theme="dark"] #searchResults .empty-hint{color:#8E8E98!important}
 html[data-theme="dark"] .search-field{background:#1E1E25!important;color:#EDEDF0!important;border-color:#2A2A32!important}
 html[data-theme="dark"] .search-field input{color:#EDEDF0!important;background:transparent!important}
 /* 发动态页 */
@@ -3300,7 +3312,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v164';
+const APP_VER = 'v165';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
