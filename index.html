@@ -2192,6 +2192,7 @@ input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .nav-btn::after{content:'';position:absolute;right:0px;top:0px;width:7px;height:7px;border-radius:50%;
   background:#1A1A1A;border:2px solid #FFFFFF;opacity:0;transform:scale(.5);transition:opacity .16s,transform .16s}
 .nav-btn.dot::after{opacity:1;transform:none}
+html[data-theme="dark"] .nav-btn::after{background:#F2F2F4;border-color:#131317}
 .tt>.nav-btn{margin-right:11px}
 
 /* 遮罩 + 抽屉本体 */
@@ -2423,6 +2424,14 @@ html[data-theme="dark"] .cmt-row:active,
 html[data-theme="dark"] .btn:active{
   background-color:rgba(255,255,255,.08)!important;
 }
+/* 漏网的一些浅色按下态：深色下会闪白 */
+html[data-theme="dark"] #deckManageBar button:active{background:#2A2A32!important}
+html[data-theme="dark"] .post-menu i:active{background:#2A2A32!important}
+html[data-theme="dark"] .b-coll:active{background:#24242B!important}
+html[data-theme="dark"] .unit-btn:active{background:#2A2A32!important}
+html[data-theme="dark"] .deck-menu button:active{background:#2A2A32!important}
+html[data-theme="dark"] .deck-grpbar .gbtn:active{background:#2A2A32!important}
+html[data-theme="dark"] .cde-bar .cancel:active,html[data-theme="dark"] .cde-bar .save:active{background:#2A2A32!important}
 html[data-theme="dark"] .sv-send:active,html[data-theme="dark"] .sv-cancel:active{
   background-color:rgba(255,255,255,.14)!important;
 }
@@ -2755,6 +2764,18 @@ html[data-theme="dark"] .pc-row{color:#C9C9D2!important;border-color:#24242B!imp
 html[data-theme="dark"] .pc-row .lb{color:#EDEDF0!important}
 html[data-theme="dark"] .pc-row .val{color:#8E8E98!important}
 html[data-theme="dark"] .pc-row .arr{color:#5C5C68!important}
+html[data-theme="dark"] .pc-row:active{background:#1E1E25!important}
+/* 收藏夹视图（原本只有浅色一套） */
+html[data-theme="dark"] .saved-mode{background:#131317!important}
+html[data-theme="dark"] .saved-mode .tt,
+html[data-theme="dark"] .saved-mode .chats-scroll,
+html[data-theme="dark"] .saved-mode .phead{background:#131317!important;border-bottom-color:#24242B!important}
+html[data-theme="dark"] .saved-mode .phead .pc{background:#1E1E25!important;border-color:#2A2A32!important;color:#C9C9D2!important}
+html[data-theme="dark"] .saved-mode .post{background:#15151A!important;box-shadow:none!important}
+html[data-theme="dark"] .saved-intro .si-ic{background:#24242B!important}
+html[data-theme="dark"] .saved-intro .si-ic svg{stroke:#7BA7E8!important}
+html[data-theme="dark"] .saved-intro .si-t{color:#C9C9D2!important}
+html[data-theme="dark"] .saved-intro .si-s{color:#6E6E7A!important}
 /* 资料卡与吸顶条同色，避免交界处一条色差缝 */
 html[data-theme="light"] #profileBody .brand,html[data-theme="light"] #peerBody .brand,html:not([data-theme]) #profileBody .brand{background:#FFFFFF!important;box-shadow:0 1px 2px rgba(19,19,23,.05)!important}
 
@@ -3312,7 +3333,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v165';
+const APP_VER = 'v170';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3339,7 +3360,7 @@ function defaultState() {
       notifySoundOn: true, notifySoundRandom: false, notifySoundPreset: 'pop', notifySoundId: null,
       notifyOn: false, typingText: '正在输入', introOn: true, theme: 'light',
       stickerRatio: 30, cardRatio: 70, photoRatio: 12, seg1: 20, seg2: 30,
-      cardMixRate: 30, cardMixMin: 2, cardMixMax: 3, cardMixSep: '空格',
+      cardMixRate: 30, cardMixMin: 2, cardMixMax: 3, cardMixSep: '空格', cardDrawMode: 'even',
       callAnswerRate: 80, callHangRate: 25,
       proactiveCallOn: true, proactiveCallRate: 35,
       postCommentRate: 65, postLikeRate: 75, postSaveRate: 35,
@@ -3447,6 +3468,7 @@ function migrate(raw) {
   if (s.settings.cardMixMin === undefined) s.settings.cardMixMin = 2;
   if (s.settings.cardMixMax === undefined) s.settings.cardMixMax = 3;
   if (s.settings.cardMixSep === undefined) s.settings.cardMixSep = '空格';
+  if (s.settings.cardDrawMode === undefined) s.settings.cardDrawMode = 'even';
   if ((s.settings.ffV || 0) < 6) s.settings.showTime = true;
   s.settings.ffV = Math.max(6, s.settings.ffV || 0);
   /* 动态回复节奏改版：旧的默认 4~12 秒跟得太紧，抬到 8~28 秒 */
@@ -3518,6 +3540,7 @@ function flushSave() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { }
 }
 function save() {
+  if (typeof TAB !== 'undefined' && TAB === 'data') { try { refreshDataStats(); } catch (e) { } }
   clearTimeout(_saveT);
   _saveT = setTimeout(() => {
     try { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
@@ -4196,6 +4219,8 @@ function renderProfilePanel() {
 function renderPeerPanel() {
   const box = $('#peerBody');
   if (!box) return;
+  /* 已经在他的主页上：新动态直接看得到，不用再点小点 */
+  if (CUR === 'peer' && S.settings.postDot) { S.settings.postDot = false; save(); updateTabDots(); }
   const t = $('#peerTitle');
   if (t) t.textContent = peerLabel();
   const allPosts = (S.posts || []).slice().sort((a, b) => b.ts - a.ts);
@@ -4754,7 +4779,7 @@ function peerRepost(postId) {
     const kmin = clamp(S.settings.peerRepostTextMin, 1);
     const kmax = Math.max(kmin, clamp(S.settings.peerRepostTextMax, kmin));
     const k = randInt(kmin, kmax);
-    text = sampleCards(cards, k).map(c => c.text.replace(/\s+$/, '')).join(' ');
+    text = drawCards(cards, k).map(c => c.text.replace(/\s+$/, '')).join(' ');
   }
   S.posts = S.posts || [];
   S.posts.push({
@@ -4764,7 +4789,7 @@ function peerRepost(postId) {
   save();
   if (CUR === 'peer') renderPeerPanel();
   if (TAB === 'profile') renderProfilePanel();
-  else S.settings.postDot = true;
+  if (CUR !== 'peer' && TAB !== 'profile') S.settings.postDot = true;
   updateTabDots();
 }
 
@@ -4790,7 +4815,7 @@ function peerMakePost() {
   const cMax = Math.max(cMin, Math.min(6, Math.round(Number(S.settings.postCardsMax) || cMin)));
   const n = randInt(cMin, cMax);
   const sep = ' ';
-  let text = sampleCards(cards, n).map(c => c.text.replace(/\s+$/, '')).join(sep);
+  let text = drawCards(cards, n).map(c => c.text.replace(/\s+$/, '')).join(sep);
   if (S.settings.peerMentionOn && Math.random() * 100 < (S.settings.peerMentionRate || 0)) {
     text += ' ' + AT_ME;
   }
@@ -4805,7 +4830,7 @@ function peerMakePost() {
   S.posts.push({ id: uid(), text, ts: Date.now(), images: imgs, likes: 0, liked: false, saved: false, comments: [], by: 'peer' });
   if (CUR === 'peer') renderPeerPanel();
   if (TAB === 'profile') renderProfilePanel();
-  else S.settings.postDot = true;
+  if (CUR !== 'peer' && TAB !== 'profile') S.settings.postDot = true;
   save();
   updateTabDots();
 }
@@ -4830,7 +4855,7 @@ function reactToPost(postId) {
     const d = (Math.random() < 0.1 ? rand(600, 1500) : rand(60, 300)) * 1000;
     later(d, p => {
       const cards = pool();
-      const text = cards.length ? pick(cards).text : '看到了。';
+      const text = cards.length ? drawCards(cards, 1)[0].text : '看到了。';
       p.comments = p.comments || [];
       p.comments.push({ id: uid(), text, ts: Date.now(), by: 'peer' });
       if (TAB !== 'profile') { S.settings.postDot = true; updateTabDots(); }
@@ -5464,7 +5489,8 @@ function updateTabDots() {
     } else if (dm) dm.remove();
   }
   document.querySelectorAll('.nav-btn').forEach(b => {
-    b.classList.toggle('dot', unread > 0 && TAB !== 'chats' && CUR !== 'chat');
+    const pd = !!(S.settings && S.settings.postDot);
+    b.classList.toggle('dot', (unread > 0 && TAB !== 'chats' && CUR !== 'chat') || pd);
   });
 }
 
@@ -6262,6 +6288,37 @@ function sampleCards(cards, n) {
   return a.slice(0, n);
 }
 
+/* 抽卡器：even = 均匀不放回；half = 池子对半分，各 1/2 选边再抽 */
+function makeCardDrawer(cards) {
+  const mode = (S && S.settings && S.settings.cardDrawMode) || 'even';
+  if (mode !== 'half' || cards.length < 2) {
+    let deck = sampleCards(cards, cards.length);
+    return () => {
+      if (!deck.length) deck = sampleCards(cards, cards.length);
+      return deck.pop();
+    };
+  }
+  let lastId = null;
+  return () => {
+    /* 一直对半分：两半各 1/2 选一边，递归到只剩一张 */
+    let cur = cards.slice();
+    while (cur.length > 1) {
+      const mid = Math.floor(cur.length / 2);
+      const left = cur.slice(0, mid), right = cur.slice(mid);
+      cur = Math.random() < 0.5 ? left : right;
+      if (!cur.length) cur = cards.slice();
+    }
+    lastId = cur[0].id;
+    return cur[0];
+  };
+}
+function drawCards(cards, n) {
+  const d = makeCardDrawer(cards);
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(d());
+  return out;
+}
+
 /* 对方要开口之前，必须先在线上：处于离线就先恢复上线 */
 function ensurePeerOnline() {
   try {
@@ -6312,16 +6369,17 @@ function deliverReply() {
   const mixSep = cardMixSep(st.cardMixSep);
   const texts = [];
   {
-    let deck = sampleCards(cards, cards.length);
-    const draw = () => {
-      if (!deck.length) deck = sampleCards(cards, cards.length);
-      return String((deck.pop() || {}).text || '').replace(/\s+$/, '');
-    };
+    const drawCard = makeCardDrawer(cards);
+    const draw = () => String((drawCard() || {}).text || '').replace(/\s+$/, '');
     for (let i = 0; i < textCount; i++) {
       if (cards.length >= 2 && mixRate > 0 && Math.random() * 100 < mixRate) {
         const k = randInt(mixMin, mixMax);
-        const parts = [];
-        for (let j = 0; j < k; j++) parts.push(draw());
+        const parts = [], usedT = new Set();
+        for (let t = 0; t < k * 3 && parts.length < k; t++) {
+          const s = draw();
+          if (!s || usedT.has(s)) continue;
+          usedT.add(s); parts.push(s);
+        }
         texts.push(parts.join(mixSep));
       } else {
         texts.push(draw());
@@ -8216,6 +8274,7 @@ const BLOCK_CAT = {
   '字体与排版': 'appearance', '气泡与背景': 'appearance', '开场动画': 'appearance',
   '身份': 'appearance', '我的': 'appearance', '对方': 'appearance', '显示': 'appearance',
   '时间与已读': 'dialog', '引用': 'dialog', '回复构成': 'dialog',
+  '字卡抽取': 'dialog',
   '拼字卡': 'dialog',
   '回复与主动': 'dialog', '通话概率': 'dialog',
   '照片': 'dialog', '动态配图': 'post',
@@ -8515,6 +8574,10 @@ function renderSettings() {
       </div>
     </div>`;
     })()
+  ].join(''));
+
+  html += block('字卡抽取', [
+    rowSeg('抽取方式', 'settings.cardDrawMode', [['even', '均匀'], ['half', '对半分']], st.cardDrawMode || 'even')
   ].join(''));
 
   html += block('拼字卡', [
@@ -8927,8 +8990,21 @@ const DI = {
   trash: '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>'
 };
 
-function renderData() {
+/* 数据页开着时，消息/帖子变了只改数字，不重绘整页（避免滚动位置跳） */
+function refreshDataStats() {
+  if (!S) return;
+  const box = $('#dataBody');
+  if (!box) return;
+  const nums = box.querySelectorAll('.stat b');
+  if (!nums.length) return;
   const first = S.messages.length ? S.messages.reduce((a, m) => Math.min(a, m.ts), Date.now()) : Date.now();
+  const days = Math.max(1, Math.ceil((Date.now() - first) / 86400000));
+  nums[0].textContent = S.messages.length;
+  if (nums[1]) nums[1].textContent = (S.posts || []).length;
+  if (nums[2]) nums[2].textContent = days;
+}
+
+function renderData() {  const first = S.messages.length ? S.messages.reduce((a, m) => Math.min(a, m.ts), Date.now()) : Date.now();
   const days = Math.max(1, Math.ceil((Date.now() - first) / 86400000));
   $('#dataBody').innerHTML = `
     <div class="sec" style="margin-top:12px"><div class="sec-title">概览</div>
