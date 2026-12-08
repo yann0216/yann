@@ -3300,7 +3300,7 @@ const hhmm = ts => { const d = new Date(ts); return pad(d.getHours()) + ':' + pa
 const stamp = () => { const d = new Date(); return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); };
 const FONT_SERIF = '"Songti SC","Songti TC",STSong,SimSun,"Noto Serif SC",serif';
 const FONT_APPLE = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
-const APP_VER = 'v161';
+const APP_VER = 'v164';
 const FONT_ROUND = '"Yuanti SC","STYuanti","Hiragino Maru Gothic ProN","YouYuan","YouYuan Light","FZCuYuan-M03S","MiSans","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 const WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
@@ -3327,6 +3327,7 @@ function defaultState() {
       notifySoundOn: true, notifySoundRandom: false, notifySoundPreset: 'pop', notifySoundId: null,
       notifyOn: false, typingText: '正在输入', introOn: true, theme: 'light',
       stickerRatio: 30, cardRatio: 70, photoRatio: 12, seg1: 20, seg2: 30,
+      cardMixRate: 30, cardMixMin: 2, cardMixMax: 3, cardMixSep: '空格',
       callAnswerRate: 80, callHangRate: 25,
       proactiveCallOn: true, proactiveCallRate: 35,
       postCommentRate: 65, postLikeRate: 75, postSaveRate: 35,
@@ -3430,6 +3431,10 @@ function migrate(raw) {
   /* 内容构成的分割点：默认表情 20% / 照片 10% / 字卡 70% */
   if (s.settings.seg1 === undefined) s.settings.seg1 = 20;
   if (s.settings.seg2 === undefined) s.settings.seg2 = 30;
+  if (s.settings.cardMixRate === undefined) s.settings.cardMixRate = 30;
+  if (s.settings.cardMixMin === undefined) s.settings.cardMixMin = 2;
+  if (s.settings.cardMixMax === undefined) s.settings.cardMixMax = 3;
+  if (s.settings.cardMixSep === undefined) s.settings.cardMixSep = '空格';
   if ((s.settings.ffV || 0) < 6) s.settings.showTime = true;
   s.settings.ffV = Math.max(6, s.settings.ffV || 0);
   /* 动态回复节奏改版：旧的默认 4~12 秒跟得太紧，抬到 8~28 秒 */
@@ -6223,6 +6228,19 @@ function buildQuote() {
   return { text: t.length > 46 ? t.slice(0, 46) + '…' : t };
 }
 
+function cardMixSep(raw) {
+  const s = String(raw == null ? '空格' : raw).trim();
+  if (!s) return ' ';
+  const map = {
+    '空格': ' ', '空隔': ' ', '空格键': ' ',
+    '逗号': '，', '句号': '。', '顿号': '、', '分号': '；', '冒号': '：',
+    '问号': '？', '感叹号': '！', '叹号': '！', '省略号': '…', '破折号': '——',
+    '换行': '\n', '回车': '\n', '斜杠': '/', '竖线': '|', '加号': '+',
+    '横线': '-', '井号': '#', '星号': '*', '中点': '·', '圆点': '·'
+  };
+  return map[s] || s;
+}
+
 function sampleCards(cards, n) {
   const a = cards.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -6272,7 +6290,32 @@ function deliverReply() {
     for (let i = 0; i < kinds.length; i++) kinds[i] = fb;
   }
   const textCount = kinds.filter(k => k === 'text').length;
-  const texts = sampleCards(cards, textCount).map(c => c.text);
+  /* 拼字卡：一条里可以扔多张卡，按概率 + 上限 + 分隔符拼起来 */
+  const mixRate = Math.max(0, Math.min(100, Number(st.cardMixRate) || 0));
+  const mixN = cards.length;
+  const rawMin = Math.round(Number(st.cardMixMin));
+  const rawMax = Math.round(Number(st.cardMixMax));
+  const mixMin = Math.max(1, Math.min(mixN, isFinite(rawMin) ? rawMin : 2));
+  const mixMax = Math.max(mixMin, Math.min(mixN, isFinite(rawMax) ? rawMax : 3));
+  const mixSep = cardMixSep(st.cardMixSep);
+  const texts = [];
+  {
+    let deck = sampleCards(cards, cards.length);
+    const draw = () => {
+      if (!deck.length) deck = sampleCards(cards, cards.length);
+      return String((deck.pop() || {}).text || '').replace(/\s+$/, '');
+    };
+    for (let i = 0; i < textCount; i++) {
+      if (cards.length >= 2 && mixRate > 0 && Math.random() * 100 < mixRate) {
+        const k = randInt(mixMin, mixMax);
+        const parts = [];
+        for (let j = 0; j < k; j++) parts.push(draw());
+        texts.push(parts.join(mixSep));
+      } else {
+        texts.push(draw());
+      }
+    }
+  }
   const quote = st.quoteOn && Math.random() * 100 < st.quoteRate ? buildQuote() : null;
   /* 同一轮里不重复同一个表情，也不跟她上一条重复 */
   const lastMine = [...S.messages].reverse().find(x => x.sticker && x.role === 'me');
@@ -7730,6 +7773,7 @@ function renderDeck() {
 
   if (!groups.length) {
     $('#deckList').innerHTML = `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:60px 0;letter-spacing:.1em">${q ? '没有匹配的字卡' : '字卡库还是空的'}</div>`;
+    syncDeckBar();
     return;
   }
   const IC = {
@@ -7762,14 +7806,22 @@ function renderDeck() {
   const hiddenN = S.cards.filter(c => c.hidden).length;
   html += `<div class="deck-stats">共 ${S.cards.length} 张 · ${S.cats.length} 组${hiddenN ? ` · 已屏蔽 ${hiddenN} 张` : ''}</div>`;
   $('#deckList').innerHTML = html;
-  $('#deckManageBar').classList.toggle('on', deckManage);
-  const allBtn = $('#deckManageBar [data-m="all"]');
+  syncDeckBar();
+}
+
+/* 整理条的显隐 / 全选文案：空库时也要同步，否则清空后工具条会卡在屏幕上 */
+function syncDeckBar() {
+  if (!S.cards.length && deckManage) { deckManage = false; deckSel.clear(); }
+  const bar = $('#deckManageBar');
+  if (bar) bar.classList.toggle('on', deckManage);
+  const allBtn = bar && bar.querySelector('[data-m="all"]');
   if (allBtn) {
     const pool = S.cards.filter(c => deckCat === 'all' || c.catId === deckCat);
     const allOn = pool.length > 0 && pool.every(c => deckSel.has(c.id));
     allBtn.textContent = allOn ? '取消全选' : '全选';
   }
-  $('#deckAdd').style.display = deckManage ? 'none' : '';
+  const add = $('#deckAdd');
+  if (add) add.style.display = deckManage ? 'none' : '';
 }
 
 function openAddSheet(presetCat) {
@@ -7976,7 +8028,10 @@ function bindDeck() {
   });
 
   $('#deckAdd').addEventListener('click', () => openAddSheet(deckCat === 'all' ? 'default' : deckCat));
-  $('#deckActTidy').addEventListener('click', () => { deckManage = !deckManage; deckSel.clear(); renderDeck(); });
+  $('#deckActTidy').addEventListener('click', () => {
+    if (!S.cards.length) return toast('字卡库还是空的');
+    deckManage = !deckManage; deckSel.clear(); renderDeck();
+  });
   /* 顶栏四个工具按钮，常驻 */
   $('#deckActImport').addEventListener('click', () => importCardsTxt(deckCat === 'all' ? 'default' : deckCat));
   $('#deckActExport').addEventListener('click', () => exportCardsTxt());
@@ -8149,6 +8204,7 @@ const BLOCK_CAT = {
   '字体与排版': 'appearance', '气泡与背景': 'appearance', '开场动画': 'appearance',
   '身份': 'appearance', '我的': 'appearance', '对方': 'appearance', '显示': 'appearance',
   '时间与已读': 'dialog', '引用': 'dialog', '回复构成': 'dialog',
+  '拼字卡': 'dialog',
   '回复与主动': 'dialog', '通话概率': 'dialog',
   '照片': 'dialog', '动态配图': 'post',
   '主页回复': 'post', '主动发动态': 'post', '主动评论': 'post',
@@ -8447,6 +8503,13 @@ function renderSettings() {
       </div>
     </div>`;
     })()
+  ].join(''));
+
+  html += block('拼字卡', [
+    rowRange('一条里拼多张的概率', 'settings.cardMixRate', 0, 100, 5, st.cardMixRate === undefined ? 30 : st.cardMixRate, '%'),
+    `<div class="row-s"><div class="lab">最少拼几张</div><div class="ctl"><input class="fld num" type="number" min="1" data-k="settings.cardMixMin" value="${st.cardMixMin || 2}"><span style="font-size:12px;color:#9A9AA4">张</span></div></div>`,
+    `<div class="row-s"><div class="lab">最多拼几张</div><div class="ctl"><input class="fld num" type="number" min="1" data-k="settings.cardMixMax" value="${st.cardMixMax || 3}"><span style="font-size:12px;color:#9A9AA4">张</span></div></div>`,
+    `<div class="row-s"><div class="lab">拼接符号</div><div class="ctl"><input class="fld" style="width:104px;text-align:center" data-k="settings.cardMixSep" value="${esc(st.cardMixSep == null ? '空格' : st.cardMixSep)}" placeholder="如 空格"></div></div>`
   ].join(''));
 
   html += block('回复与主动', [
